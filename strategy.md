@@ -245,25 +245,35 @@ showed yellow.
 ### Rule 3: Beware the one-position trap.
 
 If you know 4 of 5 letters (e.g., _OUND, _IGHT, _ATCH), **you're stuck** — hard
-mode forces you to guess one candidate at a time. This is unavoidable. When you
+mode forces you to guess one completion at a time. This is unavoidable. When you
 recognize this pattern:
 
-- **Count your remaining candidates.** If you have N candidates and only
-  (6 - current_guess) guesses left, and N > guesses remaining, you might not
-  solve it. This is rare (happens in ~0.5% of games).
-- **Guess the most common candidate first** to maximize your odds.
+- **Count the completions you can picture against the guesses you have
+  left.** From the seat there is no candidate list to count — the pictured
+  ones are what you have. If more keep surfacing than you have guesses, you
+  might not solve it: every pictured word may cost a guess. This is rare
+  (happens in ~0.5% of games).
+- **Run the family in recognition order** — the completion that feels most
+  like the answer first. In a tied family the familiar word is the likeliest
+  answer, and reaching it last is how these games are lost (WOOZY,
+  2026-11-28).
 
-### Rule 4: When stuck between many candidates, prefer words that would produce diverse feedback.
+### Rule 4: When several completions are in picture, prefer the one that contrasts most.
 
-Pick the word where you'd expect the most *different* outcomes. A word that would
-give you green-yellow-gray patterns against different candidates is better than
-one that gives the same result against all of them.
+You can't weigh a guess against candidates you haven't pictured — there is
+no list from the seat. Among the completions that have surfaced, prefer the
+one whose frame differs most from the others: a guess that seats the shared
+letters in different slots separates the pictured families whichever way it
+lands. (VENOM after RAISE / OLDEN: EBONY, ENJOY and ENVOY all seat E at 1,
+VENOM seats it at 2, and it orders O and N the other way from PEONY — every
+pictured family answers it differently.)
 
-Exception at two: when exactly two candidates remain, guess one of them. A probe
-that cannot itself be the answer extracts the same information as picking a
-candidate, but it can never end the game — on the clock it is strictly worse. A
-discriminator earns its slot only when it is itself one of the candidates
-(SHOOT, in the SCOOT game) or when the set is bigger than two.
+Exception at two: when exactly two completions are in picture, guess one of
+them. A probe that cannot itself be the answer extracts the same information
+as picking one, but it can never end the game — on the clock it is strictly
+worse. A discriminator earns its slot only when it is itself one of the
+pictured completions (SHOOT, in the SCOOT game) or when more than two are
+in picture.
 
 **Buy information with fresh letters.** From the seat you never know how many
 candidates remain — you are searching, not counting. A guess that tests two
