@@ -253,20 +253,22 @@ recognize this pattern:
   ones are what you have. If more keep surfacing than you have guesses, you
   might not solve it: every pictured word may cost a guess. This is rare
   (happens in ~0.5% of games).
-- **Run the family in recognition order** — the completion that feels most
-  like the answer first. In a tied family the familiar word is the likeliest
-  answer, and reaching it last is how these games are lost (WOOZY,
-  2026-11-28).
+- **Play the completions in the order they surface** — first found, first
+  played. The clock is the priority, so there is no ranking step; a tied
+  family will occasionally cost the game that way (WOOZY, 2026-11-28), and
+  that is the accepted price of speed.
 
 ### Rule 4: When several completions are in picture, prefer the one that contrasts most.
 
 You can't weigh a guess against candidates you haven't pictured — there is
-no list from the seat. Among the completions that have surfaced, prefer the
-one whose frame differs most from the others: a guess that seats the shared
-letters in different slots separates the pictured families whichever way it
-lands. (VENOM after RAISE / OLDEN: EBONY, ENJOY and ENVOY all seat E at 1,
-VENOM seats it at 2, and it orders O and N the other way from PEONY — every
-pictured family answers it differently.)
+no list from the seat. And on the clock, a completion that surfaces alone
+gets played — never hold it back to hunt for a better-contrasting one. This
+rule binds only when completions surface together: then prefer the one
+whose frame differs most from the others, since a guess that seats the
+shared letters in different slots separates the pictured families whichever
+way it lands. (VENOM after RAISE / OLDEN: EBONY, ENJOY and ENVOY all seat
+E at 1, VENOM seats it at 2, and it orders O and N the other way from
+PEONY — every pictured family answers it differently.)
 
 Exception at two: when exactly two completions are in picture, guess one of
 them. A probe that cannot itself be the answer extracts the same information
