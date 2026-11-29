@@ -63,8 +63,8 @@ class DeckGeneratorTest {
     @Test
     fun buildsAllNotes() {
         val notes = DeckGenerator.build(RepoRoot.resolve())
-        assertEquals(137, notes.size)
-        assertEquals(137, notes.map { it.role }.toSet().size)
+        assertEquals(138, notes.size)
+        assertEquals(138, notes.map { it.role }.toSet().size)
         val byRole = notes.associateBy { it.role }
         assertTrue(byRole.getValue("frame:truce").back.contains("TROPE"))
         assertTrue(byRole.getValue("principle:dicky").back.contains("DICKY"))
@@ -81,6 +81,17 @@ class DeckGeneratorTest {
         assertTrue(byRole.getValue("y:fussy").back.contains("FUSSY"))
         assertTrue(byRole.getValue("pairs:th").back.contains("SMITH"))
         assertTrue(byRole.getValue("pairs:ng").back.contains("BEING"))
+        assertTrue(byRole.getValue("y:inlay").back.contains("INLAY"))
+        // The legacy pair set is pinned exactly (review
+        // F4, 2026-11-29): adding a pair weakens its
+        // drill, so it must be a deliberate diff here.
+        assertEquals(
+            setOf(
+                "CH", "CK", "NK", "LL", "LD",
+                "MP", "WN", "FF", "HT", "GH",
+            ),
+            legacyPairs,
+        )
         assertFalse(byRole.containsKey("doubles:dizzy"))
         assertFalse(byRole.containsKey("doubles:happy"))
         assertTrue(byRole.getValue("placement:loamy").back.contains("LOAMY"))

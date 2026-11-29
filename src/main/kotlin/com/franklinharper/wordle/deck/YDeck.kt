@@ -1,6 +1,6 @@
 package com.franklinharper.wordle.deck
 
-internal enum class YShape { PIN4, OPEN4, VOWEL3, CCY }
+internal enum class YShape { PIN4, OPEN4, VOWEL3, VOWEL4, CCY }
 
 internal data class YCard(
     val role: String,
@@ -19,7 +19,7 @@ internal data class YCard(
 
 internal fun DeckBuild.buildY() {
     // -------------------------------------------------------
-    // Words ending in Y: the discovery rule and four
+    // Words ending in Y: the discovery rule and five
     // boards.
     //
     // The strategy's Y rule (grilled and entered
@@ -55,7 +55,8 @@ internal fun DeckBuild.buildY() {
                     "pair: CCY doubles 28%, mixed consonants " +
                     "37% (the open-frame default), vowel " +
                     "shapes 35% &mdash; those pay by " +
-                    "recognition: &ndash;ICY."
+                    "recognition: &ndash;ICY, or a vowel " +
+                    "pinned at slot 4."
             )
         ),
     )
@@ -81,19 +82,22 @@ internal fun DeckBuild.buildY() {
             obscureFits = setOf("baisa", "paisa"),
         ),
         YCard(
+            "y:inlay", "inlay",
+            listOf("raise", "final"), YShape.VOWEL4,
+            "A pinned at slot 4 calls for Y at 5 " +
+                "&mdash; the &ndash;AY shape",
+        ),
+        YCard(
             "y:fussy", "fussy",
             listOf("raise", "floss"), YShape.CCY,
             "FLOSS proves a second S is owed",
         ),
     )
 
-    // The ending-pair scan's 24 pairs (strategy.md), the
-    // partner source for the PIN4 assertion.
-    val scanPairs = listOf(
-        "ch", "ck", "ng", "nt", "nk", "nd", "st", "sh",
-        "ss", "th", "ll", "lt", "ld", "rt", "rd", "rn",
-        "rk", "mp", "wn", "ff", "ft", "ht", "pt", "gh",
-    )
+    // The ending-pair scan's pairs, from the single
+    // definition in PairDrillsDeck.kt (review F2,
+    // 2026-11-29); the partner source for PIN4.
+    val scanPairs = endingScanPairs.map { it.lowercase() }
     val pairHeads = scanPairs.map { it.first() }.toSet()
     val partnersOf = scanPairs
         .groupBy({ it.first() }, { it[1] })
@@ -185,6 +189,17 @@ internal fun DeckBuild.buildY() {
                             "configuration (vowel pinned at " +
                             "slot 3, consonant at slot 4) " +
                             "does not hold; greens are $greens"
+                    )
+                }
+            }
+            YShape.VOWEL4 -> {
+                if (greens[3] != answer[3] ||
+                    answer[3] !in "aeiou"
+                ) {
+                    fail(
+                        "error: $role: slot 4 must pin " +
+                            "the answer's vowel green; " +
+                            "greens are $greens"
                     )
                 }
             }

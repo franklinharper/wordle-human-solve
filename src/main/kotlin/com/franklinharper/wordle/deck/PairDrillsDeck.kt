@@ -7,6 +7,30 @@ internal data class PairCard(
     val guesses: List<String>,
 )
 
+// The ending-pair scan's 24 pairs, in scan order — the
+// single definition (review F2, 2026-11-29): the drills
+// assert their cards cover exactly this list, and the
+// Y family derives its partner table from it.
+internal val endingScanPairs: List<String> = listOf(
+    "CH", "CK", "NG", "NT", "NK", "ND", "ST", "SH",
+    "SS", "TH", "LL", "LT", "LD", "RT", "RD", "RN",
+    "RK", "MP", "WN", "FF", "FT", "HT", "PT", "GH",
+)
+
+// Pairs with no board meeting the 2026-11-28 cue
+// standard; declared here and pinned in DeckTest
+// (review F4, 2026-11-29), so weakening a drill by
+// adding a pair is a deliberate, reviewed change.
+internal val legacyPairs: Set<String> = setOf(
+    "CH", "CK", "NK", "LL", "LD",
+    "MP", "WN", "FF", "HT", "GH",
+)
+
+// Pairs whose first letter RAISE itself pins green at
+// slot 4: the pin stands, the partner shows yellow.
+internal val sPinnedPairs: Set<String> =
+    setOf("ST", "SH", "SS")
+
 internal fun DeckBuild.buildPairDrills() {
     // -------------------------------------------------------
     // 8. Ending-pair drills, one per pair.
@@ -46,11 +70,6 @@ internal fun DeckBuild.buildPairDrills() {
     // game enforces, and the answer list is not
     // authoritative, so a board can admit playable words
     // beyond its pool answer.
-    val legacyPairs = setOf(
-        "CH", "CK", "NK", "LL", "LD",
-        "MP", "WN", "FF", "HT", "GH",
-    )
-    val sPinnedPairs = setOf("ST", "SH", "SS")
     val pairCards = listOf(
         PairCard("pairs:ch", "CH", "torch", listOf("raise", "court")),
         PairCard("pairs:ck", "CK", "truck", listOf("raise", "court")),
@@ -77,6 +96,13 @@ internal fun DeckBuild.buildPairDrills() {
         PairCard("pairs:pt", "PT", "inept", listOf("raise", "piety")),
         PairCard("pairs:gh", "GH", "thigh", listOf("raise", "glint")),
     )
+
+    if (pairCards.map { it.pair } != endingScanPairs) {
+        fail(
+            "error: pair drill cards do not cover the " +
+                "ending-scan pair list exactly"
+        )
+    }
 
     for ((role, pair, answer, guesses) in pairCards) {
         if (!answer.endsWith(pair.lowercase())) {
@@ -185,9 +211,6 @@ internal fun DeckBuild.buildPairDrills() {
                         } else {
                             yellowCued(pairLow[1])
                         }
-                "LL", "FF" ->
-                    (state.minCounts[pairLow[0]] ?: 0) >= 2 &&
-                        pairLow[0] !in greenLetters
                 else -> pairLow.all { yellowCued(it) }
             }
             if (!cueOk) {

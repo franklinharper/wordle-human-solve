@@ -92,7 +92,7 @@ object DeckGenerator {
         // -------------------------------------------------------
         // Assemble.
         //
-        // 137 cards: 13 mnemonic (12 ladder rungs + the full
+        // 138 cards: 13 mnemonic (12 ladder rungs + the full
         // text), 8 chant (7 ladder rungs + full recall), 12
         // guess-2 table, 17 chant drills, 5 doubles (the before-Y
         // rule card + 4 boards), 5 middle doubles (the E/O rule
@@ -100,14 +100,14 @@ object DeckGenerator {
         // ending-pair scan (3
         // first-letter chunk rungs + the first-letters recall +
         // 12 seconds cards), 24 ending-pair drills, 8 placement
-        // drills, 1 frame drill, 1 one-gap drill, 5 words
-        // ending in Y (the discovery rule card + 4 boards),
+        // drills, 1 frame drill, 1 one-gap drill, 6 words
+        // ending in Y (the discovery rule card + 5 boards),
         // 1 principle drill, 20 triple
         // scans (10 ending ladder rungs + ending recite +
         // ending trigger, 6 opening ladder rungs + opening
         // recite + opening trigger).
-        if (b.notes.size != 137) {
-            fail("error: deck has ${b.notes.size} notes, expected 137")
+        if (b.notes.size != 138) {
+            fail("error: deck has ${b.notes.size} notes, expected 138")
         }
         return b.notes
     }

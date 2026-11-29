@@ -184,7 +184,7 @@ configuration, not by letter inventory. A vowel pinned
 at slot 3 with a consonant pinned at slot 4 puts Y on
 the slot-5 audition list at once — _ICY (SPICY, JUICY)
 is the sharpest case — and a vowel pinned at slot 4
-(DECOY, ESSAY) does the same.
+(DECOY, INLAY) does the same.
 
 **The triple scans.** When three slots in a row are all
 consonants — the shape that stalls generation — don't
