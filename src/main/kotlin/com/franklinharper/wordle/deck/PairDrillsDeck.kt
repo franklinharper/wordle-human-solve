@@ -11,18 +11,32 @@ internal fun DeckBuild.buildPairDrills() {
     // -------------------------------------------------------
     // 8. Ending-pair drills, one per pair.
     //
-    // Construction rules, all asserted: guess 2 is the
-    // mnemonic's table word; every board carries at least one
-    // green and one yellow somewhere; at slots 4-5 at most
-    // one letter of the pair may be green, and only where the
-    // system's own line pins it; and the board must cue the
-    // pair it trains — at least one letter of the pair shows
-    // yellow or green somewhere on the board (Frank's cue
-    // criterion, 2026-11-15; asserted since review F5,
-    // 2026-11-16). ST, SH and SS pin S at slot 4
-    // from RAISE itself — those patterns are untabled, so
-    // their guess 2 is an S-word probe; RT, RD, RN and RK pin
-    // R at slot 4; PT pins T at slot 5.
+    // Construction rules, all asserted: where RAISE's
+    // pattern is tabled, guess 2 is the mnemonic's table
+    // word; on untabled patterns guess 2 is a free probe
+    // (its hard-mode legality is asserted like every later
+    // guess — the Y family's rule). Every board carries at
+    // least one green and one yellow somewhere; at slots
+    // 4-5 at most one letter of the pair may be green, and
+    // only where the system's own line pins it.
+    //
+    // The cue standard (Frank, 2026-11-28, replacing the
+    // 2026-11-15 one-letter cue): both letters of the pair
+    // show yellow on the board — known present, never
+    // green — and the answer ends in a clean pair (a vowel
+    // at slot 3, never a three-consonant combo; that shape
+    // is the triple scan's, a different drill). For a
+    // doubled pair the letter shows yellow with two copies
+    // proven. ST, SH and SS are the forced exception to
+    // "never green": RAISE itself pins S green at slot 4
+    // on every such board, so the pin stands and the
+    // partner shows yellow (SS: two S copies proven).
+    // Ten pairs have no board meeting the standard under
+    // these rules (mined exhaustively 2026-11-28 — the
+    // table word greens a pair letter, or no legal probe
+    // cues the partner): they are declared in legacyPairs
+    // below, keep their old boards, and answer only to
+    // the old one-letter cue.
     //
     // The uniqueness above holds over the pool. The back
     // also names every other word on the guess list the
@@ -32,35 +46,39 @@ internal fun DeckBuild.buildPairDrills() {
     // game enforces, and the answer list is not
     // authoritative, so a board can admit playable words
     // beyond its pool answer.
+    val legacyPairs = setOf(
+        "CH", "CK", "NK", "LL", "LD",
+        "MP", "WN", "FF", "HT", "GH",
+    )
+    val sPinnedPairs = setOf("ST", "SH", "SS")
     val pairCards = listOf(
         PairCard("pairs:ch", "CH", "torch", listOf("raise", "court")),
         PairCard("pairs:ck", "CK", "truck", listOf("raise", "court")),
-        PairCard("pairs:ng", "NG", "lying", listOf("raise", "glint")),
-        PairCard("pairs:nt", "NT", "blunt", listOf("raise", "cloth")),
+        PairCard("pairs:ng", "NG", "being", listOf("raise", "neigh")),
+        PairCard("pairs:nt", "NT", "gaunt", listOf("raise", "tangy")),
         PairCard("pairs:nk", "NK", "think", listOf("raise", "glint")),
         PairCard("pairs:nd", "ND", "blend", listOf("raise", "olden")),
-        PairCard("pairs:st", "ST", "angst", listOf("raise", "stash")),
-        PairCard("pairs:sh", "SH", "awash", listOf("raise", "amass")),
-        PairCard("pairs:ss", "SS", "abyss", listOf("raise", "blast")),
-        PairCard("pairs:th", "TH", "berth", listOf("raise", "deter")),
+        PairCard("pairs:st", "ST", "crust", listOf("raise", "torso")),
+        PairCard("pairs:sh", "SH", "clash", listOf("raise", "chasm")),
+        PairCard("pairs:ss", "SS", "amass", listOf("raise", "smash")),
+        PairCard("pairs:th", "TH", "smith", listOf("raise", "shift")),
         PairCard("pairs:ll", "LL", "atoll", listOf("raise", "float")),
         PairCard("pairs:lt", "LT", "fault", listOf("raise", "tangy", "fatal")),
         PairCard("pairs:ld", "LD", "guild", listOf("raise", "glint")),
-        PairCard("pairs:rt", "RT", "abort", listOf("raise", "adorn")),
-        PairCard("pairs:rd", "RD", "award", listOf("raise", "adorn")),
-        PairCard("pairs:rn", "RN", "churn", listOf("raise", "court")),
-        PairCard("pairs:rk", "RK", "clerk", listOf("raise", "deter", "query")),
+        PairCard("pairs:rt", "RT", "alert", listOf("raise", "alter")),
+        PairCard("pairs:rd", "RD", "beard", listOf("raise", "debar")),
+        PairCard("pairs:rn", "RN", "stern", listOf("raise", "sneer")),
+        PairCard("pairs:rk", "RK", "quirk", listOf("raise", "krill")),
         PairCard("pairs:mp", "MP", "slump", listOf("raise", "stunk", "soupy")),
         PairCard("pairs:wn", "WN", "blown", listOf("raise", "cloth", "blond")),
         PairCard("pairs:ff", "FF", "bluff", listOf("raise", "cloth", "flung")),
-        PairCard("pairs:ft", "FT", "cleft", listOf("raise", "olden", "fleck")),
+        PairCard("pairs:ft", "FT", "drift", listOf("raise", "trick", "fritz")),
         PairCard("pairs:ht", "HT", "yacht", listOf("raise", "tangy")),
-        PairCard("pairs:pt", "PT", "adapt", listOf("raise", "float", "chant")),
+        PairCard("pairs:pt", "PT", "inept", listOf("raise", "piety")),
         PairCard("pairs:gh", "GH", "thigh", listOf("raise", "glint")),
     )
 
     for ((role, pair, answer, guesses) in pairCards) {
-        val sAt4Exception = pair in listOf("ST", "SH", "SS")
         if (!answer.endsWith(pair.lowercase())) {
             fail(
                 "error: $role: ${answer.uppercase()} does not " +
@@ -99,15 +117,9 @@ internal fun DeckBuild.buildPairDrills() {
                         "'${table[pattern]}'"
                 )
             }
-        } else if (!sAt4Exception ||
-            feedbackDigits("raise", answer)[3] != 2
-        ) {
-            fail(
-                "error: $role: RAISE pattern $pattern is " +
-                    "untabled but this is not an ST/SH/SS board " +
-                    "with S green at 4"
-            )
         }
+        // Untabled pattern: guess 2 is a free probe; its
+        // hard-mode legality was asserted in the loop above.
         val candidates = pool.filter { w ->
             guesses.all {
                 feedbackString(it, w) == feedbackString(it, answer)
@@ -131,19 +143,62 @@ internal fun DeckBuild.buildPairDrills() {
             )
         }
         val pairLetters = pair.lowercase().toSet()
-        val cued = guesses.indices.any { gi ->
-            guesses[gi].indices.any { pos ->
-                guesses[gi][pos] in pairLetters &&
-                    rows[gi][pos] != 0
+        if (pair in legacyPairs) {
+            // Declared exception to the 2026-11-28
+            // standard: the old one-letter cue.
+            val cued = guesses.indices.any { gi ->
+                guesses[gi].indices.any { pos ->
+                    guesses[gi][pos] in pairLetters &&
+                        rows[gi][pos] != 0
+                }
             }
-        }
-        if (!cued) {
-            fail(
-                "error: $role: no letter of $pair shows " +
-                    "yellow or green on this board -- a " +
-                    "pair drill's board must cue the pair " +
-                    "it trains"
-            )
+            if (!cued) {
+                fail(
+                    "error: $role: no letter of $pair shows " +
+                        "yellow or green on this board -- a " +
+                        "pair drill's board must cue the pair " +
+                        "it trains"
+                )
+            }
+        } else {
+            // The 2026-11-28 standard: a clean pair
+            // ending, and both pair letters yellow.
+            if (answer[2] !in "aeiou") {
+                fail(
+                    "error: $role: ${answer.uppercase()} " +
+                        "ends in a three-consonant combo -- " +
+                        "a pair drill's answer ends in a " +
+                        "clean pair (vowel at slot 3)"
+                )
+            }
+            val state = knowledge(answer, guesses)
+            val greenLetters = state.greens.values.toSet()
+            val pairLow = pair.lowercase()
+            fun yellowCued(ch: Char): Boolean =
+                (state.minCounts[ch] ?: 0) >= 1 &&
+                    ch !in greenLetters
+            val cueOk = when (pair) {
+                in sPinnedPairs ->
+                    state.greens[3] == 's' &&
+                        if (pair == "SS") {
+                            (state.minCounts['s'] ?: 0) >= 2
+                        } else {
+                            yellowCued(pairLow[1])
+                        }
+                "LL", "FF" ->
+                    (state.minCounts[pairLow[0]] ?: 0) >= 2 &&
+                        pairLow[0] !in greenLetters
+                else -> pairLow.all { yellowCued(it) }
+            }
+            if (!cueOk) {
+                fail(
+                    "error: $role: the board does not cue " +
+                        "both letters of $pair yellow " +
+                        "(greens ${state.greens}, minCounts " +
+                        "${state.minCounts}) -- the 2026-11-28 " +
+                        "cue standard"
+                )
+            }
         }
         val green45 = guesses.indices.flatMap { gi ->
             listOf(3, 4).filter { pos -> rows[gi][pos] == 2 }

@@ -79,6 +79,8 @@ class DeckGeneratorTest {
         assertTrue(byRole.getValue("y:essay").back.contains("ESSAY"))
         assertTrue(byRole.getValue("y:daisy").back.contains("DAISY"))
         assertTrue(byRole.getValue("y:fussy").back.contains("FUSSY"))
+        assertTrue(byRole.getValue("pairs:th").back.contains("SMITH"))
+        assertTrue(byRole.getValue("pairs:ng").back.contains("BEING"))
         assertFalse(byRole.containsKey("doubles:dizzy"))
         assertFalse(byRole.containsKey("doubles:happy"))
         assertTrue(byRole.getValue("placement:loamy").back.contains("LOAMY"))
