@@ -63,8 +63,8 @@ class DeckGeneratorTest {
     @Test
     fun buildsAllNotes() {
         val notes = DeckGenerator.build(RepoRoot.resolve())
-        assertEquals(132, notes.size)
-        assertEquals(132, notes.map { it.role }.toSet().size)
+        assertEquals(137, notes.size)
+        assertEquals(137, notes.map { it.role }.toSet().size)
         val byRole = notes.associateBy { it.role }
         assertTrue(byRole.getValue("frame:truce").back.contains("TROPE"))
         assertTrue(byRole.getValue("principle:dicky").back.contains("DICKY"))
@@ -74,6 +74,11 @@ class DeckGeneratorTest {
         assertTrue(byRole.getValue("middle:breed").back.contains("PREED"))
         assertFalse(byRole.getValue("middle:breed").back.contains("ERRED"))
         assertTrue(byRole.getValue("middle:pooch").back.contains("POOCH"))
+        assertTrue(byRole.getValue("y:rule").back.contains("Audition Y"))
+        assertTrue(byRole.getValue("y:spicy").back.contains("SPICY"))
+        assertTrue(byRole.getValue("y:essay").back.contains("ESSAY"))
+        assertTrue(byRole.getValue("y:daisy").back.contains("DAISY"))
+        assertTrue(byRole.getValue("y:fussy").back.contains("FUSSY"))
         assertFalse(byRole.containsKey("doubles:dizzy"))
         assertFalse(byRole.containsKey("doubles:happy"))
         assertTrue(byRole.getValue("placement:loamy").back.contains("LOAMY"))

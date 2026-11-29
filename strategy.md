@@ -120,7 +120,7 @@ already known dead. If the system's own guesses have already
 pinned one letter of a pair green at slot 4 or 5, the scan's job
 is just the other letter. If no pair produces a word, fall back
 to the chant, slot by slot. Endings in Y are a different problem —
-see the doubles paragraph below. One structural exception: ST,
+see Words ending in Y, next. One structural exception: ST,
 SH and SS endings pin S green at slot 4 from RAISE itself, and
 no table word carries S at slot 4, so those games have no
 mnemonic guess 2 — probe with an S-word instead (STASH, AMASS,
@@ -135,6 +135,49 @@ the board can admit other words from the guess list; the drill
 names them on its back ("— also …"), because from the seat they
 are possible solutions too — the guess list is what the game
 enforces, and the answer list is a snapshot, not a boundary.
+
+**Words ending in Y.** Y ends 16% of answers, and the
+ending-pair scan cannot generate it — its pairs are
+consonants, and Y is not one of them. A Y ending is found
+two ways: by elimination, when nothing else is left
+standing at slot 5, and by recognition, when the board's
+shape calls for it.
+
+Discovery, by elimination: when slot 5 is open and the
+pair scan has produced no word — or slot 4 is already
+pinned and its letter's scan partners are dead or yield
+no word — test slot 5 directly. If it has no live
+consonant partner and no live vowel, audition Y. (SPICY:
+C pinned at 4, its partner H barren and K dead, E and A
+dead — Y was the only letter left standing.)
+
+**The pair before the Y.** With Y live or pinned at 5,
+slots 3–4 are a pair in their own right, and they come
+in three shapes. Consonant doubles — _ _ CCY (CANNY,
+TALLY, NUTTY) — are 28% of Y-endings: reach for that
+shape early. Mixed consonant pairs are 37%: on an open
+Y-frame, default to two different consonants in those
+slots — the play tests two letters instead of one and
+can solve just as well — and play the double when it is
+a live candidate, not by default. The limiting case is
+the old HAPPY board (RAISE / TANGY / BAWDY): its
+completions over the answer list are all doubles —
+HAPPY, JAZZY, MAMMY — yet its best play is CAMPY, a
+mixed pair that can itself be the answer and whose
+feedback names every double. And a board that drills
+the CCY shape must admit no plausible mixed-pair word:
+purity is judged over the guess list, not the answer
+list alone. The third shape, 35% of Y-endings, carries
+a vowel in the pair window — at slot 3 (SPICY, JUICY,
+GOOFY) or at slot 4 (DECOY, ESSAY) — and no pair scan
+generates it.
+
+Recognition: the vowel shapes pay on sight, cued by
+configuration, not by letter inventory. A vowel pinned
+at slot 3 with a consonant pinned at slot 4 puts Y on
+the slot-5 audition list at once — _ICY (SPICY, JUICY)
+is the sharpest case — and a vowel pinned at slot 4
+(DECOY, ESSAY) does the same.
 
 **The triple scans.** When three slots in a row are all
 consonants — the shape that stalls generation — don't
@@ -228,24 +271,11 @@ and 226 double a consonant (NUTTY's TT; SCOOT's and YAHOO's OO). When a frame
 feels exhausted, try doubling a letter already on the board before scanning
 further afield.
 
-The sharpest case is a word ending in Y: 28% of Y-ending answers are
-_ _ CCY — the consonant before the Y doubles (CANNY, TALLY, NUTTY).
-With Y pinned at 5, reach for that shape early.
-
-But the two slots before the Y are a pair in their own right,
-scanned the way the ending-pair scan scans slots 4–5 — and the
-pair is usually mixed: 72% of Y-ending answers carry two
-different consonants there, not a double. On an open Y-frame,
-default to two different consonants in those slots: the play
-tests two letters instead of one and can solve just as well.
-Play the double when it is a live candidate, not by default.
-The limiting case is the old HAPPY board (RAISE / TANGY /
-BAWDY): its completions over the answer list are all doubles —
-HAPPY, JAZZY, MAMMY — yet its best play is CAMPY, a mixed pair
-that can itself be the answer and whose feedback names every
-double. And a board that drills the CCY shape must admit no
-plausible mixed-pair word: purity is judged over the guess
-list, not the answer list alone.
+The sharpest case is a word ending in Y: the consonant
+before the Y doubles in 28% of Y-ending answers (CANNY,
+TALLY, NUTTY), and with Y pinned at 5 that shape is
+reached for early — see Words ending in Y, in the
+narrowing heuristic above.
 
 ---
 
