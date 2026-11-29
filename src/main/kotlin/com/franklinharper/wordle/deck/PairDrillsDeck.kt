@@ -62,6 +62,11 @@ internal fun DeckBuild.buildPairDrills() {
     // below, keep their old boards, and answer only to
     // the old one-letter cue.
     //
+    // Each back also names the pair's head letter's scan
+    // group — "R scan: T D N K" — derived from
+    // endingScanPairs (Frank, 2026-11-29), so the drill
+    // reinforces the scan, not just its own pair.
+    //
     // The uniqueness above holds over the pool. The back
     // also names every other word on the guess list the
     // board admits ("— also …"), derived from the guess
@@ -244,7 +249,23 @@ internal fun DeckBuild.buildPairDrills() {
                 feedbackString(it, w) == feedbackString(it, answer)
             }
         }.sorted()
+        // The head letter's scan group, derived from the
+        // single pair list (Frank, 2026-11-29): the
+        // seconds this head pairs with, in scan order,
+        // the pair's own second included.
+        val head = pair.first()
+        val seconds = endingScanPairs
+            .filter { it.first() == head }
+            .map { it[1] }
+        if (pair[1] !in seconds) {
+            fail(
+                "error: $role: derived scan group for " +
+                    "$head does not contain the pair's own " +
+                    "second letter"
+            )
+        }
         val backText = "<b>$pair</b> &mdash; ${answer.uppercase()}" +
+            " &mdash; $head scan: ${seconds.joinToString(" ")}" +
             if (alsoFits.isEmpty()) {
                 ""
             } else {

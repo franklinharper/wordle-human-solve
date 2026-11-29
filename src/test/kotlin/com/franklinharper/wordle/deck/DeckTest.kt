@@ -81,6 +81,17 @@ class DeckGeneratorTest {
         assertTrue(byRole.getValue("y:fussy").back.contains("FUSSY"))
         assertTrue(byRole.getValue("pairs:th").back.contains("SMITH"))
         assertTrue(byRole.getValue("pairs:ng").back.contains("BEING"))
+        assertTrue(
+            byRole.getValue("pairs:rt").back
+                .contains("R scan: T D N K")
+        )
+        assertTrue(
+            byRole.getValue("pairs:th").back.contains("T scan: H")
+        )
+        assertTrue(
+            byRole.getValue("pairs:ll").back
+                .contains("L scan: L T D")
+        )
         assertTrue(byRole.getValue("y:inlay").back.contains("INLAY"))
         // The legacy pair set is pinned exactly (review
         // F4, 2026-11-29): adding a pair weakens its
