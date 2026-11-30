@@ -176,7 +176,7 @@ the CCY shape must admit no plausible mixed-pair word:
 purity is judged over the guess list, not the answer
 list alone. The third shape, 35% of Y-endings, carries
 a vowel in the pair window — at slot 3 (SPICY, JUICY,
-GOOFY) or at slot 4 (DECOY, ESSAY) — and no pair scan
+GOOFY) or at slot 4 (DECOY, INLAY) — and no pair scan
 generates it.
 
 Recognition: the vowel shapes pay on sight, cued by

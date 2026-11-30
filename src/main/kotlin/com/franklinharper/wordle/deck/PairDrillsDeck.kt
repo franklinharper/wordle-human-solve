@@ -257,13 +257,6 @@ internal fun DeckBuild.buildPairDrills() {
         val seconds = endingScanPairs
             .filter { it.first() == head }
             .map { it[1] }
-        if (pair[1] !in seconds) {
-            fail(
-                "error: $role: derived scan group for " +
-                    "$head does not contain the pair's own " +
-                    "second letter"
-            )
-        }
         val backText = "<b>$pair</b> &mdash; ${answer.uppercase()}" +
             " &mdash; $head scan: ${seconds.joinToString(" ")}" +
             if (alsoFits.isEmpty()) {

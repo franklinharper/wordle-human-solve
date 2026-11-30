@@ -103,6 +103,14 @@ class DeckGeneratorTest {
             ),
             legacyPairs,
         )
+        // Same pin for the S-pinned exception set
+        // (review F2, 2026-11-30): adding a pair here
+        // weakens its drill's cue standard, so it too
+        // must be a deliberate diff.
+        assertEquals(
+            setOf("ST", "SH", "SS"),
+            sPinnedPairs,
+        )
         assertFalse(byRole.containsKey("doubles:dizzy"))
         assertFalse(byRole.containsKey("doubles:happy"))
         assertTrue(byRole.getValue("placement:loamy").back.contains("LOAMY"))
