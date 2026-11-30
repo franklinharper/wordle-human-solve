@@ -133,10 +133,13 @@ answer ends in a clean pair, never a three-consonant combo
 (that shape is the triple scan's, a different drill). An ending
 reachable only by exhaustive elimination trains nothing. Where
 RAISE itself pins the pair's first letter green — S at slot 4,
-for ST, SH and SS — the pin stands and the partner shows
+for ST and SH — the pin stands and the partner shows
 yellow. Ten pairs have no board meeting this standard yet;
 their drills keep the older one-letter cue and are declared
-in the builder. And while a drill's
+in the builder. The SS drill is a different exception: its
+board pins S green at slot 4 with the second S unproven, and
+the task is to find the ending — any word ending in SS that
+fits solves it. And while a drill's
 answer is the board's only completion over the candidate pool,
 the board can admit other words from the guess list; the drill
 names them on its back ("— also …"), because from the seat they

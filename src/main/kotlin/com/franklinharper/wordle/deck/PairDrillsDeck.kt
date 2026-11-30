@@ -29,7 +29,16 @@ internal val legacyPairs: Set<String> = setOf(
 // Pairs whose first letter RAISE itself pins green at
 // slot 4: the pin stands, the partner shows yellow.
 internal val sPinnedPairs: Set<String> =
-    setOf("ST", "SH", "SS")
+    setOf("ST", "SH")
+
+// Any-ending drills (Frank, 2026-11-30): the board
+// pins S green at slot 4 with the second S unproven,
+// and the task is to find the ending -- any word
+// ending in the pair that fits solves the card, so
+// there is no single answer and no uniqueness or cue
+// assertion. Declared here and pinned in DeckTest,
+// like the other exception sets.
+internal val anyEndingPairs: Set<String> = setOf("SS")
 
 internal fun DeckBuild.buildPairDrills() {
     // -------------------------------------------------------
@@ -49,12 +58,13 @@ internal fun DeckBuild.buildPairDrills() {
     // show yellow on the board — known present, never
     // green — and the answer ends in a clean pair (a vowel
     // at slot 3, never a three-consonant combo; that shape
-    // is the triple scan's, a different drill). For a
-    // doubled pair the letter shows yellow with two copies
-    // proven. ST, SH and SS are the forced exception to
-    // "never green": RAISE itself pins S green at slot 4
-    // on every such board, so the pin stands and the
-    // partner shows yellow (SS: two S copies proven).
+    // is the triple scan's, a different drill). ST and SH
+    // are the forced exception to "never green": RAISE
+    // itself pins S green at slot 4 on every such board,
+    // so the pin stands and the partner shows yellow.
+    // SS is the any-ending exception (see anyEndingPairs):
+    // its board pins S at slot 4 with the double unproven,
+    // and any SS-ending word that fits solves the card.
     // Ten pairs have no board meeting the standard under
     // these rules (mined exhaustively 2026-11-28 — the
     // table word greens a pair letter, or no legal probe
@@ -84,7 +94,7 @@ internal fun DeckBuild.buildPairDrills() {
         PairCard("pairs:nd", "ND", "blend", listOf("raise", "olden")),
         PairCard("pairs:st", "ST", "crust", listOf("raise", "torso")),
         PairCard("pairs:sh", "SH", "clash", listOf("raise", "chasm")),
-        PairCard("pairs:ss", "SS", "amass", listOf("raise", "smash")),
+        PairCard("pairs:ss", "SS", "bless", listOf("raise", "guest")),
         PairCard("pairs:th", "TH", "smith", listOf("raise", "shift")),
         PairCard("pairs:ll", "LL", "atoll", listOf("raise", "float")),
         PairCard("pairs:lt", "LT", "fault", listOf("raise", "tangy", "fatal")),
@@ -151,6 +161,67 @@ internal fun DeckBuild.buildPairDrills() {
         }
         // Untabled pattern: guess 2 is a free probe; its
         // hard-mode legality was asserted in the loop above.
+        if (pair in anyEndingPairs) {
+            // Any-ending drill: the board's line word is
+            // only a representative -- every word on its
+            // line gives the same board. Asserted: S is
+            // green at slot 4, nothing is green at slot
+            // 5, the second S is unproven (proven count
+            // exactly 1), and at least three words ending
+            // in the pair fit, so "any word" is a real
+            // set. The back names them all.
+            val st = knowledge(answer, guesses)
+            if (st.greens[3] != pair.lowercase()[0] ||
+                4 in st.greens.keys
+            ) {
+                fail(
+                    "error: $role: an any-ending board " +
+                        "pins the pair's first letter green " +
+                        "at slot 4 and nothing at slot 5; " +
+                        "greens are ${st.greens}"
+                )
+            }
+            if ((st.minCounts[pair.lowercase()[0]] ?: 0) != 1) {
+                fail(
+                    "error: $role: the pair's doubled " +
+                        "letter must be unproven (count 1); " +
+                        "minCounts are ${st.minCounts}"
+                )
+            }
+            val endingFits = allGuesses.filter { w ->
+                w.endsWith(pair.lowercase()) &&
+                    guesses.all {
+                        feedbackString(it, w) ==
+                            feedbackString(it, answer)
+                    }
+            }.sorted()
+            if (answer !in endingFits || endingFits.size < 3) {
+                fail(
+                    "error: $role: any-ending board admits " +
+                        pyList(endingFits.map { it.uppercase() }) +
+                        " -- needs the line word and at " +
+                        "least three fits"
+                )
+            }
+            val head = pair.first()
+            val seconds = endingScanPairs
+                .filter { it.first() == head }
+                .map { it[1] }
+            val backText = "<b>$pair</b> &mdash; any " +
+                "$pair ending &mdash; $head scan: " +
+                seconds.joinToString(" ") +
+                " &mdash; fits: " +
+                endingFits.joinToString(", ") { it.uppercase() } +
+                "."
+            add(
+                role,
+                boardFront(
+                    answer, guesses, "What's the next guess?"
+                ),
+                wrap(bodyDiv(backText)),
+            )
+            continue
+        }
         val candidates = pool.filter { w ->
             guesses.all {
                 feedbackString(it, w) == feedbackString(it, answer)

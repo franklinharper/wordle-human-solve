@@ -106,10 +106,22 @@ class DeckGeneratorTest {
         // Same pin for the S-pinned exception set
         // (review F2, 2026-11-30): adding a pair here
         // weakens its drill's cue standard, so it too
-        // must be a deliberate diff.
+        // must be a deliberate diff. SS left the set on
+        // 2026-11-30, becoming the any-ending drill.
         assertEquals(
-            setOf("ST", "SH", "SS"),
+            setOf("ST", "SH"),
             sPinnedPairs,
+        )
+        assertEquals(
+            setOf("SS"),
+            anyEndingPairs,
+        )
+        assertTrue(
+            byRole.getValue("pairs:ss").back
+                .contains("any SS ending")
+        )
+        assertTrue(
+            byRole.getValue("pairs:ss").back.contains("BLESS")
         )
         assertFalse(byRole.containsKey("doubles:dizzy"))
         assertFalse(byRole.containsKey("doubles:happy"))
