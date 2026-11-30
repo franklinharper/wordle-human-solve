@@ -8,7 +8,8 @@
 # install), then run.
 #
 # Usage: ./run.sh patterns "pt___" | ./run.sh analysis |
-#        ./run.sh fetch | ./run.sh deck
+#        ./run.sh fetch | ./run.sh deck |
+#        ./run.sh board <screenshot> RAISE,COURT,...
 set -uo pipefail
 cd "$(dirname "$0")"
 
