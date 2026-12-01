@@ -1,14 +1,18 @@
 package com.franklinharper.wordle
 
+import com.franklinharper.wordle.core.PrefixState
 import com.franklinharper.wordle.core.RepoRoot
 import com.franklinharper.wordle.core.Tile
 import com.franklinharper.wordle.core.Word
 import com.franklinharper.wordle.core.boardFits
 import com.franklinharper.wordle.core.loadWordLists
+import com.franklinharper.wordle.core.prefixState
 import com.franklinharper.wordle.core.readBoard
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.arguments.argument
+import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.option
 import java.io.File
 import javax.imageio.ImageIO
 
@@ -33,6 +37,13 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
         help = "The board's guesses, comma-separated, " +
             "top to bottom, e.g. RAISE,COURT,MOTOR",
     )
+    private val prefixes by option(
+        "--prefixes",
+        help = "Also print, for every guess, the " +
+            "knowledge state built only from the rows " +
+            "above it — the sheet a from-the-seat " +
+            "analysis is written from",
+    ).flag()
 
     override suspend fun run() {
         val repoRoot = RepoRoot.resolve()
@@ -91,5 +102,77 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
                 )
             }
         }
+        if (prefixes) {
+            println()
+            println("Prefix states (rows above only):")
+            for (i in guesses.indices) {
+                val state = prefixState(guesses, rows, i)
+                printState(
+                    "Before guess ${i + 1} " +
+                        "(${guesses[i].value.uppercase()}):",
+                    state,
+                )
+                val seen = guesses.take(i)
+                    .flatMap { it.value.toSet() }.toSet()
+                val fresh = (guesses[i].value.toSet() - seen)
+                    .sorted()
+                println(
+                    "  Fresh letters tested: " +
+                        if (fresh.isEmpty()) {
+                            "none"
+                        } else {
+                            fresh.joinToString(", ") {
+                                it.uppercase().toString()
+                            }
+                        }
+                )
+            }
+            printState(
+                "After guess ${guesses.size}:",
+                prefixState(guesses, rows, guesses.size),
+            )
+        }
+    }
+
+    private fun printState(title: String, state: PrefixState) {
+        println(title)
+        if (state.isEmpty) {
+            println("  No information yet.")
+            return
+        }
+        val greens = state.greens.entries
+            .sortedBy { it.key }
+            .joinToString(", ") {
+                "${it.value.uppercase()}@${it.key + 1}"
+            }
+        println("  Greens: ${greens.ifEmpty { "—" }}")
+        val floating = state.floating()
+        if (floating.isEmpty()) {
+            println("  Floating: —")
+        } else {
+            val parts = floating.entries
+                .sortedBy { it.key }
+                .joinToString("; ") { (letter, slots) ->
+                    val min = state.minCounts[letter] ?: 1
+                    "${letter.uppercase()} (≥$min) — slots " +
+                        slots.joinToString(", ") {
+                            (it + 1).toString()
+                        }
+                }
+            println("  Floating: $parts")
+        }
+        val exact = state.caps
+            .filterValues { it > 0 }.entries
+            .sortedBy { it.key }
+            .joinToString(", ") {
+                "${it.key.uppercase()}=${it.value}"
+            }
+        if (exact.isNotEmpty()) {
+            println("  Exact counts: $exact")
+        }
+        val dead = state.dead.sorted().joinToString(", ") {
+            it.uppercase().toString()
+        }
+        println("  Dead: ${dead.ifEmpty { "—" }}")
     }
 }

@@ -1,0 +1,116 @@
+package com.franklinharper.wordle.core
+
+/**
+ * The knowledge state of a board built from guesses and
+ * their tile patterns ONLY — the answer is never an
+ * input (Frank, 2026-12-01). Post-game analysis reads
+ * these prefix states in order, one per guess, so a
+ * guess is judged against the board the player actually
+ * saw when playing it; later rows and the answer cannot
+ * leak backward into the judgement. The state mirrors
+ * the deck builder's knowledge model exactly (greens
+ * pinned, per-letter minimum counts and exact caps,
+ * yellow-forbidden slots), derived from the patterns
+ * instead of from feedback against a known answer.
+ * Slots are 0-based here; display layers add 1.
+ */
+data class PrefixState(
+    /** slot -> letter pinned green there */
+    val greens: Map<Int, Char>,
+    /** letter -> at least this many copies */
+    val minCounts: Map<Char, Int>,
+    /** letter -> exactly this many copies */
+    val caps: Map<Char, Int>,
+    /** letter -> slots it cannot occupy (showed yellow) */
+    val yellowForbidden: Map<Char, Set<Int>>,
+) {
+    /** Letters known to be absent (capped at zero). */
+    val dead: Set<Char>
+        get() = caps.filterValues { it == 0 }.keys
+
+    val isEmpty: Boolean
+        get() = greens.isEmpty() && minCounts.isEmpty() &&
+            caps.isEmpty() && yellowForbidden.isEmpty()
+
+    /** Slots a further copy of [letter] could still
+     *  occupy: unpinned, and not a slot where the letter
+     *  already showed yellow. */
+    fun legalSlots(letter: Char): List<Int> =
+        (0..4).filter { slot ->
+            greens[slot] == null &&
+                slot !in (yellowForbidden[letter] ?: emptySet())
+        }
+
+    /** Letters known present with at least one copy not
+     *  pinned green, mapped to that copy's legal slots. */
+    fun floating(): Map<Char, List<Int>> {
+        val out = mutableMapOf<Char, List<Int>>()
+        for ((letter, min) in minCounts) {
+            val pinned = greens.values.count { it == letter }
+            if (min - pinned > 0) {
+                out[letter] = legalSlots(letter)
+            }
+        }
+        return out
+    }
+}
+
+/** The state after the first [upTo] rows of a board. */
+fun prefixState(
+    guesses: List<Word>,
+    rows: List<List<Tile>>,
+    upTo: Int,
+): PrefixState {
+    require(guesses.size == rows.size) {
+        "guesses (${guesses.size}) and board rows " +
+            "(${rows.size}) differ"
+    }
+    require(upTo in 0..guesses.size) {
+        "upTo $upTo out of range 0..${guesses.size}"
+    }
+    val greens = mutableMapOf<Int, Char>()
+    val minCounts = mutableMapOf<Char, Int>()
+    val caps = mutableMapOf<Char, Int>()
+    val yellowForbidden =
+        mutableMapOf<Char, MutableSet<Int>>()
+    for (r in 0 until upTo) {
+        val guess = guesses[r].value
+        val guessCounts = guess.groupingBy { it }.eachCount()
+        val coloredCounts = mutableMapOf<Char, Int>()
+        for (i in 0..4) {
+            val ch = guess[i]
+            when (rows[r][i]) {
+                Tile.GREEN -> {
+                    greens[i] = ch
+                    coloredCounts[ch] =
+                        (coloredCounts[ch] ?: 0) + 1
+                }
+                Tile.YELLOW -> {
+                    coloredCounts[ch] =
+                        (coloredCounts[ch] ?: 0) + 1
+                    yellowForbidden
+                        .getOrPut(ch) { mutableSetOf() }
+                        .add(i)
+                }
+                Tile.GRAY -> Unit
+            }
+        }
+        for (ch in guessCounts.keys) {
+            minCounts[ch] = maxOf(
+                minCounts[ch] ?: 0, coloredCounts[ch] ?: 0
+            )
+            if ((coloredCounts[ch] ?: 0) <
+                guessCounts.getValue(ch)
+            ) {
+                caps[ch] = coloredCounts[ch] ?: 0
+            }
+        }
+    }
+    for (ch in caps.keys) {
+        minCounts[ch] = caps.getValue(ch)
+    }
+    return PrefixState(
+        greens, minCounts, caps,
+        yellowForbidden.mapValues { it.value.toSet() },
+    )
+}
