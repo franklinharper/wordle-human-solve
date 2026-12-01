@@ -74,7 +74,14 @@ card.
 After guesses 1-2, you typically have fewer than 10 candidates left. Use these
 principles in order:
 
-### Rule 1: If you can think of only 1-2 possible words, just guess one.
+### Rule 1: If a word surfaces, play it.
+
+On the clock there is no deliberation step — a good guess
+in hand gets played, never held back while you hunt for a
+second one to compare it with. The problem in these
+guesses is never choosing; it is the stall, when no word
+surfaces at all. Everything after this rule is generation
+machinery for exactly that moment.
 
 ### Rule 2: Test untested common letters — scan by the chant, not the keyboard.
 
