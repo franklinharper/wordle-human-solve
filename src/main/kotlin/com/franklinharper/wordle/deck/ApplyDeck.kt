@@ -18,34 +18,14 @@ internal fun DeckBuild.buildApply() {
         return null
     }
 
-    fun remainder(letter: String): String? {
-        // The chant after letter, regrouped by chunk
-        // boundaries and joined the way the chant is written;
-        // null if letter is last.
-        val i = chant.indexOf(letter)
-        if (i == chant.length - 1) return null
-        val parts = mutableListOf<String>()
-        var pos = 0
-        for (chunk in chantChunks) {
-            val nxt = pos + chunk.length
-            if (nxt > i + 1) {
-                parts.add(chant.substring(maxOf(pos, i + 1), nxt))
-            }
-            pos = nxt
-        }
-        return parts.joinToString(SEPARATOR)
-    }
-
     fun chantAnswerDivs(letter: String): String {
-        val rest = remainder(letter)
-        return if (rest == null) {
-            bodyDiv("<b>$letter</b>") + promptDiv(
-                "The last letter of the chant &mdash; nothing " +
-                    "follows it."
-            )
-        } else {
-            bodyDiv("<b>$letter</b> &mdash; then $rest")
+        // The whole chant (Frank, 2026-11-30), with the
+        // target letter bolded inside its chunk so the
+        // continuation reads off from where it starts.
+        val full = chantChunks.joinToString(SEPARATOR) { chunk ->
+            chunk.replace(letter, "<b>$letter</b>")
         }
+        return bodyDiv("<b>$letter</b> &mdash; $full")
     }
 
     val scanQuestion = "What's the first letter of the " +
@@ -59,41 +39,58 @@ internal fun DeckBuild.buildApply() {
         ApplyCard("apply:tangy", "havoc", listOf("raise", "tangy"), "O"),
         ApplyCard("apply:pilot", "civil", listOf("raise", "pilot"), "N"),
         ApplyCard("apply:cleat", "hyena", listOf("raise", "cleat"), "O"),
-        ApplyCard("apply:deter", "error", listOf("raise", "deter"), "O"),
+        ApplyCard("apply:deter", "cover", listOf("raise", "deter"), "O"),
         ApplyCard(
             "apply:fuzzy-p", "fuzzy",
             listOf("raise", "cloth", "bunny", "muddy"), "P"),
         ApplyCard(
             "apply:beefy-u", "beefy",
-            listOf("raise", "olden", "fetch"), "U"),
+            listOf("raise", "olden", "eject"), "U"),
         ApplyCard(
-            "apply:aloha-c", "aloha",
-            listOf("raise", "float", "along", "aloud"), "C"),
+            "apply:aloha-u", "aloha",
+            listOf("raise", "float", "along"), "U"),
         ApplyCard(
             "apply:aback-y", "aback",
-            listOf("raise", "float", "champ", "quack", "knack"), "Y"),
+            listOf("raise", "float", "knack", "quack"), "Y"),
         ApplyCard(
-            "apply:droll-h", "droll",
-            listOf("raise", "court", "brown", "proxy", "drool"), "H"),
+            "apply:droll-l", "droll",
+            listOf("raise", "court", "brook", "frown"), "L"),
         ApplyCard(
             "apply:buddy-d", "buddy",
-            listOf("raise", "cloth", "bumpy", "buggy", "bunny"), "D"),
+            listOf("raise", "cloth", "funky", "mummy", "puppy"), "D"),
         ApplyCard(
             "apply:foggy-m", "foggy",
-            listOf("raise", "cloth", "bound", "poppy"), "M"),
+            listOf("raise", "cloth", "wound", "poppy"), "M"),
         ApplyCard(
-            "apply:buggy-g", "buggy",
-            listOf("raise", "cloth", "bumpy", "buddy", "bunny"), "G"),
+            "apply:buggy-d", "buggy",
+            listOf("raise", "cloth", "bunny", "bumpy"), "D"),
         ApplyCard(
-            "apply:bobby-b", "bobby",
-            listOf("raise", "cloth", "mound", "foggy", "poppy"), "B"),
+            "apply:bobby-u", "bobby",
+            listOf("raise", "cloth", "downy", "foggy"), "U"),
         ApplyCard(
-            "apply:fuzzy-f", "fuzzy",
-            listOf("raise", "cloth", "pudgy", "bunny", "mummy"), "F"),
+            "apply:fuzzy-m", "fuzzy",
+            listOf("raise", "cloth", "pudgy", "bunny"), "M"),
     )
 
     for ((role, answer, guesses, target) in applyCards) {
         validateLine(role, answer, guesses)
+        // The drill is "the hunt continues from here", so
+        // the board must still be open: at least one pool
+        // word besides the answer must fit it (Frank,
+        // 2026-11-30 — the old droll-h board was already
+        // decided: DROLL was its only fit).
+        val patterns = guesses.map { feedbackString(it, answer) }
+        val fits = pool.filter { word ->
+            guesses.indices.all {
+                feedbackString(guesses[it], word) == patterns[it]
+            }
+        }
+        if (fits.size < 2) {
+            fail(
+                "error: $role: board is already decided — " +
+                    "only ${fits.size} pool fit(s): $fits"
+            )
+        }
         if (guesses[0] != "raise") {
             fail("error: $role: first guess is not RAISE")
         }
