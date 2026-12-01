@@ -56,15 +56,16 @@ skip to the Guess 3+ heuristic below.
 
 ### How to memorize this
 
-The table has a simple structure. After RAISE, look at your hits:
+The twelve words are remembered as sentences — three of
+them, whose content words are the table words:
 
-- **No hits:** CLOTH (the 5 most common untested letters)
-- **One yellow letter:** The table word tests O, T, L, N plus places your yellow letter
-  - E→OLDEN, I→PILOT, R→COURT, A→FLOAT, S→STUNK
-- **A is green (pos 2):** TANGY
-- **Two yellows:** DETER (R+E), ADORN (R+A), CLEAT (A+E)
-- **E is green (pos 5):** LUNGE
-- **I is green (pos 3):** GLINT
+> The tangy olden cloth stunk. The court pilot's cleats
+> glint and float. Adorn it, deter it, lunge!
+
+Reciting the sentences brings the words back. The deck
+drills the text as a ladder, word by word, plus the whole
+text, and drills each pattern-to-word pairing on its own
+card.
 
 ---
 
