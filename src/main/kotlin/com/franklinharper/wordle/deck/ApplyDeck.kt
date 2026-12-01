@@ -29,8 +29,7 @@ internal fun DeckBuild.buildApply() {
     }
 
     val scanQuestion = "What's the first letter of the " +
-        "after-RAISE chant still untested &mdash; and the " +
-        "rest of the chant from there?"
+        "after-RAISE chant still untested?"
 
     val applyCards = listOf(
         ApplyCard("apply:cloth-gray", "fuzzy", listOf("raise", "cloth"), "N"),
