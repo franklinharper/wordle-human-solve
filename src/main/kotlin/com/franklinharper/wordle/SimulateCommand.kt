@@ -9,10 +9,8 @@ import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.optional
-import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
-import com.github.ajalt.clikt.parameters.types.int
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -23,8 +21,7 @@ import java.nio.file.Path
  *
  *  - `simulate SAUCE` prints the full step-by-step trace.
  *  - `simulate --all` plays every answer and reports the
- *    algorithm's measured numbers, with the Step 2
- *    threshold swept and a scan-recognition comparison.
+ *    algorithm's measured numbers.
  *  - `simulate --replay` sets the sim's line beside the
  *    line Frank actually played for every logged game in
  *    games.csv (a report, not a gate).
@@ -49,11 +46,6 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         help = "Compare the sim's line with Frank's played line for every logged game",
     ).flag()
 
-    private val threshold by option(
-        "--threshold",
-        help = "Step 2 boundary: more guess-list fits than this → Step 3 probes",
-    ).int().default(2)
-
     override suspend fun run() {
         val repoRoot = RepoRoot.resolve()
         Freshness.ensureFresh(repoRoot)
@@ -61,22 +53,16 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         val build = DeckBuild(repoRoot)
         val pool = (lists.answers + listOf(Word("dreck"), Word("parch"))).distinct()
         fun makePlayer(
-            t: Int = threshold,
-            scanWords: List<Word> = lists.guesses,
             trace: (String) -> Unit = {},
         ) = Player(
             pool = pool,
             guesses = lists.guesses,
             table = build.table,
             chant = build.chant,
-            threshold = t,
-            scanWords = scanWords,
             trace = trace,
         )
         when {
-            all -> corpus(lists.answers, lists.guesses, pool) { t, scan ->
-                makePlayer(t, scan)
-            }
+            all -> corpus(lists.answers) { makePlayer() }
             replay -> replayGames(repoRoot, makePlayer())
             answerArg != null -> {
                 val answer = Word.parse(answerArg!!)
@@ -116,10 +102,9 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
 
     private fun runCorpus(
         answers: List<Word>,
-        makePlayer: (Int) -> Player,
-        t: Int,
+        makePlayer: () -> Player,
     ): Stats {
-        val p = makePlayer(t)
+        val p = makePlayer()
         var solved = 0
         var guessTotal = 0
         val distribution = sortedMapOf<Int, Int>()
@@ -148,12 +133,10 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
 
     private fun corpus(
         answers: List<Word>,
-        guesses: List<Word>,
-        pool: List<Word>,
-        makePlayer: (Int, List<Word>) -> Player,
+        makePlayer: () -> Player,
     ) {
-        val stats = runCorpus(answers, { t -> makePlayer(t, guesses) }, threshold)
-        println("Corpus: ${stats.total} answers, threshold $threshold")
+        val stats = runCorpus(answers) { makePlayer() }
+        println("Corpus: ${stats.total} answers")
         println(
             "Solved: ${stats.solved} " +
                 "(${"%.1f".format(100.0 * stats.solved / stats.total)}%)"
@@ -184,30 +167,6 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
                 )
             }
         }
-        println()
-        println("Threshold sensitivity (Step 2 boundary):")
-        // Sweep values: 6 and 8 sit just above the endgame
-        // counts, 10 was the grilled starting value, 15 and
-        // 20 show the cost of staying in Step 3 longer. The
-        // shipped default is picked from this sweep.
-        for (t in listOf(6, 8, 10, 15, 20)) {
-            val s = runCorpus(answers, { makePlayer(it, guesses) }, t)
-            println(
-                "  T=$t: solved ${s.solved}/${s.total} " +
-                    "(${"%.1f".format(100.0 * s.solved / s.total)}%), " +
-                    "avg ${"%.2f".format(s.avgLossCounts7)}, " +
-                    "stalls ${s.stalls.size}"
-            )
-        }
-        println()
-        println("Scan recognition comparison (scans recognising pool words only):")
-        val poolScan = runCorpus(answers, { t -> makePlayer(t, pool) }, threshold)
-        println(
-            "  solved ${poolScan.solved}/${poolScan.total} " +
-                "(${"%.1f".format(100.0 * poolScan.solved / poolScan.total)}%), " +
-                "avg ${"%.2f".format(poolScan.avgLossCounts7)}, " +
-                "stalls ${poolScan.stalls.size}"
-        )
     }
 
     private fun replayGames(repoRoot: Path, p: Player) {

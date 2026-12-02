@@ -26,11 +26,17 @@ class SimulateTest {
 
     @Test
     fun sauceLineIsThePinnedAcceptanceLine() {
-        // The acceptance line for game #1991's board, as
-        // settled on 2026-12-01: S seats at its first
-        // available position, SALVE completes the
-        // position-by-position fill, and the pair scan then
-        // reaches SAUTE (UT ahead of UC in U's seconds).
+        // The acceptance line for game #1991's board under
+        // the unknown-count Step 2 with pool scans
+        // (2026-12-02): after RAISE, three letters are
+        // known (A, E, S) and two unknown, so the phase is
+        // Step 4 — S seats at its first available position
+        // and the pair scan walks its heads in chant
+        // order: at head L, LL's only skeleton (SALLE) is
+        // not a pool word, so the scan continues to LV →
+        // SALVE. Two unknown remain, the scan then
+        // reaches UT → SAUTE, and with one unknown left
+        // SAUCE is pictured.
         // SASSE is NOT in this line: Frank's ruling is that
         // SASSE was his mistake in the real game — it
         // re-sites S in two yellow slots — not the

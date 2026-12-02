@@ -32,17 +32,17 @@ For each guess, in order:
   position, and so on.
   - Check: every yellow present; no yellow in a slot
     where it already showed yellow.
-- **Step 2 — Pick the phase.**
-  - Many words still possible → Step 3.
-  - Few words left, none pictured → Step 4.
-  - Completions pictured → Step 5.
-  - The count is over the guess list — every word the
-    board still allows: more than 2 → Step 3; 2 or
-    fewer → Step 4, unless pictured.
-  - Pictured means at most one open slot after
-    seating.
-  - Exactly one completion fits the seated frame →
-    play it at once, before picking the phase.
+- **Step 2 — Pick the phase.** Count the unknown
+  letters: the letters of the word not yet seen green
+  or yellow. (Known copies are the greens and the
+  floaters; the rest of the five are unknown.)
+  - 3 or more unknown → Step 3.
+  - Exactly 2 unknown → Step 4.
+  - 1 or none unknown → completions pictured →
+    Step 5.
+  - No rule counts or ranks the words that match.
+    The steps enumerate; the first word that surfaces
+    and matches is the play.
 
 - **Step 3 — Test fresh letters.**
   - Build the guess from the chant, skipping tested
@@ -148,20 +148,18 @@ For each guess, in order:
 - `./run.sh simulate <answer>` executes this document
   and prints every step. `--all` plays every answer in
   `answers.txt` and reports the corpus statistics (a
-  loss counts 7 guesses), a sweep of the Step 2
-  threshold, and a comparison run with the scans
-  recognising pool words only. `--replay` prints the
+  loss counts 7 guesses). `--replay` prints the
   simulator's line beside the played line for every
   logged game in `games.csv`.
 - Recognition: the **pool** is `answers.txt` plus
-  DRECK and PARCH. Constructions, seating feasibility
-  and completions recognise the pool; the Step 4 scans
-  recognise the full guess list. When no pool word
-  fits a board, the guess list stands in for the pool
-  for that guess and the trace flags the escape.
-- Step 2's count and threshold are as defined there;
-  the shipped threshold is the sweep's pick, not a
-  playing judgement.
+  DRECK and PARCH. Constructions, seating feasibility,
+  completions and the Step 4 scans all recognise the
+  pool. When no pool word fits a board, the guess list
+  stands in for the pool for that guess and the trace
+  flags the escape.
+- Step 2's gate is the unknown-letter count defined
+  there — a count taken from the board itself, never
+  from a word list.
 - `./run.sh board <screenshot> <guesses> --prefixes`
   prints, for every guess, the state built only from
   the rows above it: greens; floaters with their legal

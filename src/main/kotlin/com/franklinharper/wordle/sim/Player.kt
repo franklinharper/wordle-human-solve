@@ -17,17 +17,18 @@ import com.franklinharper.wordle.deck.legal
  * The search runs without the dictionary, the way Frank
  * plays: every procedure enumerates deterministically
  * (positions in slot order, letters in chant order, pairs
- * head by head) and a recognition check filters. Two
- * recognition vocabularies, because the document's two
- * kinds of step test differently:
- *  - constructions (Step 3), seating feasibility and
- *    Step 5 completions draw on the POOL (answers plus
- *    DRECK and PARCH) — the words Frank produces as plays
- *    and holds as candidate answers;
- *  - the Step 4 scans slot a letter group and pronounce
- *    the whole skeleton — a recognition test, drawing on
- *    the full GUESS list: any word he knows is playable
- *    can be what a skeleton pronounces to.
+ * head by head) and a recognition check filters. One
+ * recognition vocabulary: constructions (Step 3),
+ * seating feasibility, Step 5 completions and the
+ * Step 4 scans all draw on the POOL (answers plus DRECK
+ * and PARCH) — the words that can surface for him as
+ * plays and candidate answers. (The scans recognised
+ * the full guess list until 2026-12-02; under the
+ * unknown-letter Step 2 gate, which reaches Step 4 far
+ * earlier, guess-list scans surfaced obscure non-answer
+ * words and cost four solve points — 93.9% against
+ * 97.8% with pool scans. Frank ruled the flip the same
+ * day.)
  * When no pool word fits a board at all (an answer the
  * fetched list lacks), the guess list takes the pool's
  * place for that guess and the trace flags the escape
@@ -43,24 +44,26 @@ import com.franklinharper.wordle.deck.legal
  * the simulator must never produce it, and no step gets a
  * relaxed legality to reach it.
  *
- * "Words still possible" in Step 2 is counted over the
- * guess list: from the player's seat the possibility space
- * is the words consistent with the board that he could
- * still meet, not a count over an answer list he does not
- * carry. "Completions pictured" is proxied structurally:
- * at most one open slot (the trap shape), where the
- * completions differ in a single letter and genuinely are
- * held as a set; with two or more open slots the scans
- * surface completions first-found instead, which is how
- * Frank actually plays them (grill Q5).
+ * Step 2's gate is the number of UNKNOWN letters — five
+ * minus the known copies (greens and floaters) — a count
+ * taken from the board itself, never from a word list:
+ * 3 or more unknown → Step 3, exactly 2 → Step 4, 1 or
+ * none → pictured, Step 5 (redesign grilled with Frank,
+ * 2026-12-02; the earlier guess-list threshold is gone —
+ * at the board he cannot know how many words remain).
+ * And no rule anywhere counts or ranks the words that
+ * match: the procedures enumerate deterministically and
+ * the first word that surfaces and matches is the play
+ * (Frank's principle, same date) — which is why there is
+ * no single-completion shortcut: "exactly one fits" is
+ * a count over matching words.
  */
 class Player(
     private val pool: List<Word>,
     private val guesses: List<Word>,
     private val table: Map<String, String>,
     private val chant: String,
-    private val threshold: Int = 2,
-    private val scanWords: List<Word> = guesses,
+    private val scanWords: List<Word> = pool,
     private val trace: (String) -> Unit = {},
 ) {
     data class Result(
@@ -157,8 +160,7 @@ class Player(
         if (state.absent.isNotEmpty()) {
             parts += "dead: " + state.absent.sorted().joinToString("")
         }
-        val possible = fits(state, guesses).size
-        parts += "$possible words still possible"
+        parts += "${unknownCount(state)} unknown"
         return parts.joinToString("; ")
     }
 
@@ -231,6 +233,15 @@ class Player(
             fixed[slot] ?: state.greens[slot] ?: '_'
         }.joinToString("").uppercase()
 
+    /**
+     * Letters of the word not yet seen green or yellow:
+     * five minus the known copies (greens and floaters).
+     * Step 2's gate — a board count, not a dictionary
+     * count (Frank, 2026-12-02).
+     */
+    private fun unknownCount(state: KnowledgeState): Int =
+        5 - state.minCounts.values.sum()
+
     private fun chooseGuess(state: KnowledgeState, played: List<Word>): Word? {
         val poolFits = fits(state, pool)
         val guessFits = fits(state, guesses)
@@ -244,27 +255,21 @@ class Player(
         val openSlots = (0..4).filter { it !in fixed }
         val seatedCompletions = completions.filter { matches(it, seating) }
         val seatedGuessFits = guessFits.filter { matches(it, seating) }
-        if (seatedCompletions.size == 1) {
-            trace("  one completion fits the frame → play it")
-            return seatedCompletions.single()
-        }
-        // Step 2 — pick the phase.
-        if (openSlots.size <= 1) {
-            trace("  Step 2: ${openSlots.size} open slot(s) — completions pictured → Step 5")
+        // Step 2 — pick the phase by the unknown-letter
+        // count (strategy.md). No rule counts or ranks the
+        // words that match; the steps enumerate and the
+        // first word that surfaces is the play.
+        val unknown = unknownCount(state)
+        if (unknown <= 1) {
+            trace("  Step 2: $unknown unknown — completions pictured → Step 5")
             return step5(seatedCompletions, openSlots)
         }
-        if (guessFits.size > threshold) {
-            trace(
-                "  Step 2: ${guessFits.size} words still possible " +
-                    "(> $threshold) → Step 3"
-            )
-            return step3(state, seating, openSlots, played, seatedCompletions)
+        if (unknown == 2) {
+            trace("  Step 2: 2 unknown → Step 4")
+            return step4(state, seating, openSlots, seatedGuessFits)
         }
-        trace(
-            "  Step 2: ${guessFits.size} words still possible " +
-                "(≤ $threshold), none pictured → Step 4"
-        )
-        return step4(state, seating, openSlots, seatedGuessFits)
+        trace("  Step 2: $unknown unknown → Step 3")
+        return step3(state, seating, openSlots, played, seatedCompletions)
     }
 
     /**
@@ -323,9 +328,10 @@ class Player(
      * Step 4 — generate the word. Middle doubles first,
      * then the scan for the largest adjacent open run, then
      * the document's own tail: chant, slot by slot. Scans
-     * recognise against the guess list (see the class
-     * comment); a scan hit plays the first fitting word in
-     * surface order.
+     * recognise against the pool (see the class comment);
+     * a scan hit plays the first fitting word in surface
+     * order. On an escaped board (no pool word fits) the
+     * guess fits stand in, as everywhere else.
      */
     private fun step4(
         state: KnowledgeState,
@@ -334,6 +340,7 @@ class Player(
         seatedGuessFits: List<Word>,
     ): Word? {
         var scans = fits(state, scanWords).filter { matches(it, seating) }
+        if (scans.isEmpty()) scans = seatedGuessFits
         var open = openSlots
         // Middle doubles first.
         for ((a, b) in listOf(1 to 2, 2 to 3)) {
