@@ -12,8 +12,9 @@ run in your head. (The reasoning behind it lives in
 
 - Recite the sentences:
 
-> The tangy olden cloth stunk. The court pilot's cleats
-> glint and float. Adorn it, deter it, lunge!
+> The tangy olden cloth stunk.
+> The court pilot's cleats glint and float.
+> Adorn it, deter it, lunge!
 
 - The content words are the twelve guess-2 words. Play
   the one your RAISE pattern calls for.
