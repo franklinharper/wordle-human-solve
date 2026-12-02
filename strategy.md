@@ -1,7 +1,8 @@
 # Hard-Mode Wordle Strategy
 
 Solve in hard mode as fast as possible. An algorithm to
-run in your head.
+run in your head. (The reasoning behind it lives in
+`strategy-why.md`.)
 
 ## Guess 1
 
