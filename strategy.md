@@ -41,9 +41,9 @@ For each guess, in order:
     letters: **EARO – TILS – NUCY – HDPM – GBF – KWV –
     ZXQJ**.
   - Seat the floaters in the construction.
-  - Prefer a word testing two fresh letters over one
-    testing a single letter.
-  - Play it.
+  - Fill the open positions left to right, each position
+    in chant order. Play the first word the fill
+    completes.
 
 - **Step 4 — Generate the word.**
   - Middle doubles first: E or O pinned at one slot of a
@@ -58,11 +58,7 @@ For each guess, in order:
   - No scan produces a word → chant, slot by slot.
 
 - **Step 5 — Completions pictured.**
-  - One-position trap (4 of 5 letters known): count the
-    pictured completions against the guesses left; play
-    them in the order they surface.
-  - Several pictured together: play the one whose frame
-    contrasts most with the others.
+  - Play the first completion that surfaces.
   - Exactly two pictured: play one of them. Never spend
     the guess on a probe that cannot itself be the
     answer.

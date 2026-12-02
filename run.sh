@@ -9,7 +9,9 @@
 #
 # Usage: ./run.sh patterns "pt___" | ./run.sh analysis |
 #        ./run.sh fetch | ./run.sh deck |
-#        ./run.sh board <screenshot> RAISE,... [--prefixes]RT,...
+#        ./run.sh board <screenshot> RAISE,... [--prefixes]
+#        ./run.sh simulate SAUCE | ./run.sh simulate --all |
+#        ./run.sh simulate --replay
 set -uo pipefail
 cd "$(dirname "$0")"
 
