@@ -25,8 +25,10 @@ run in your head. (The reasoning behind it lives in
 For each guess, in order:
 
 - **Step 1 — Seat the floaters.** Anchor the most
-  constrained yellow first, fit the others around it,
-  pronounce each skeleton.
+  constrained yellow first: seat it in its first
+  available position, fit the others around it, pronounce
+  the skeleton. No word surfaces → try its next available
+  position, and so on.
   - Check: every yellow present; no yellow in a slot
     where it already showed yellow.
 - **Step 2 — Pick the phase.**

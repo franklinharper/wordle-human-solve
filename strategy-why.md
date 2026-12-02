@@ -32,6 +32,23 @@ one position (_ATCH, _OUND, _IGHT, _OLLY, _ILLY) can only be
 tried one completion per turn, and no strategy eliminates
 that.
 
+## A search without the dictionary
+
+Every procedure in the strategy is a search that runs
+without knowing the dictionary. The player does not carry
+the word list; what he carries is enumeration orders and a
+recognition filter. So every step enumerates
+deterministically — slots in position order, letters in
+chant order, pairs head by head, seconds in frequency
+order — slots each candidate into the frame, pronounces
+the skeleton, and lets recognition decide. Nothing in the
+algorithm requires knowing which words exist; it only
+requires generating candidates in a fixed order and
+recognizing the ones that are words. This is why the
+seating order for a floating letter is positional — first
+available position, then the next: position order is the
+enumeration the seat actually has.
+
 ## Guess 1: RAISE
 
 RAISE tests the five most informative letters, has the
