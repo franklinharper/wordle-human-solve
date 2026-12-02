@@ -91,7 +91,13 @@ if [ -d "$HOME/.gradle-jvm" ]; then
     fi
 fi
 
-git pull --ff-only -q 2>/dev/null || echo "$(date -u +%FT%TZ) git pull failed, running existing code"
+# A failed self-update fails the run: running stale code as if the
+# update had succeeded would hide a broken repo or network. (No
+# fallbacks unless explicitly authorized — Frank, 2026-12-02.)
+if ! git pull --ff-only -q 2>/dev/null; then
+    echo "$(date -u +%FT%TZ) git pull failed" >&2
+    exit 1
+fi
 
 # Rebuild only when build inputs are newer than the installed app.
 needs_build=false
