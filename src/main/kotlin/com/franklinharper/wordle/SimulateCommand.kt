@@ -186,6 +186,10 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         }
         println()
         println("Threshold sensitivity (Step 2 boundary):")
+        // Sweep values: 6 and 8 sit just above the endgame
+        // counts, 10 was the grilled starting value, 15 and
+        // 20 show the cost of staying in Step 3 longer. The
+        // shipped default is picked from this sweep.
         for (t in listOf(6, 8, 10, 15, 20)) {
             val s = runCorpus(answers, { makePlayer(it, guesses) }, t)
             println(

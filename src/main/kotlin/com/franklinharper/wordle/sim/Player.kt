@@ -1,6 +1,7 @@
 package com.franklinharper.wordle.sim
 
 import com.franklinharper.wordle.core.Word
+import com.franklinharper.wordle.core.floatingLetters
 import com.franklinharper.wordle.deck.KnowledgeState
 import com.franklinharper.wordle.deck.feedbackString
 import com.franklinharper.wordle.deck.knowledge
@@ -87,19 +88,21 @@ class Player(
     private fun surfaceKey(word: Word, slots: List<Int>): List<Int> =
         slots.map { chantRank.getValue(word[it]) }
 
-    private fun surfaceFirst(words: List<Word>, slots: List<Int>): Word =
-        words.minWithOrNull(
-            Comparator { a, b ->
-                val ka = surfaceKey(a, slots)
-                val kb = surfaceKey(b, slots)
-                var result = 0
-                for (i in ka.indices) {
-                    result = ka[i].compareTo(kb[i])
-                    if (result != 0) break
-                }
-                result
+    /** Surface order over [slots]: lexicographic by chant rank. */
+    private fun surfaceComparator(slots: List<Int>): Comparator<Word> =
+        Comparator { a, b ->
+            val ka = surfaceKey(a, slots)
+            val kb = surfaceKey(b, slots)
+            var result = 0
+            for (i in ka.indices) {
+                result = ka[i].compareTo(kb[i])
+                if (result != 0) break
             }
-        )!!
+            result
+        }
+
+    private fun surfaceFirst(words: List<Word>, slots: List<Int>): Word =
+        words.minWithOrNull(surfaceComparator(slots))!!
 
     fun play(answer: Word): Result {
         val played = mutableListOf<Word>()
@@ -141,7 +144,7 @@ class Player(
             parts += "green " + state.greens.entries.sortedBy { it.key }
                 .joinToString(" ") { "${it.value}@${it.key + 1}" }
         }
-        val floating = floatingLetters(state)
+        val floating = floatingLetters(state.greens, state.minCounts, state.yellowForbidden)
         if (floating.isNotEmpty()) {
             parts += "floating " + floating.entries.joinToString(" ") { (ch, slots) ->
                 "$ch@{${slots.joinToString(",") { (it + 1).toString() }}}"
@@ -159,21 +162,6 @@ class Player(
         return parts.joinToString("; ")
     }
 
-    /** Letters known present with copies not pinned green, to their legal slots. */
-    private fun floatingLetters(state: KnowledgeState): Map<Char, List<Int>> {
-        val out = mutableMapOf<Char, List<Int>>()
-        for ((ch, min) in state.minCounts) {
-            val pinned = state.greens.values.count { it == ch }
-            if (min - pinned > 0) {
-                out[ch] = (0..4).filter { slot ->
-                    state.greens[slot] == null &&
-                        slot !in (state.yellowForbidden[ch] ?: emptySet())
-                }
-            }
-        }
-        return out
-    }
-
     /**
      * Step 1 — seat the floaters. Anchor the most constrained
      * floater (fewest legal slots; ties by first appearance
@@ -187,7 +175,7 @@ class Player(
         played: List<Word>,
         completions: List<Word>,
     ): Map<Int, Char> {
-        val floating = floatingLetters(state)
+        val floating = floatingLetters(state.greens, state.minCounts, state.yellowForbidden)
         if (floating.isEmpty()) {
             trace("  Step 1: no floaters to seat")
             return emptyMap()
@@ -322,18 +310,7 @@ class Player(
     /** Step 5 — completions pictured: play the first that surfaces. */
     private fun step5(completions: List<Word>, openSlots: List<Int>): Word? {
         if (completions.isEmpty()) return null
-        val ordered = completions.sortedWith(
-            Comparator { a, b ->
-                val ka = surfaceKey(a, openSlots)
-                val kb = surfaceKey(b, openSlots)
-                var result = 0
-                for (i in ka.indices) {
-                    result = ka[i].compareTo(kb[i])
-                    if (result != 0) break
-                }
-                result
-            }
-        )
+        val ordered = completions.sortedWith(surfaceComparator(openSlots))
         trace(
             "  Step 5: completions in surface order: " +
                 ordered.joinToString(", ") { it.value.uppercase() } +
@@ -384,10 +361,10 @@ class Player(
         }
         // Y cues on sight (strategy.md, Words ending in Y).
         if (4 in open) {
-            val vowelAt4 = state.greens[3] in listOf('a', 'e', 'i', 'o', 'u')
-            val icy = state.greens[2] in listOf('a', 'e', 'i', 'o', 'u') &&
+            val vowelAt4 = state.greens[3] in VOWELS
+            val icy = state.greens[2] in VOWELS &&
                 state.greens[3] != null &&
-                state.greens[3] !in listOf('a', 'e', 'i', 'o', 'u')
+                state.greens[3] !in VOWELS
             if (vowelAt4 || icy) {
                 if (scans.any { it[4] == 'y' }) {
                     trace("  Step 4: Y cue on sight → audition Y@5: a word fits")
@@ -546,7 +523,10 @@ class Player(
     }
 
     companion object {
-        // Triple lists transcribed from strategy.md (Triple scan).
+        val VOWELS = setOf('a', 'e', 'i', 'o', 'u')
+
+        // The triple inventories — the single source;
+        // strategy.md (Triple scan) references these.
         val TRIPLES_ENDINGS = listOf(
             "tch", "nch", "rch", "lch", "ght",
             "rth", "nth", "rst", "mph", "rsh",
@@ -556,11 +536,12 @@ class Player(
         )
 
         /**
-         * The unified pair table, transcribed from
-         * strategy.md (Pair scan): every pair appearing in
-         * at least five answers, heads in chant order (the
-         * map is consulted in chant order at scan time),
-         * each head's seconds in pooled frequency order.
+         * The unified pair table — the single source;
+         * strategy.md (Pair scan) references it. Every
+         * pair appearing in at least five answers, heads
+         * in chant order (the map is consulted in chant
+         * order at scan time), each head's seconds in
+         * pooled frequency order.
          */
         val PAIR_TABLE: Map<Char, String> = mapOf(
             'e' to "ralnetdscpmviygfwxbk",

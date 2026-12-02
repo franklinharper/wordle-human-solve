@@ -36,23 +36,48 @@ data class PrefixState(
      *  occupy: unpinned, and not a slot where the letter
      *  already showed yellow. */
     fun legalSlots(letter: Char): List<Int> =
-        (0..4).filter { slot ->
-            greens[slot] == null &&
-                slot !in (yellowForbidden[letter] ?: emptySet())
-        }
+        legalSlots(greens, yellowForbidden, letter)
 
     /** Letters known present with at least one copy not
      *  pinned green, mapped to that copy's legal slots. */
-    fun floating(): Map<Char, List<Int>> {
-        val out = mutableMapOf<Char, List<Int>>()
-        for ((letter, min) in minCounts) {
-            val pinned = greens.values.count { it == letter }
-            if (min - pinned > 0) {
-                out[letter] = legalSlots(letter)
-            }
-        }
-        return out
+    fun floating(): Map<Char, List<Int>> =
+        floatingLetters(greens, minCounts, yellowForbidden)
+}
+
+/**
+ * Slots a further copy of [letter] could still occupy:
+ * unpinned, and not a slot where the letter already
+ * showed yellow. The one implementation, shared by
+ * [PrefixState] and by the simulator (whose state is the
+ * deck's KnowledgeState — the same three maps).
+ */
+fun legalSlots(
+    greens: Map<Int, Char>,
+    yellowForbidden: Map<Char, Set<Int>>,
+    letter: Char,
+): List<Int> =
+    (0..4).filter { slot ->
+        greens[slot] == null &&
+            slot !in (yellowForbidden[letter] ?: emptySet())
     }
+
+/**
+ * Letters known present with at least one copy not
+ * pinned green, mapped to that copy's legal slots.
+ */
+fun floatingLetters(
+    greens: Map<Int, Char>,
+    minCounts: Map<Char, Int>,
+    yellowForbidden: Map<Char, Set<Int>>,
+): Map<Char, List<Int>> {
+    val out = mutableMapOf<Char, List<Int>>()
+    for ((letter, min) in minCounts) {
+        val pinned = greens.values.count { it == letter }
+        if (min - pinned > 0) {
+            out[letter] = legalSlots(greens, yellowForbidden, letter)
+        }
+    }
+    return out
 }
 
 /** The state after the first [upTo] rows of a board. */

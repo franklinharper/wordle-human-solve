@@ -18,7 +18,8 @@ run in your head. (The reasoning behind it lives in
 
 - The content words are the twelve guess-2 words. Play
   the one your RAISE pattern calls for.
-- Pattern not one of the twelve → go to Guesses 3–6.
+- Pattern not one of the twelve → go to the Guesses
+  3–6 procedure, starting at guess 2.
 
 ## Guesses 3–6
 
@@ -35,15 +36,29 @@ For each guess, in order:
   - Many words still possible → Step 3.
   - Few words left, none pictured → Step 4.
   - Completions pictured → Step 5.
+  - The count is over the guess list — every word the
+    board still allows: more than 2 → Step 3; 2 or
+    fewer → Step 4, unless pictured.
+  - Pictured means at most one open slot after
+    seating.
+  - Exactly one completion fits the seated frame →
+    play it at once, before picking the phase.
 
 - **Step 3 — Test fresh letters.**
   - Build the guess from the chant, skipping tested
     letters: **EARO – TILS – NUCY – HDPM – GBF – KWV –
     ZXQJ**.
   - Seat the floaters in the construction.
-  - Fill the open positions left to right, each position
-    in chant order. Play the first word the fill
-    completes.
+  - The fill runs over the completions — the words
+    that fit the frame — so every Step 3 play is
+    itself a possible answer; the fresh letters it
+    tests are the ones the fill reaches.
+  - Fill the open positions left to right, each
+    position in chant order: fresh letters first, and
+    where no completion carries a fresh letter,
+    tested letters follow in chant order (a
+    completion may need a letter already on the
+    board). Play the first word the fill completes.
 
 - **Step 4 — Generate the word.**
   - Middle doubles first: E or O pinned at one slot of a
@@ -65,10 +80,10 @@ For each guess, in order:
 
 ### Triple scan
 
-- Endings (slots 3–5): **TCH · NCH · RCH · LCH · GHT ·
-  RTH · NTH · RST · MPH · RSH**
-- Openings (slots 1–3): **STR · SCR · THR · SHR · SPR ·
-  SPL**
+- Endings (slots 3–5) and openings (slots 1–3): the
+  triple inventories live in the code (`Player`'s
+  TRIPLES_ENDINGS and TRIPLES_OPENINGS) — the single
+  source; this document does not copy them.
 - Skip any triple containing a dead letter.
 - Middle triples (slots 2–4): search, don't scan.
 
@@ -77,38 +92,10 @@ For each guess, in order:
 - Any adjacent two-open window: slots 1–2, 2–3, 3–4 or
   4–5.
 - Heads in chant order; each head's seconds in frequency
-  order. The table lists every pair appearing in at
-  least five answers:
-
-```
-E: R A L N E T D S C P M V I Y G F W X B K
-A: L R N S T C D I M P K V B U G Y W F Z X
-R: E A O I U Y T D R N S G K L C M V P B
-O: R N U O T W L S D M V A C P I K B Y F G X Z
-T: E H A O R Y I T U C W
-I: N L C T D S R E G M V O F A P X B Z K
-L: E A O Y L I U T D K V S C P M
-S: T H E P S C A L I O Y W K N U M
-N: E G T K A D O I C Y N U S
-U: N S R T M L E I D C G A P B F
-C: H A R K O E L U T I Y
-Y: E L O I A P M
-H: A O E I U Y T R
-D: E Y R I O A G D U L
-P: E I A O R L U Y T H P S
-M: A E O I P U B Y M
-G: E R A O U L H I Y N G
-B: E L R O A U I Y B
-F: L I E R F O T A U Y
-K: E Y I N A
-W: E I A O H N R L D
-V: E I O A Y
-Z: E Y Z
-X: I E T
-Q: U
-J: O U E
-```
-
+  order. The pair inventory — every pair appearing in
+  at least five answers — lives in the code
+  (`Player`'s PAIR_TABLE), the single source; this
+  document does not copy it.
 - Slot each pair into the window, pronounce the whole
   skeleton. First pair that sounds like a word is the
   candidate.
@@ -127,16 +114,19 @@ J: O U E
 
 ### Words ending in Y
 
-- Pair scan at slots 4–5 produces no word → test slot 5:
-  no live consonant partner and no live vowel → audition
-  Y.
-- Y cues on sight: vowel pinned at 3 with a consonant
-  pinned at 4 (_ICY pattern), or a vowel pinned at 4 →
-  audition Y at 5.
-- Y live or pinned at 5 → the pair window moves to slots
-  3–4; run the pair scan there.
-- On an open Y-frame: a mixed pair tests two letters; a
-  double is played when it is itself a live candidate.
+- Y cue on sight: slot 5 open, and a vowel pinned at 4,
+  or a vowel pinned at 3 with a consonant pinned at 4
+  (the _ICY shape) → audition Y at 5. If a Y-ending
+  word fits the frame, the scans run over Y-ending
+  words only, with slot 5 treated as filled; if none
+  fits, play continues uncensored. The cue is
+  unconditional — no test of live partners first.
+- Otherwise, when the pair scan at slots 4–5 produces
+  no word and a Y-ending word fits → audition Y at 5
+  and run the pair scan at slots 3–4 over the Y-ending
+  words.
+- Y pinned at 5 → slot 5 is simply not open; the scans
+  run on the remaining slots.
 
 ## Standing facts
 
@@ -152,3 +142,29 @@ J: O U E
   S-word instead (STASH, AMASS, BLAST).
 - The keyboard shows which letters are alive. It is
   never the scan order.
+
+## The simulator and the prefix sheets
+
+- `./run.sh simulate <answer>` executes this document
+  and prints every step. `--all` plays every answer in
+  `answers.txt` and reports the corpus statistics (a
+  loss counts 7 guesses), a sweep of the Step 2
+  threshold, and a comparison run with the scans
+  recognising pool words only. `--replay` prints the
+  simulator's line beside the played line for every
+  logged game in `games.csv`.
+- Recognition: the **pool** is `answers.txt` plus
+  DRECK and PARCH. Constructions, seating feasibility
+  and completions recognise the pool; the Step 4 scans
+  recognise the full guess list. When no pool word
+  fits a board, the guess list stands in for the pool
+  for that guess and the trace flags the escape.
+- Step 2's count and threshold are as defined there;
+  the shipped threshold is the sweep's pick, not a
+  playing judgement.
+- `./run.sh board <screenshot> <guesses> --prefixes`
+  prints, for every guess, the state built only from
+  the rows above it: greens; floaters with their legal
+  slots; exact counts and caps; dead letters; and the
+  fresh letters that guess tests. The answer is never
+  an input.
