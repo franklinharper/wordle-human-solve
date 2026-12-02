@@ -70,11 +70,17 @@ fun readBoard(image: BufferedImage): List<List<Tile>> {
             (r + g + b) / 3.0
         }
     }
+    // 240.0: a pixel counts as gap-white above this average
+    // brightness — tile faces, the gray ones included, stay
+    // well below it; the gaps between tiles sit above it.
     fun whiteFractionColumn(x: Int): Double =
         brightness.count { it[x] > 240.0 }.toDouble() / height
     fun whiteFractionRow(y: Int): Double =
         brightness[y].count { it > 240.0 }.toDouble() / width
 
+    // 0.9 (both bands calls): a line counts as a gap line
+    // when at least 90% of it is white — tolerates stray
+    // dark pixels (letters, compression noise) in a gap.
     val colBands = bands(
         DoubleArray(width) { whiteFractionColumn(it) }, 0.9
     ).sortedByDescending { it.last - it.first }
@@ -93,18 +99,25 @@ fun readBoard(image: BufferedImage): List<List<Tile>> {
         error("board reader: found no tile rows")
     }
     val tallest = rowBandsAll.maxOf { it.last - it.first }
+    // 0.4: bands shorter than 40% of the tallest are
+    // slivers (image edges, the keyboard boundary), not
+    // tile rows. The tallest band always passes, so the
+    // filtered list cannot be empty (review F3, 2026-12-01:
+    // the second emptiness guard that stood here was
+    // unreachable and is deleted).
     val rowBands = rowBandsAll
         .filter { it.last - it.first >= 0.4 * tallest }
         .take(6)
-    if (rowBands.isEmpty()) {
-        error("board reader: found no tile rows")
-    }
 
     fun classify(x0: Int, x1: Int, y0: Int, y1: Int): Tile {
         var r = 0.0
         var g = 0.0
         var b = 0.0
         var n = 0
+        // 0.22 / 0.78: sample the tile's four inset points —
+        // far enough from the edges to miss the border and
+        // the centered letter, close enough to stay on the
+        // tile face if the band edges are a pixel off.
         for (fx in listOf(0.22, 0.78)) {
             for (fy in listOf(0.22, 0.78)) {
                 val x = (x0 + fx * (x1 - x0)).toInt()

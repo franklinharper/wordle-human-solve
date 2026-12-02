@@ -86,6 +86,9 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
                     "somewhere; do not analyze it."
             )
         } else {
+            // 12: cap the printed fits so a loose board
+            // cannot flood the report; the total still
+            // prints below.
             val shown = fits.take(12).joinToString(", ") {
                 it.value.uppercase()
             }

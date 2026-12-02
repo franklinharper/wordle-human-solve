@@ -54,8 +54,13 @@ if [ -d "$HOME/.gradle-jvm" ]; then
         # missing delimiter returns the whole string, so
         # the port flag is emitted only when the host part
         # contains ':' and the password flag only when the
-        # auth part does (review F1, 2026-11-20).
+        # auth part does (review F1, 2026-11-20). Residual
+        # forms fail loudly instead of being misparsed: a
+        # path suffix is stripped, a present port must be
+        # numeric, and a password with an empty user is an
+        # error (review F1, 2026-11-21).
         _rest="${https_proxy#*://}"
+        _rest="${_rest%%/*}"
         case "$_rest" in
             *@*)
                 _auth="${_rest%%@*}"
@@ -73,11 +78,21 @@ if [ -d "$HOME/.gradle-jvm" ]; then
                 _pass=""
                 ;;
         esac
+        if [ -z "$_user" ] && [ -n "$_pass" ]; then
+            echo "$(date -u +%FT%TZ) run.sh: proxy URL has a password but no user" >&2
+            exit 1
+        fi
         _host="${_hostport%%:*}"
         JDK_JAVA_OPTIONS="$JDK_JAVA_OPTIONS -Dhttps.proxyHost=$_host -Dhttp.proxyHost=$_host"
         case "$_hostport" in
             *:*)
                 _port="${_hostport##*:}"
+                case "$_port" in
+                    ''|*[!0-9]*)
+                        echo "$(date -u +%FT%TZ) run.sh: proxy port '$_port' is not numeric" >&2
+                        exit 1
+                        ;;
+                esac
                 JDK_JAVA_OPTIONS="$JDK_JAVA_OPTIONS -Dhttps.proxyPort=$_port -Dhttp.proxyPort=$_port"
                 ;;
         esac
