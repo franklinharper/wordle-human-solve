@@ -4,8 +4,10 @@
 #
 # Steady state (no source changes): git pull, skip the build entirely
 # via the mtime guard, run the installed app. On source changes:
-# rebuild with tests (a failing build never replaces the working
-# install), then run.
+# rebuild with tests, then run. A failing build stops the run —
+# there is no fallback to the previous install (Frank's
+# no-fallbacks rule, 2026-12-02: a stale binary reporting as the
+# new code is worse than no run at all).
 #
 # Usage: ./run.sh patterns "pt___" | ./run.sh analysis |
 #        ./run.sh fetch | ./run.sh deck |
@@ -113,9 +115,8 @@ if "$needs_build"; then
             ./gradlew test installDist)
     fi
     if ! "${GRADLE_CMD[@]}"; then
-        echo "$(date -u +%FT%TZ) build failed" >&2
-        [ -x "$APP_BIN" ] || exit 1
-        echo "$(date -u +%FT%TZ) running previous install" >&2
+        echo "$(date -u +%FT%TZ) build failed — not running the previous install" >&2
+        exit 1
     fi
 fi
 
