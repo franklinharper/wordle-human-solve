@@ -135,7 +135,7 @@ For each guess, in order:
 - A, I and U never double side by side (AA and UU in no
   answers, II only in RADII). When they double, they
   split.
-- E and O are the only letters that double side by side
+- E and O are the only vowels that double side by side
   across the middle.
 - ST, SH and SS endings: RAISE pins S green at slot 4
   and no guess-2 word carries S there — probe with an

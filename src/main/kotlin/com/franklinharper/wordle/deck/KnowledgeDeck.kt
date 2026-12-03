@@ -103,19 +103,48 @@ internal fun DeckBuild.buildKnowledge() {
         add("guess2:$pattern", front, back)
     }
 
+    // The untabled branch (strategy.md, Guess 2): a
+    // pattern outside the twelve has no table word —
+    // the Guesses 3–6 procedure runs from guess 2.
+    run {
+        val answer = "abate"
+        val pattern = feedbackString("raise", answer)
+        if (tableRows.any { it.first == pattern }) {
+            fail(
+                "error: guess2:untabled: pattern $pattern " +
+                    "is one of the twelve after all"
+            )
+        }
+        add(
+            "guess2:untabled",
+            boardFront(
+                answer, listOf("raise"),
+                "RAISE gives this pattern. " +
+                    "What's the guess-2 move?",
+            ),
+            wrap(
+                bodyDiv("<b>No table word</b>") +
+                    promptDiv(
+                        "Pattern $pattern isn't one of the " +
+                            "twelve. Go to the Guesses 3–6 " +
+                            "procedure, starting at guess 2."
+                    )
+            ),
+        )
+    }
+
     // The standing doubles facts (strategy.md, Standing
     // facts). Each claim is asserted over the whole
     // answer list at build time, so a list refresh that
     // falsifies one fails the build instead of teaching
     // a falsehood.
-    // The fact's scope is the vowels (strategy-why.md's
-    // Middle doubles section, where the claim sits next
-    // to the A/I/U contrast and the 107-answer count):
-    // E and O are the only vowels that double side by
-    // side across the middle; A, I and U never do.
-    // Consonants double there freely (ABBEY, ALLAY) —
-    // the fact is not about them, and the card must not
-    // claim it is.
+    // The fact's scope is the vowels, as strategy.md's
+    // Standing facts now state (amended 2026-12-03,
+    // review F5): E and O are the only vowels that
+    // double side by side across the middle; A, I and
+    // U never do. Consonants double there freely
+    // (ABBEY, ALLAY) — the fact is not about them, and
+    // the card must not claim it is.
     val badMiddle = answers.filter { w ->
         (w[1] == w[2] && w[1] in "aiu") ||
             (w[2] == w[3] && w[2] in "aiu")
@@ -177,6 +206,21 @@ internal fun DeckBuild.buildKnowledge() {
         wrap(
             bodyDiv("<b>Only when a gray copy caps the count</b>") +
                 promptDiv("Otherwise doubles are always in play &mdash; a letter already on the board can still be the gap's letter.")
+        ),
+    )
+
+    // The scan-order fact (strategy.md, Standing
+    // facts): the keyboard shows which letters are
+    // alive; it is never the scan order.
+    add(
+        "facts:scanorder",
+        wrap(bodyDiv("What sets the scan order?")),
+        wrap(
+            bodyDiv("<b>The chant</b>") +
+                promptDiv(
+                    "Never the keyboard. The keyboard " +
+                        "only shows which letters are alive."
+                )
         ),
     )
 }

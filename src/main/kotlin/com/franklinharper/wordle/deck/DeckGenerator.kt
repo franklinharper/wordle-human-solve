@@ -100,8 +100,9 @@ object DeckGenerator {
         // -------------------------------------------------------
         // Assemble.
         //
-        // 161 cards: 26 knowledge (1 opener, 3 sentences,
-        // 7 chant, 12 table, 3 doubles facts), 46 pair
+        // 163 cards: 28 knowledge (1 opener, 3 sentences,
+        // 7 chant, 12 table + 1 untabled branch,
+        // 3 doubles facts, 1 scan-order fact), 46 pair
         // memory (22 full recall + 24 ladder), 5 triple
         // memory, 6 seating, 9 phase, 10 chant fill,
         // 22 pair drills, 16 triple drills, 5 middle
@@ -118,8 +119,8 @@ object DeckGenerator {
                 )
             }
         }
-        if (b.notes.size != 161) {
-            fail("error: deck has ${b.notes.size} notes, expected 161")
+        if (b.notes.size != 163) {
+            fail("error: deck has ${b.notes.size} notes, expected 163")
         }
         if (b.notes.map { it.role }.toSet().size != b.notes.size) {
             fail("error: duplicate roles in the deck")

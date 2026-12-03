@@ -21,8 +21,11 @@ fun promptDiv(text: String): String =
 fun bodyDiv(html: String): String =
     """<div style="font-size: 20px; margin: 4px 0;">$html</div>"""
 
-// Wordle's own tile colours, by feedback digit.
-private val TILE_COLORS = mapOf(2 to "#6aaa64", 1 to "#c9b458", 0 to "#787c7e")
+// Wordle's own tile colours, by feedback digit. The
+// single source for the colour <-> digit mapping: the
+// markdown listing (DeckMarkdown) derives its side of
+// it from this map.
+val TILE_COLORS = mapOf(2 to "#6aaa64", 1 to "#c9b458", 0 to "#787c7e")
 
 fun tileRow(word: String, pattern: List<Int>): String {
     val tiles = StringBuilder()

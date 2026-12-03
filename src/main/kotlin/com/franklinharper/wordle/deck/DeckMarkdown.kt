@@ -19,21 +19,24 @@ private val KEY_SPAN = Regex(
 )
 private val ANY_TAG = Regex("""<[^>]+>""")
 
+// The share-square glyphs, by feedback digit. The
+// digit <-> colour side of the mapping is not
+// restated here: it derives from Render's TILE_COLORS,
+// the single source.
 private val TILE_SQUARES = mapOf(
-    "#6aaa64" to "🟩",
-    "#c9b458" to "🟨",
-    "#787c7e" to "⬛",
+    2 to "🟩",
+    1 to "🟨",
+    0 to "⬛",
 )
+
+private val DIGIT_BY_COLOR: Map<String, Int> =
+    TILE_COLORS.entries.associate { (digit, color) -> color to digit }
 
 private const val TILE_MARK = '\u0001'
 
 private fun htmlToText(html: String): String {
     var text = TILE_SPAN.replace(html) { m ->
-        val digit = when (m.groupValues[1]) {
-            "#6aaa64" -> '2'
-            "#c9b458" -> '1'
-            else -> '0'
-        }
+        val digit = DIGIT_BY_COLOR.getValue(m.groupValues[1])
         "$TILE_MARK$digit${m.groupValues[2]}$TILE_MARK"
     }
     text = KEY_SPAN.replace(text, "")
@@ -62,13 +65,7 @@ private fun htmlToText(html: String): String {
                 }
                 val letters = tiles.joinToString("") { it[1].toString() }
                 val squares = tiles.joinToString("") {
-                    TILE_SQUARES.getValue(
-                        when (it[0]) {
-                            '2' -> "#6aaa64"
-                            '1' -> "#c9b458"
-                            else -> "#787c7e"
-                        }
-                    )
+                    TILE_SQUARES.getValue(it[0] - '0')
                 }
                 "$letters  $squares"
             } else {

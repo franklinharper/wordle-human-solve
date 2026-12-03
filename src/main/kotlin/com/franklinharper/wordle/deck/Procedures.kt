@@ -212,8 +212,8 @@ fun evaluateStep4(
     // Middle doubles first.
     for ((a, b) in listOf(1 to 2, 2 to 3)) {
         val pinnedSlot = when {
-            state.greens[a] in listOf('e', 'o') && b in open -> a
-            state.greens[b] in listOf('e', 'o') && a in open -> b
+            state.greens[a] in Player.MIDDLE_DOUBLE_LETTERS && b in open -> a
+            state.greens[b] in Player.MIDDLE_DOUBLE_LETTERS && a in open -> b
             else -> null
         }
         if (pinnedSlot != null) {

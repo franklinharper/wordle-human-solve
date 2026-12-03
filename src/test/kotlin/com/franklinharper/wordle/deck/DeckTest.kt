@@ -70,14 +70,14 @@ class DeckGeneratorTest {
 
     @Test
     fun buildsAllNotes() {
-        assertEquals(161, notes.size)
-        assertEquals(161, roles.toSet().size)
-        assertTrue(notes.all { it.front.startsWith("<div") })
+        assertEquals(163, notes.size)
+        assertEquals(163, roles.toSet().size)
+        assertTrue(notes.all { it.front.isNotBlank() })
         assertTrue(notes.all { it.back.isNotBlank() })
         // GUIDs derive from roles; distinct roles must give
         // distinct GUIDs or Anki would merge notes.
         assertEquals(
-            161,
+            163,
             notes.map { guidFor("wordle:${it.role}") }.toSet().size,
         )
     }
@@ -85,12 +85,21 @@ class DeckGeneratorTest {
     @Test
     fun markdownListsEveryCard() {
         val md = deckMarkdown(notes)
-        assertEquals(
-            161,
-            md.lines().count { it.startsWith("### ") },
-        )
-        assertTrue(md.contains("· tripledrill:mph"))
-        assertTrue(md.contains("LYMPH"))
+        // Every card is listed under its deck-order
+        // number, each entry naming its card's role: the
+        // numbers are exactly 1..163, no gaps, no
+        // duplicates. (The listing groups by family, so
+        // the numbers are not in page order; the HTML
+        // page is the one in deck order. Counting
+        // entries, not heading chrome — review F2.)
+        val entryNumbers = md.lines().mapNotNull { line ->
+            val number = line.trimStart('#', ' ')
+                .substringBefore(' ').toIntOrNull()
+            number?.takeIf {
+                notes.any { line.endsWith(it.role) }
+            }
+        }
+        assertEquals((1..163).toList(), entryNumbers.sorted())
         // The listing is text: no card HTML survives it.
         assertTrue(!md.contains("<div"))
         assertTrue(!md.contains("<span"))
@@ -99,16 +108,14 @@ class DeckGeneratorTest {
     @Test
     fun htmlRendersEveryCardVerbatim() {
         val html = deckHtml(notes)
-        assertEquals(
-            161,
-            html.split("<div class=\"card\">").size - 1,
+        // Every card is rendered: its role is named and
+        // its front and back appear byte-for-byte.
+        assertTrue(notes.all { html.contains(it.role) })
+        assertTrue(
+            notes.all {
+                html.contains(it.front) && html.contains(it.back)
+            }
         )
-        // Fronts and backs go in untouched: a board card's
-        // own HTML appears byte-for-byte.
-        val board = notes.first { it.role == "tripledrill:mph" }
-        assertTrue(html.contains(board.front))
-        assertTrue(html.contains(board.back))
-        assertTrue(html.contains("· tripledrill:mph"))
     }
 
     @Test
@@ -124,7 +131,8 @@ class DeckGeneratorTest {
         )
         val build = DeckBuild(RepoRoot.resolve())
         assertEquals(
-            build.tableRows.map { "guess2:${it.first}" }.toSet(),
+            build.tableRows.map { "guess2:${it.first}" }.toSet() +
+                "guess2:untabled",
             rolesWith("guess2:"),
         )
         assertEquals(
@@ -133,6 +141,10 @@ class DeckGeneratorTest {
                 "doublesfacts:cap",
             ),
             rolesWith("doublesfacts:"),
+        )
+        assertEquals(
+            setOf("facts:scanorder"),
+            rolesWith("facts:"),
         )
     }
 

@@ -345,8 +345,8 @@ class Player(
         // Middle doubles first.
         for ((a, b) in listOf(1 to 2, 2 to 3)) {
             val pinnedSlot = when {
-                state.greens[a] in listOf('e', 'o') && b in open -> a
-                state.greens[b] in listOf('e', 'o') && a in open -> b
+                state.greens[a] in MIDDLE_DOUBLE_LETTERS && b in open -> a
+                state.greens[b] in MIDDLE_DOUBLE_LETTERS && a in open -> b
                 else -> null
             }
             if (pinnedSlot != null) {
@@ -531,6 +531,12 @@ class Player(
 
     companion object {
         val VOWELS = setOf('a', 'e', 'i', 'o', 'u')
+
+        // The only letters whose side-by-side double
+        // Step 4 tries across the middle (strategy.md,
+        // Standing facts) — named once for the sim and
+        // the deck's mirror of it.
+        val MIDDLE_DOUBLE_LETTERS = setOf('e', 'o')
 
         // The triple inventories — the single source;
         // strategy.md (Triple scan) references these.

@@ -128,7 +128,7 @@ is there.
 
 ## Middle doubles
 
-E and O are the only letters that double side by side, and
+E and O are the only vowels that double side by side, and
 they do it across the middle — slots 2–3 and above all 3–4
 (107 answers). With E pinned at one slot of the pair, E
 itself is the likeliest single letter for the twin slot;
