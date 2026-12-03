@@ -125,30 +125,34 @@ fun frameOf(state: KnowledgeState, seating: Map<Int, Char>): String =
         seating[slot] ?: state.greens[slot] ?: '_'
     }.joinToString("").uppercase()
 
+/** A Step 3 scan hit: the window it fired on, the
+ * triple that completed a word, and the play. */
+data class Step3Scan(
+    val window: List<Int>,
+    val triple: String,
+    val word: String,
+)
+
 /**
- * Step 3 — test fresh letters: fill the open positions
- * left to right, each in chant order with fresh letters
- * first and tested letters after; the first word the
- * fill completes over [candidates].
+ * The Step 3 triple scan (strategy.md, Step 3, since
+ * 2026-12-03): when a whole window — slots 1–3 or
+ * 3–5 — is open, the scan runs before the fill. The
+ * first triple, in inventory order and carrying no
+ * dead letter, that a seated completion carries;
+ * among its carriers, the first in surface order —
+ * the simulator's rule. Null when no window is fully
+ * open or no triple completes a word.
  */
-fun step3Fill(
+fun step3ScanPlay(
     seating: Map<Int, Char>,
     openSlots: List<Int>,
-    played: List<String>,
     candidates: List<String>,
     chant: String,
     absent: Set<Char>,
-): String? {
+): Step3Scan? {
     val seated = candidates.filter { word ->
         seating.all { (slot, ch) -> word[slot] == ch }
     }
-    // A whole window open — slots 1–3 or 3–5, nothing
-    // pinned or seated in it — the triple scan runs
-    // first (strategy.md, Step 3, since 2026-12-03):
-    // the first triple, in inventory order and
-    // carrying no dead letter, that a seated
-    // completion carries; among its carriers, the
-    // first in surface order — the simulator's rule.
     for ((window, triples) in listOf(
         listOf(0, 1, 2) to Player.TRIPLES_OPENINGS,
         listOf(2, 3, 4) to Player.TRIPLES_ENDINGS,
@@ -162,11 +166,32 @@ fun step3Fill(
                     }
                 }
                 if (hits.isNotEmpty()) {
-                    return surfaceOrder(hits, openSlots, chant)
-                        .first()
+                    return Step3Scan(
+                        window, triple,
+                        surfaceOrder(hits, openSlots, chant)
+                            .first(),
+                    )
                 }
             }
         }
+    }
+    return null
+}
+
+/** The Step 3 chant fill alone, with no scan in
+ * front of it: fill the open positions left to
+ * right, each in chant order with fresh letters
+ * first and tested letters after; the first word
+ * the fill completes over [candidates]. */
+fun step3FillOnly(
+    seating: Map<Int, Char>,
+    openSlots: List<Int>,
+    played: List<String>,
+    candidates: List<String>,
+    chant: String,
+): String? {
+    val seated = candidates.filter { word ->
+        seating.all { (slot, ch) -> word[slot] == ch }
     }
     val tested = played.flatMap { it.toList() }.toSet()
     val order = chant.lowercase()
@@ -185,6 +210,23 @@ fun step3Fill(
     }
     return walk(0, seated)
 }
+
+/**
+ * Step 3 — test fresh letters: the triple scan
+ * first when a whole window is open, then the
+ * chant fill.
+ */
+fun step3Fill(
+    seating: Map<Int, Char>,
+    openSlots: List<Int>,
+    played: List<String>,
+    candidates: List<String>,
+    chant: String,
+    absent: Set<Char>,
+): String? =
+    step3ScanPlay(seating, openSlots, candidates, chant, absent)
+        ?.word
+        ?: step3FillOnly(seating, openSlots, played, candidates, chant)
 
 /** How a Step 4 evaluation produced its word. */
 enum class Step4Via {

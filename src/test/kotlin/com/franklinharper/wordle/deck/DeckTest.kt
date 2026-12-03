@@ -70,14 +70,14 @@ class DeckGeneratorTest {
 
     @Test
     fun buildsAllNotes() {
-        assertEquals(163, notes.size)
-        assertEquals(163, roles.toSet().size)
+        assertEquals(166, notes.size)
+        assertEquals(166, roles.toSet().size)
         assertTrue(notes.all { it.front.isNotBlank() })
         assertTrue(notes.all { it.back.isNotBlank() })
         // GUIDs derive from roles; distinct roles must give
         // distinct GUIDs or Anki would merge notes.
         assertEquals(
-            163,
+            166,
             notes.map { guidFor("wordle:${it.role}") }.toSet().size,
         )
     }
@@ -87,7 +87,7 @@ class DeckGeneratorTest {
         val md = deckMarkdown(notes)
         // Every card is listed under its deck-order
         // number, each entry naming its card's role: the
-        // numbers are exactly 1..163, no gaps, no
+        // numbers are exactly 1..166, no gaps, no
         // duplicates. (The listing groups by family, so
         // the numbers are not in page order; the HTML
         // page is the one in deck order. Counting
@@ -99,7 +99,7 @@ class DeckGeneratorTest {
                 notes.any { line.endsWith(it.role) }
             }
         }
-        assertEquals((1..163).toList(), entryNumbers.sorted())
+        assertEquals((1..166).toList(), entryNumbers.sorted())
         // The listing is text: no card HTML survives it.
         assertTrue(!md.contains("<div"))
         assertTrue(!md.contains("<span"))
@@ -146,6 +146,20 @@ class DeckGeneratorTest {
             setOf("facts:scanorder"),
             rolesWith("facts:"),
         )
+    }
+
+    @Test
+    fun preScanFamily() {
+        assertEquals(
+            setOf("prescan:radar", "prescan:cinch", "prescan:bison"),
+            rolesWith("prescan:"),
+        )
+        // The plays the scan produces on the three
+        // boards (the fill alone would say RATTY, NINNY
+        // and SILLY — that disagreement is the lesson).
+        assertTrue(byRole.getValue("prescan:radar").back.contains("RANCH"))
+        assertTrue(byRole.getValue("prescan:cinch").back.contains("CINCH"))
+        assertTrue(byRole.getValue("prescan:bison").back.contains("SIGHT"))
     }
 
     @Test

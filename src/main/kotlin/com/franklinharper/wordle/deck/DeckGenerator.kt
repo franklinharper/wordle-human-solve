@@ -88,6 +88,7 @@ object DeckGenerator {
         b.buildTripleMemory()
         b.buildSeating()
         b.buildPhase()
+        b.buildPreScan()
         b.buildFill()
         b.buildPairDrills()
         b.buildTripleDrills()
@@ -100,14 +101,14 @@ object DeckGenerator {
         // -------------------------------------------------------
         // Assemble.
         //
-        // 163 cards: 28 knowledge (1 opener, 3 sentences,
+        // 166 cards: 28 knowledge (1 opener, 3 sentences,
         // 7 chant, 12 table + 1 untabled branch,
         // 3 doubles facts, 1 scan-order fact), 46 pair
         // memory (22 full recall + 24 ladder), 5 triple
-        // memory, 6 seating, 9 phase, 10 chant fill,
-        // 22 pair drills, 16 triple drills, 5 middle
-        // doubles, 4 one-gap, 5 Y, 4 completions,
-        // 3 S-probe.
+        // memory, 6 seating, 9 phase, 3 pre-scan,
+        // 10 chant fill, 22 pair drills, 16 triple
+        // drills, 5 middle doubles, 4 one-gap, 5 Y,
+        // 4 completions, 3 S-probe.
         for (note in b.notes) {
             if (note.role in retiredRoles ||
                 retiredPrefixes.any { note.role.startsWith(it) }
@@ -119,8 +120,8 @@ object DeckGenerator {
                 )
             }
         }
-        if (b.notes.size != 163) {
-            fail("error: deck has ${b.notes.size} notes, expected 163")
+        if (b.notes.size != 166) {
+            fail("error: deck has ${b.notes.size} notes, expected 166")
         }
         if (b.notes.map { it.role }.toSet().size != b.notes.size) {
             fail("error: duplicate roles in the deck")
