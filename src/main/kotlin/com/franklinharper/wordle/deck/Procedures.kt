@@ -137,7 +137,37 @@ fun step3Fill(
     played: List<String>,
     candidates: List<String>,
     chant: String,
+    absent: Set<Char>,
 ): String? {
+    val seated = candidates.filter { word ->
+        seating.all { (slot, ch) -> word[slot] == ch }
+    }
+    // A whole window open — slots 1–3 or 3–5, nothing
+    // pinned or seated in it — the triple scan runs
+    // first (strategy.md, Step 3, since 2026-12-03):
+    // the first triple, in inventory order and
+    // carrying no dead letter, that a seated
+    // completion carries; among its carriers, the
+    // first in surface order — the simulator's rule.
+    for ((window, triples) in listOf(
+        listOf(0, 1, 2) to Player.TRIPLES_OPENINGS,
+        listOf(2, 3, 4) to Player.TRIPLES_ENDINGS,
+    )) {
+        if (window.all { it in openSlots }) {
+            for (triple in triples) {
+                if (triple.any { it in absent }) continue
+                val hits = seated.filter { w ->
+                    window.indices.all { i ->
+                        w[window[i]] == triple[i]
+                    }
+                }
+                if (hits.isNotEmpty()) {
+                    return surfaceOrder(hits, openSlots, chant)
+                        .first()
+                }
+            }
+        }
+    }
     val tested = played.flatMap { it.toList() }.toSet()
     val order = chant.lowercase()
     val fresh = order.filter { it !in tested }
@@ -152,9 +182,6 @@ fun step3Fill(
             if (found != null) return found
         }
         return null
-    }
-    val seated = candidates.filter { word ->
-        seating.all { (slot, ch) -> word[slot] == ch }
     }
     return walk(0, seated)
 }

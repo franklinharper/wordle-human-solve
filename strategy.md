@@ -45,6 +45,11 @@ For each guess, in order:
     and matches is the play.
 
 - **Step 3 — Test fresh letters.**
+  - A whole window open — slots 1–3 or slots 3–5,
+    nothing pinned or seated in it — run the triple
+    scan first: the first triple that completes a
+    word is the play. (A run of three at slots 2–4
+    has no scan; the fill below covers it.)
   - Build the guess from the chant, skipping tested
     letters: **EARO – TILS – NUCY – HDPM – GBF – KWV –
     ZXQJ**.

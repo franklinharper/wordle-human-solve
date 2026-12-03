@@ -192,7 +192,9 @@ internal fun DeckBuild.buildFill() {
             ?: fail("error: $role: no seating admits a completion")
         val fixed = state.greens + seating
         val open = (0..4).filter { it !in fixed }
-        val word = step3Fill(seating, open, card.line, completions, chant)
+        val word = step3Fill(
+            seating, open, card.line, completions, chant, state.absent,
+        )
             ?: fail("error: $role: the fill completes no word")
         add(
             role,

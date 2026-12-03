@@ -51,6 +51,27 @@ class SimulateTest {
     }
 
     @Test
+    fun step3ScansAWholeOpenWindowFirst() {
+        // Game #1993's prefix (2026-12-03): RAISE ->
+        // 22000 is untabled, 3 unknown -> Step 3, and
+        // slots 3-5 are a whole open window, so the
+        // endings scan runs before the fill: TCH makes
+        // no word after RA, NCH completes RANCH.
+        // (Frank's call the same day: with the endings
+        // memorised the scan produces a valid guess in
+        // seconds where the fill took minutes. RADAR,
+        // the actual answer, carries no listed triple
+        // and still comes by the fill — see the corpus
+        // floor test.)
+        val result = player().play(Word("ranch"))
+        assertTrue(result.won)
+        assertEquals(
+            listOf("raise", "ranch"),
+            result.line.map { it.value },
+        )
+    }
+
+    @Test
     fun tabledPatternsPlayTheTableWord() {
         // RAISE pattern 00000 → CLOTH; 01000 → FLOAT.
         assertEquals(

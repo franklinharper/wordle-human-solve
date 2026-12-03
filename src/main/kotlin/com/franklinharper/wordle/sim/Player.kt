@@ -287,6 +287,24 @@ class Player(
         played: List<Word>,
         candidates: List<Word>,
     ): Word? {
+        // A whole window open — slots 1–3 or 3–5,
+        // nothing pinned or seated in it — the triple
+        // scan runs first (strategy.md, Step 3):
+        // recognition beats construction on a run of
+        // three. A run at slots 2–4 has no scan; the
+        // fill below covers it. (Frank's call,
+        // 2026-12-03, out of game #1993: with the
+        // endings memorised, NCH would have produced
+        // RANCH in seconds where the fill took
+        // minutes.)
+        for (window in listOf(listOf(0, 1, 2), listOf(2, 3, 4))) {
+            if (window.all { it in openSlots }) {
+                val play = tripleScan(
+                    state, window, candidates, openSlots, "Step 3",
+                )
+                if (play != null) return play
+            }
+        }
         val tested = played.flatMap { it.value.toList() }.toSet()
         val fresh = chantOrder.filter { it !in tested }
         val loopOrder = fresh + chantOrder.filter { it in tested }
@@ -424,12 +442,13 @@ class Player(
         run: List<Int>,
         scans: List<Word>,
         open: List<Int>,
+        label: String = "Step 4",
     ): Word? {
         if (run.first() == 1) {
             // Middle triples (slots 2–4): search, don't scan.
             if (scans.isEmpty()) return null
             val word = surfaceFirst(scans, run)
-            trace("  Step 4: middle triple — search, first fit in chant order → ${word.value.uppercase()}")
+            trace("  $label: middle triple — search, first fit in chant order → ${word.value.uppercase()}")
             return word
         }
         val triples = if (run.first() == 0) TRIPLES_OPENINGS else TRIPLES_ENDINGS
@@ -444,12 +463,12 @@ class Player(
             }
             if (hits.isNotEmpty()) {
                 tried += "${triple.uppercase()}→"
-                trace("  Step 4: triple scan: ${tried.joinToString(" ")}")
+                trace("  $label: triple scan: ${tried.joinToString(" ")}")
                 return surfaceFirst(hits, open)
             }
             tried += "${triple.uppercase()}✗"
         }
-        trace("  Step 4: triple scan: ${tried.joinToString(" ")} — no word")
+        trace("  $label: triple scan: ${tried.joinToString(" ")} — no word")
         return null
     }
 
