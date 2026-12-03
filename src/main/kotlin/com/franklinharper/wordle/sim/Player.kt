@@ -538,8 +538,13 @@ class Player(
             "tch", "nch", "rch", "lch", "ght",
             "rth", "nth", "rst", "mph", "rsh",
         )
+        // Alphabetical since the 2026-12-02 deck grill:
+        // a closed list of six is regenerated from the
+        // alphabet more reliably than recalled in
+        // frequency order, and the deck teaches this
+        // order, so the scan runs in it too.
         val TRIPLES_OPENINGS = listOf(
-            "str", "scr", "thr", "shr", "spr", "spl",
+            "scr", "shr", "spl", "spr", "str", "thr",
         )
 
         /**
