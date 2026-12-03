@@ -1,0 +1,182 @@
+package com.franklinharper.wordle.deck
+
+/**
+ * The knowledge cards: what strategy.md states outright,
+ * before any procedure runs on a board — the opener, the
+ * guess-2 mnemonic sentences, the chant, the guess-2
+ * table, and the standing doubles facts. Every back is
+ * derivable from the spec's text; the builders assert
+ * the data underneath (the table words are answers, the
+ * facts hold over the whole answer list).
+ */
+internal fun DeckBuild.buildKnowledge() {
+    // The opener: guess 1 is RAISE, always.
+    add(
+        "opener",
+        wrap(bodyDiv("What's the first guess?")),
+        wrap(bodyDiv("<b>RAISE</b>")),
+    )
+
+    // The guess-2 mnemonic: three sentences whose content
+    // words are the twelve table words. One card per
+    // sentence (the 2026-12-02 deck grill: the deck
+    // drills strategy.md, whose guess-2 section is the
+    // sentences themselves; the pattern -> word mapping
+    // is the table family's job).
+    val sentences = listOf(
+        "The tangy olden cloth stunk." to
+            listOf("tangy", "olden", "cloth", "stunk"),
+        "The court pilot's cleats glint and float." to
+            listOf("court", "pilot", "cleat", "glint", "float"),
+        "Adorn it, deter it, lunge!" to
+            listOf("adorn", "deter", "lunge"),
+    )
+    val tableWords = tableRows.map { it.second }.toSet()
+    for ((i, sentence) in sentences.withIndex()) {
+        val (text, words) = sentence
+        for (w in words) {
+            if (w !in tableWords) {
+                fail("error: sentence word '$w' is not a table word")
+            }
+            if (!text.lowercase().contains(w)) {
+                fail("error: sentence '$text' does not contain '$w'")
+            }
+        }
+        val back = words.fold(text) { acc, w ->
+            acc.replace(Regex("(?i)\\b${Regex.escape(w)}[a-z']*")) { m ->
+                "<b>${m.value.uppercase()}</b>"
+            }
+        }
+        add(
+            "sentence:${i + 1}",
+            wrap(bodyDiv("Recite sentence ${i + 1} of the guess-2 mnemonic.")),
+            wrap(bodyDiv(back)),
+        )
+    }
+    if (sentences.flatMap { it.second }.toSet() != tableWords) {
+        fail("error: the sentences do not cover the twelve table words")
+    }
+
+    // The chant as a ladder: six rungs (the first chunk,
+    // EARO, is given on rung 1 — it opens every scan and
+    // is covered by the full recall) plus the full recall.
+    for (k in 1 until chantChunks.size) {
+        val (front, back) = ladderPair(
+            chantChunks, k,
+            "What's the next word of the after-RAISE chant?",
+        )
+        add("chant:ladder:$k", front, back)
+    }
+    add(
+        "chant:full",
+        wrap(bodyDiv("Recite the whole chant.")),
+        wrap(
+            bodyDiv(chantText) + promptDiv(
+                "Every letter, in the order answers use " +
+                    "them &mdash; RAISE's five sit at their " +
+                    "frequency places, already tested by the " +
+                    "time the chant runs. Groups of " +
+                    "4-4-4-4-3-3-4."
+            )
+        ),
+    )
+
+    // The guess-2 lookup table: RAISE's pattern -> the
+    // word the spec plays.
+    for ((pattern, word, letters) in tableRows) {
+        if (word !in answers) {
+            fail("error: table word '$word' is not an answer")
+        }
+        if (answers.none { feedbackString("raise", it) == pattern }) {
+            fail("error: no answer gives RAISE pattern $pattern")
+        }
+        val front = wrap(
+            """<div style="margin: 6px 0;">""" +
+                tileRow("raise", pattern.map { it.digitToInt() }) +
+                "</div>" +
+                bodyDiv("What's the next guess?")
+        )
+        val back = wrap(
+            bodyDiv("<b>${word.uppercase()}</b>") +
+                promptDiv("Tests $letters")
+        )
+        add("guess2:$pattern", front, back)
+    }
+
+    // The standing doubles facts (strategy.md, Standing
+    // facts). Each claim is asserted over the whole
+    // answer list at build time, so a list refresh that
+    // falsifies one fails the build instead of teaching
+    // a falsehood.
+    // The fact's scope is the vowels (strategy-why.md's
+    // Middle doubles section, where the claim sits next
+    // to the A/I/U contrast and the 107-answer count):
+    // E and O are the only vowels that double side by
+    // side across the middle; A, I and U never do.
+    // Consonants double there freely (ABBEY, ALLAY) —
+    // the fact is not about them, and the card must not
+    // claim it is.
+    val badMiddle = answers.filter { w ->
+        (w[1] == w[2] && w[1] in "aiu") ||
+            (w[2] == w[3] && w[2] in "aiu")
+    }
+    if (badMiddle.isNotEmpty()) {
+        fail(
+            "error: answers double A, I or U across the " +
+                "middle: ${badMiddle.take(3)}"
+        )
+    }
+    val eoMiddle = answers.count { w ->
+        (w[1] == w[2] && w[1] in "eo") ||
+            (w[2] == w[3] && w[2] in "eo")
+    }
+    if (eoMiddle == 0) {
+        fail("error: no answer doubles E or O across the middle")
+    }
+    add(
+        "doublesfacts:middle",
+        wrap(
+            bodyDiv(
+                "Which vowels can double side by side " +
+                    "across the middle (slots 2&ndash;3 or 3&ndash;4)?"
+            )
+        ),
+        wrap(
+            bodyDiv("<b>E and O</b> &mdash; the only vowels that do") +
+                promptDiv(
+                    "$eoMiddle answers carry an EE or OO there. " +
+                        "With E or O pinned at one slot of a " +
+                        "middle pair, the double is Step 4's " +
+                        "first try."
+                )
+        ),
+    )
+    val iiAnswers = answers.filter { "ii" in it }
+    if (iiAnswers.toSet() != setOf("radii")) {
+        fail("error: answers containing II: $iiAnswers (expected only RADII)")
+    }
+    if (answers.any { "aa" in it } || answers.any { "uu" in it }) {
+        fail("error: an answer contains AA or UU side by side")
+    }
+    add(
+        "doublesfacts:split",
+        wrap(
+            bodyDiv(
+                "Which letters never double side by side, " +
+                    "and how do they double instead?"
+            )
+        ),
+        wrap(
+            bodyDiv("<b>A, I and U</b> &mdash; they split") +
+                promptDiv("AA and UU appear in no answer; II only in RADII. A doubled A, I or U sits split, one copy each side of other letters.")
+        ),
+    )
+    add(
+        "doublesfacts:cap",
+        wrap(bodyDiv("When is a double off the table?")),
+        wrap(
+            bodyDiv("<b>Only when a gray copy caps the count</b>") +
+                promptDiv("Otherwise doubles are always in play &mdash; a letter already on the board can still be the gap's letter.")
+        ),
+    )
+}

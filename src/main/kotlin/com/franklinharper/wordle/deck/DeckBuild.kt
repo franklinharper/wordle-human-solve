@@ -88,9 +88,59 @@ internal class DeckBuild(val repoRoot: Path) {
                     "chunks $chantChunks"
             )
         }
+        // The chant is all 26 letters, each exactly once
+        // (review F3, 2026-11-21, adopted as a build
+        // requirement of the 2026-12-02 deck rebuild):
+        // tying the two literals to each other is not
+        // enough — a consistent edit that duplicated or
+        // dropped a letter would pass that check and
+        // silently break every scan built on the chant.
+        val joined = chantChunks.joinToString("")
+        if (joined.length != 26 ||
+            joined.toSet() != ('A'..'Z').toSet()
+        ) {
+            fail(
+                "error: the chant must be all 26 letters " +
+                    "exactly once, got '$joined'"
+            )
+        }
     }
 
     val chant: String = chantChunks.joinToString("")
+
+    /**
+     * The chant with tested letters removed — the hunt
+     * filter (Step 3's fill, the first-untested question).
+     * One shared implementation (review F4, 2026-11-21,
+     * adopted as a build requirement of the 2026-12-02
+     * deck rebuild): a filter-semantics change lands
+     * here, not at each call site.
+     */
+    fun chantSkippingTested(tested: Set<Char>): String {
+        val up = tested.map { it.uppercaseChar() }.toSet()
+        return chant.filter { it !in up }
+    }
+
+    /**
+     * The chant with only dead letters removed — the
+     * one-gap scan's filter, which never skips a letter
+     * for already being on the board, because the gap
+     * may be its double. Shares [chantSkippingTested]'s
+     * implementation site for the same reason.
+     */
+    fun chantSkippingDead(dead: Set<Char>): String {
+        val up = dead.map { it.uppercaseChar() }.toSet()
+        return chant.filter { it !in up }
+    }
+
+    /** Step 2's count: letters of the word not yet seen
+     * green or yellow — 5 minus the known copies. */
+    fun unknownCount(state: KnowledgeState): Int =
+        5 - state.minCounts.values.sum()
+
+    /** The pool words that fit a board state, sorted. */
+    fun poolFits(state: KnowledgeState): List<String> =
+        pool.filter { legal(it, state) }.sorted()
 
     /**
      * One ladder rung for a chunked text (the chant, the pair
@@ -112,67 +162,6 @@ internal class DeckBuild(val repoRoot: Path) {
         val back = wrap(bodyDiv("<b>${chunks[k]}</b>"))
         return front to back
     }
-
-    /**
-     * The example check both scan decks share (Frank's
-     * format, 2026-11-14; hoisted 2026-11-15, review F2):
-     * a card's examples are distinct answers carrying its
-     * pattern — exactly min(4, how many answers carry it)
-     * of them, and the full set when fewer than four
-     * answers carry it. [candidates] is every answer
-     * carrying the pattern; [carries] tests one word;
-     * [notCarrying] phrases the failure ("an answer ending
-     * in CH", "an answer carrying TCH at that slot").
-     */
-    fun checkExamples(
-        label: String,
-        examples: List<String>,
-        candidates: Collection<String>,
-        carries: (String) -> Boolean,
-        notCarrying: String,
-    ) {
-        val expected = minOf(4, candidates.size)
-        if (examples.size != expected ||
-            examples.toSet().size != expected
-        ) {
-            fail(
-                "error: $label must carry $expected " +
-                    "distinct examples"
-            )
-        }
-        if (candidates.size < 4 &&
-            examples.toSet() != candidates.toSet()
-        ) {
-            fail(
-                "error: $label closes fewer than four " +
-                    "answers, so its examples must be the " +
-                    "full set"
-            )
-        }
-        for (example in examples) {
-            if (example !in answers || !carries(example)) {
-                fail(
-                    "error: $label: '$example' is not " +
-                        notCarrying
-                )
-            }
-        }
-    }
-
-    /**
-     * A scan back in the agreed shape (Frank, 2026-11-14):
-     * the recalled item, an "E.g" line, then one line per
-     * example group. Shared by the pair scan's stage 2 and
-     * the triple ladders, so the two cannot drift apart
-     * (review F2, 2026-11-15).
-     */
-    fun examplesBack(
-        headerHtml: String,
-        exampleLines: List<String>,
-    ): String = wrap(
-        bodyDiv(headerHtml) + bodyDiv("E.g") +
-            exampleLines.joinToString("") { bodyDiv(it) }
-    )
 
     /**
      * The board checks every drill line shares: the answer
@@ -198,139 +187,6 @@ internal class DeckBuild(val repoRoot: Path) {
                         "is not a legal hard-mode guess on this board"
                 )
             }
-        }
-    }
-
-    /**
-     * A CCY word: the consonant before the final Y doubles
-     * — slots 3-4 equal, slot 5 the Y, and the doubled
-     * letter not a vowel. Shared by the doubles boards and
-     * the pair-frame board, whose checks must agree on
-     * what CCY means.
-     */
-    fun isCcy(word: String): Boolean =
-        word[2] == word[3] && word[4] == 'y' && word[2] !in "aeiou"
-
-    /**
-     * The pair-frame decode (PairFrameDeck): the sentence
-     * naming what each of the play's outcomes means, derived
-     * from its actual feedback against the candidates —
-     * every candidate but one shows a green in exactly one
-     * pair slot (slots 3-4), naming the play's letter there;
-     * the remaining candidate is the "neither" case. Fails
-     * loudly when the feedback does not have that shape.
-     */
-    fun pairFrameDecode(
-        role: String,
-        play: String,
-        candidates: Set<String>,
-    ): String {
-        val decode = mutableListOf<String>()
-        var neither: String? = null
-        for (w in candidates.sorted()) {
-            val pattern = feedbackString(play, w)
-            val greenSlots = (2..3).filter { pattern[it] == '2' }
-            if (greenSlots.isEmpty()) {
-                if (neither != null) {
-                    fail(
-                        "error: $role: two candidates " +
-                            "show no pair-slot green against " +
-                            "${play.uppercase()} -- the " +
-                            "decode has no single 'neither' " +
-                            "case"
-                    )
-                }
-                neither = w
-            } else {
-                if (greenSlots.size != 1) {
-                    fail(
-                        "error: $role: ${w.uppercase()} " +
-                            "shows pair-slot greens at " +
-                            "$greenSlots against " +
-                            "${play.uppercase()} -- the " +
-                            "decode names one slot per word"
-                    )
-                }
-                val slot = greenSlots.single()
-                decode += "${play[slot].uppercase()} green " +
-                    "at ${slot + 1} means ${w.uppercase()}"
-            }
-        }
-        if (neither == null) {
-            fail(
-                "error: $role: every candidate shows a " +
-                    "pair-slot green against " +
-                    "${play.uppercase()} -- the decode " +
-                    "needs a 'neither' case"
-            )
-        }
-        return decode.joinToString("; ") +
-            "; neither means ${neither.uppercase()}"
-    }
-
-    /**
-     * The pair-frame foil checks (PairFrameDeck): the foil
-     * is a playable word that fits the board and tests
-     * several fresh letters, none of them a candidate
-     * double, yet is no plausible answer — the pool check
-     * below is the mechanical guard; the plausibility
-     * itself is a property of the word, recorded on the
-     * card — and it scores the same against every
-     * candidate, so it splits nothing.
-     */
-    fun checkPairFrameFoil(
-        role: String,
-        foil: String,
-        guesses: List<String>,
-        boardAnswer: String,
-        candidates: Set<String>,
-    ) {
-        if (foil !in allGuesses) {
-            fail(
-                "error: $role: foil ${foil.uppercase()} " +
-                    "is not a valid guess"
-            )
-        }
-        if (!guesses.all {
-                feedbackString(it, foil) ==
-                    feedbackString(it, boardAnswer)
-            }
-        ) {
-            fail(
-                "error: $role: foil ${foil.uppercase()} " +
-                    "does not fit the board"
-            )
-        }
-        if (foil in pool) {
-            fail(
-                "error: $role: foil ${foil.uppercase()} " +
-                    "is in the candidate pool -- it could " +
-                    "be the answer"
-            )
-        }
-        if (candidates.map {
-                feedbackString(foil, it)
-            }.distinct().size != 1
-        ) {
-            fail(
-                "error: $role: foil ${foil.uppercase()} " +
-                    "does not score the same against " +
-                    "every candidate -- it does split " +
-                    "the family"
-            )
-        }
-        val boardLetters = guesses.flatMap { it.toList() }
-            .toSet()
-        val fresh = foil.toList().distinct()
-            .filter { it !in boardLetters }
-        val doubles = candidates.map { it[2] }.toSet()
-        if (fresh.size < 2 || fresh.any { it in doubles }) {
-            fail(
-                "error: $role: foil ${foil.uppercase()}: " +
-                    "fresh letters $fresh -- the note needs " +
-                    "several fresh letters, none of them " +
-                    "a candidate double $doubles"
-            )
         }
     }
 }

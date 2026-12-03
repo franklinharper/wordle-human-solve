@@ -3,61 +3,51 @@ package com.franklinharper.wordle.deck
 import java.nio.file.Path
 
 /**
- * Generate Frank's "Wordle" Anki deck (port of
- * generate_anki_mnemonic_deck.py).
+ * Generate Frank's "Wordle" Anki deck.
  *
- * The deck teaches the memorized parts of his hard-mode system:
- * 1. The guess-2 mnemonic, as a ladder over its twelve words.
- * 2. The after-RAISE chant (EARO - TILS - NUCY - HDPM -
- *    GBF - KWV - ZXQJ), as a ladder.
- * 3. The guess-2 lookup table: RAISE's feedback row -> the table word.
- * 4. Chant drills on real boards: legal lines (RAISE, the table
- *    word, then answer-list words) asking for the first chant
- *    letter still untested, and the rest of the chant from there.
- * 5. Doubles: the doubled-consonant-before-Y rule and its boards.
- * 6. Pair-frame drills: a Y-ending board whose pool
- *    completions are all doubles, where the best play is
- *    the mixed-pair word that can itself be the answer and
- *    cross-examines every double — the pair before the Y
- *    is scanned like an ending pair, and it is usually
- *    mixed.
- * 7. The ending-pair scan, memorized in two stages: the twelve
- *    first letters in three chunks (CNST - LRMW - FHPG) as a
- *    ladder, then each first letter's second letters.
- * 8. Ending-pair drills: boards whose only consistent completion
- *    over the candidate pool ends in the card's pair; the back
- *    also names any other guess-list words the board admits.
- * 9. Placement drills: boards holding three floating yellows
- *    after RAISE and the table word, with no green tile.
- * 10. Frame drills: an untabled RAISE board whose lesson is a
- *    derivation, not a unique completion — float the yellow,
- *    take the chant's head, build round the green; the back
- *    walks that derivation to the recommended guess.
- * 11. Principle drills: a board whose lesson is a general
- *    decision principle — the back names the play the
- *    principle picks, not a unique completion.
- * 12. The triple scans: the three-consonant runs that stall
- *    generation, as two ladders (endings, openings) whose
- *    backs name one triple with up to four example answers
- *    — the full set where fewer than four exist — plus a
- *    recite and a trigger card per scan.
- * 13. One-gap drills: a board with exactly one open slot,
- *    whose lesson is the one-gap scan — slot the chant
- *    through the gap and pronounce each skeleton until
- *    one sounds like a word.
- * 14. Middle doubles: the E/O rule card and four boards —
- *    a middle E or O pinned green at one slot of a middle
- *    pair, its twin slot open; every pool completion of
- *    each board carries the same vowel doubled across a
- *    middle boundary.
+ * The deck drills strategy.md and nothing else (the
+ * 2026-12-02 deck grill): one family per procedure the
+ * spec names, and every card's back is derivable from
+ * the spec's current text. It replaced the 2026-11 deck
+ * wholesale — Frank deleted the old deck in Anki and
+ * installed this one fresh, so no role survives from
+ * the old design unless the new spec re-earns it.
  *
- * Each family is built by a builder function on [DeckBuild] in
- * its own file, adding notes to the shared sink; this object
- * only orchestrates them in order.
+ * Knowledge and memory (what the spec states outright):
+ * 1. The opener and the guess-2 mnemonic sentences.
+ * 2. The after-RAISE chant (EARO – TILS – NUCY – HDPM –
+ *    GBF – KWV – ZXQJ), as a ladder plus full recall.
+ * 3. The guess-2 lookup table: RAISE's pattern -> the
+ *    table word.
+ * 4. The pair scan's seconds, memorized per head
+ *    (chunked ladders for the long lists, full recall
+ *    for every drilled head).
+ * 5. The triple scan's inventories, memorized by
+ *    family (endings) and alphabetically (openings).
+ * 6. The standing doubles facts.
  *
- * Every drill card's answer is asserted against its board before
- * the deck is written — a card whose board does not yield its
- * answer fails loudly (DeckError, exit 1).
+ * Procedures on boards (legal lines; every back is
+ * recomputed from its board by the procedure mirrors
+ * in Procedures.kt and asserted before the deck is
+ * written):
+ * 7. Step 1 — seat the floaters.
+ * 8. Step 2 — pick the phase by the unknown-letter
+ *    count.
+ * 9. Step 3 — the chant fill: first untested letter,
+ *    and the fill run to a word.
+ * 10. Step 4 — the pair scan (one board per drilled
+ *     head), the triple scan (one board per triple),
+ *     middle doubles (positive and negative boards),
+ *     and the one-gap scan.
+ * 11. The Y-ending cue in its branches.
+ * 12. Step 5 — completions pictured, including the
+ *     never-probe trap.
+ * 13. The S-probe: S green at slot 4 from RAISE, where
+ *     no guess-2 table word carries S.
+ *
+ * Each family is built by a builder function on
+ * [DeckBuild] in its own file, adding notes to the
+ * shared sink; this object only orchestrates them.
  */
 
 /** A deck build failure: the message is the whole report. */
@@ -71,43 +61,68 @@ internal fun pyList(items: Collection<String>): String =
 
 object DeckGenerator {
 
+    /**
+     * Roles the retired deck design used that must never
+     * reappear (review F5, 2026-11-21, adopted as a build
+     * requirement of the 2026-12-02 rebuild): the two
+     * doubles boards whose families were dropped, named
+     * here so a careless paste from the old deck fails
+     * the build instead of shipping.
+     */
+    private val retiredRoles = setOf(
+        "doubles:happy", "doubles:dizzy",
+    )
+
+    /** Whole families of the retired design, by prefix:
+     * none of these may reappear either. */
+    private val retiredPrefixes = listOf(
+        "mnemonic:", "apply:", "placement:", "frame:",
+        "principle:", "pairframe:", "pairs:", "doubles:",
+        "triplescan:", "endingpairs:",
+    )
+
     fun build(repoRoot: Path): List<DeckNote> {
         val b = DeckBuild(repoRoot)
-        b.buildMnemonic()
-        b.buildChant()
-        b.buildTable()
-        b.buildApply()
-        b.buildDoubles()
-        b.buildMiddleDoubles()
-        b.buildPairFrame()
-        b.buildPairScan()
+        b.buildKnowledge()
+        b.buildPairMemory()
+        b.buildTripleMemory()
+        b.buildSeating()
+        b.buildPhase()
+        b.buildFill()
         b.buildPairDrills()
-        b.buildPlacement()
-        b.buildFrame()
+        b.buildTripleDrills()
+        b.buildMiddleDoubles()
         b.buildOneGap()
         b.buildY()
-        b.buildPrinciple()
-        b.buildTripleScan()
+        b.buildCompletions()
+        b.buildSProbe()
 
         // -------------------------------------------------------
         // Assemble.
         //
-        // 138 cards: 13 mnemonic (12 ladder rungs + the full
-        // text), 8 chant (7 ladder rungs + full recall), 12
-        // guess-2 table, 17 chant drills, 5 doubles (the before-Y
-        // rule card + 4 boards), 5 middle doubles (the E/O rule
-        // card + 4 boards), 1 pair-frame drill, 16
-        // ending-pair scan (3
-        // first-letter chunk rungs + the first-letters recall +
-        // 12 seconds cards), 24 ending-pair drills, 8 placement
-        // drills, 1 frame drill, 1 one-gap drill, 6 words
-        // ending in Y (the discovery rule card + 5 boards),
-        // 1 principle drill, 20 triple
-        // scans (10 ending ladder rungs + ending recite +
-        // ending trigger, 6 opening ladder rungs + opening
-        // recite + opening trigger).
-        if (b.notes.size != 138) {
-            fail("error: deck has ${b.notes.size} notes, expected 138")
+        // 161 cards: 26 knowledge (1 opener, 3 sentences,
+        // 7 chant, 12 table, 3 doubles facts), 46 pair
+        // memory (22 full recall + 24 ladder), 5 triple
+        // memory, 6 seating, 9 phase, 10 chant fill,
+        // 22 pair drills, 16 triple drills, 5 middle
+        // doubles, 4 one-gap, 5 Y, 4 completions,
+        // 3 S-probe.
+        for (note in b.notes) {
+            if (note.role in retiredRoles ||
+                retiredPrefixes.any { note.role.startsWith(it) }
+            ) {
+                fail(
+                    "error: retired role '${note.role}' in " +
+                        "the deck — the 2026-12-02 design " +
+                        "dropped that family"
+                )
+            }
+        }
+        if (b.notes.size != 161) {
+            fail("error: deck has ${b.notes.size} notes, expected 161")
+        }
+        if (b.notes.map { it.role }.toSet().size != b.notes.size) {
+            fail("error: duplicate roles in the deck")
         }
         return b.notes
     }

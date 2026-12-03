@@ -61,6 +61,12 @@ fun knowledge(answer: String, guesses: List<String>): KnowledgeState {
     for (ch in caps.keys) {
         minCounts[ch] = caps.getValue(ch)
     }
+    // minCounts means "known present, at least this
+    // many" — a zero entry (a tested letter that never
+    // colored) is not knowledge of presence, and key
+    // iteration over the map must not see it. Absence
+    // lives in `absent` and `caps`.
+    minCounts.entries.removeIf { it.value <= 0 }
     return KnowledgeState(
         greens, minCounts, caps, absent,
         yellowForbidden.mapValues { it.value.toSet() },

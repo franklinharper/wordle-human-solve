@@ -1,6 +1,7 @@
 package com.franklinharper.wordle.deck
 
 import com.franklinharper.wordle.core.RepoRoot
+import com.franklinharper.wordle.sim.Player
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -60,73 +61,177 @@ class KnowledgeTest {
 }
 
 class DeckGeneratorTest {
+    private val notes = DeckGenerator.build(RepoRoot.resolve())
+    private val roles = notes.map { it.role }
+    private val byRole = notes.associateBy { it.role }
+
+    private fun rolesWith(prefix: String): Set<String> =
+        roles.filter { it.startsWith(prefix) }.toSet()
+
     @Test
     fun buildsAllNotes() {
-        val notes = DeckGenerator.build(RepoRoot.resolve())
-        assertEquals(138, notes.size)
-        assertEquals(138, notes.map { it.role }.toSet().size)
-        val byRole = notes.associateBy { it.role }
-        assertTrue(byRole.getValue("frame:truce").back.contains("TROPE"))
-        assertTrue(byRole.getValue("principle:dicky").back.contains("DICKY"))
-        assertTrue(byRole.getValue("pairframe:campy").back.contains("CAMPY"))
-        assertTrue(byRole.getValue("onegap:clout").back.contains("CLOUT"))
-        assertTrue(byRole.getValue("middle:breed").back.contains("BREED"))
-        assertTrue(byRole.getValue("middle:breed").back.contains("PREED"))
-        assertFalse(byRole.getValue("middle:breed").back.contains("ERRED"))
-        assertTrue(byRole.getValue("middle:pooch").back.contains("POOCH"))
-        assertTrue(byRole.getValue("y:rule").back.contains("Audition Y"))
-        assertTrue(byRole.getValue("y:spicy").back.contains("SPICY"))
-        assertTrue(byRole.getValue("y:essay").back.contains("ESSAY"))
-        assertTrue(byRole.getValue("y:daisy").back.contains("DAISY"))
-        assertTrue(byRole.getValue("y:fussy").back.contains("FUSSY"))
-        assertTrue(byRole.getValue("pairs:th").back.contains("SMITH"))
-        assertTrue(byRole.getValue("pairs:ng").back.contains("BEING"))
-        assertTrue(
-            byRole.getValue("pairs:rt").back
-                .contains("R scan: T D N K")
+        assertEquals(161, notes.size)
+        assertEquals(161, roles.toSet().size)
+        assertTrue(notes.all { it.front.startsWith("<div") })
+        assertTrue(notes.all { it.back.isNotBlank() })
+        // GUIDs derive from roles; distinct roles must give
+        // distinct GUIDs or Anki would merge notes.
+        assertEquals(
+            161,
+            notes.map { guidFor("wordle:${it.role}") }.toSet().size,
         )
-        assertTrue(
-            byRole.getValue("pairs:th").back.contains("T scan: H")
+    }
+
+    @Test
+    fun knowledgeFamilies() {
+        assertTrue(byRole.containsKey("opener"))
+        assertEquals(
+            setOf("sentence:1", "sentence:2", "sentence:3"),
+            rolesWith("sentence:"),
         )
-        assertTrue(
-            byRole.getValue("pairs:ll").back
-                .contains("L scan: L T D")
+        assertEquals(
+            (1..6).map { "chant:ladder:$it" }.toSet() + "chant:full",
+            rolesWith("chant:"),
         )
-        assertTrue(byRole.getValue("y:inlay").back.contains("INLAY"))
-        // The legacy pair set is pinned exactly (review
-        // F4, 2026-11-29): adding a pair weakens its
-        // drill, so it must be a deliberate diff here.
+        val build = DeckBuild(RepoRoot.resolve())
+        assertEquals(
+            build.tableRows.map { "guess2:${it.first}" }.toSet(),
+            rolesWith("guess2:"),
+        )
         assertEquals(
             setOf(
-                "CH", "CK", "NK", "LL", "LD",
-                "MP", "WN", "FF", "HT", "GH",
+                "doublesfacts:middle", "doublesfacts:split",
+                "doublesfacts:cap",
             ),
-            legacyPairs,
+            rolesWith("doublesfacts:"),
         )
-        // Same pin for the S-pinned exception set
-        // (review F2, 2026-11-30): adding a pair here
-        // weakens its drill's cue standard, so it too
-        // must be a deliberate diff. SS left the set on
-        // 2026-11-30, becoming the any-ending drill.
+    }
+
+    @Test
+    fun pairMemoryCoversTheDrilledHeads() {
+        val build = DeckBuild(RepoRoot.resolve())
+        val heads = build.drilledHeads()
+        assertEquals(22, heads.size)
         assertEquals(
-            setOf("ST", "SH"),
-            sPinnedPairs,
+            heads.map { "pairmem:$it" }.toSet(),
+            rolesWith("pairmem:"),
+        )
+        // Ladder cards exist exactly for the heads whose
+        // seconds run to 16+, one per chunk boundary.
+        val expectedLadders = mutableSetOf<String>()
+        for (head in heads) {
+            val seconds = Player.PAIR_TABLE.getValue(head)
+            if (seconds.length >= 16) {
+                for (k in 1 until pairChunks.getValue(head).size) {
+                    expectedLadders += "pairladder:$head:$k"
+                }
+            }
+        }
+        assertEquals(24, expectedLadders.size)
+        assertEquals(expectedLadders, rolesWith("pairladder:"))
+    }
+
+    @Test
+    fun tripleMemoryAndDrillsCoverTheInventories() {
+        assertEquals(
+            setOf(
+                "triplemem:endings:ladder:1",
+                "triplemem:endings:ladder:2",
+                "triplemem:endings:full",
+                "triplemem:openings:ladder:1",
+                "triplemem:openings:full",
+            ),
+            rolesWith("triplemem:"),
+        )
+        val triples = Player.TRIPLES_ENDINGS + Player.TRIPLES_OPENINGS
+        assertEquals(16, triples.size)
+        assertEquals(
+            triples.map { "tripledrill:$it" }.toSet(),
+            rolesWith("tripledrill:"),
+        )
+    }
+
+    @Test
+    fun boardFamilies() {
+        assertEquals(
+            setOf("abled", "adage", "aging", "aglow", "after", "amply")
+                .map { "seat:$it" }.toSet(),
+            rolesWith("seat:"),
+        )
+        assertEquals(9, rolesWith("phase:").size)
+        assertEquals(
+            setOf("aback", "abbey", "adage", "alarm", "album", "agape")
+                .map { "fill:$it" }.toSet(),
+            rolesWith("fill:"),
         )
         assertEquals(
-            setOf("SS"),
-            anyEndingPairs,
+            setOf("bleed", "booth", "brood", "abide", "abode")
+                .map { "middle:$it" }.toSet(),
+            rolesWith("middle:"),
         )
-        assertTrue(
-            byRole.getValue("pairs:ss").back
-                .contains("any SS ending")
+        assertEquals(
+            setOf("abhor", "about", "baste", "botch")
+                .map { "onegap:$it" }.toSet(),
+            rolesWith("onegap:"),
         )
-        assertTrue(
-            byRole.getValue("pairs:ss").back.contains("BLESS")
+        assertEquals(
+            setOf("boney", "bliss", "badly", "epoxy", "actor")
+                .map { "y:$it" }.toSet(),
+            rolesWith("y:"),
         )
-        assertFalse(byRole.containsKey("doubles:dizzy"))
+        assertEquals(
+            setOf("adage", "arbor", "abuse", "erect")
+                .map { "completions:$it" }.toSet(),
+            rolesWith("completions:"),
+        )
+        assertEquals(
+            setOf("sprobe:st", "sprobe:sh", "sprobe:ss"),
+            rolesWith("sprobe:"),
+        )
+    }
+
+    @Test
+    fun fillWordsAreTheProceduresOutput() {
+        // The Step 3 fill's output word on each fill board
+        // is the card's datum (not its wording): the
+        // builder recomputes it, and these pins catch a
+        // mirror change that alters what the fill yields.
+        val expected = mapOf(
+            "fillword:abbey" to "ANNEX",
+            "fillword:abyss" to "AMASS",
+            "fillword:adage" to "ALGAE",
+            "fillword:affix" to "AUDIO",
+        )
+        assertEquals(expected.keys, rolesWith("fillword:"))
+        for ((role, word) in expected) {
+            assertTrue(
+                byRole.getValue(role).back.contains(word),
+                "$role should name the filled word $word",
+            )
+        }
+    }
+
+    @Test
+    fun sProbeWords() {
+        // The probe each S-ending card teaches is data:
+        // the word the standing fact names for that ending.
+        assertTrue(byRole.getValue("sprobe:st").back.contains("BLAST"))
+        assertTrue(byRole.getValue("sprobe:sh").back.contains("STASH"))
+        assertTrue(byRole.getValue("sprobe:ss").back.contains("AMASS"))
+    }
+
+    @Test
+    fun retiredDesignStaysOut() {
         assertFalse(byRole.containsKey("doubles:happy"))
-        assertTrue(byRole.getValue("placement:loamy").back.contains("LOAMY"))
-        assertTrue(byRole.getValue("pairs:seconds:n").back.contains("G T K D"))
-        assertTrue(notes.all { it.front.startsWith("<div") })
+        assertFalse(byRole.containsKey("doubles:dizzy"))
+        for (prefix in listOf(
+            "mnemonic:", "apply:", "placement:", "frame:",
+            "principle:", "pairframe:", "pairs:", "doubles:",
+        )) {
+            assertTrue(
+                rolesWith(prefix).isEmpty(),
+                "retired family $prefix reappeared",
+            )
+        }
     }
 }
