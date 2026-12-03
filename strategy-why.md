@@ -49,6 +49,26 @@ seating order for a floating letter is positional — first
 available position, then the next: position order is the
 enumeration the seat actually has.
 
+## Scan before fill
+
+A scan is a lookup against a closed, memorised inventory
+— ten endings, six openings, the pair table — pure
+recognition. A fill is a search: slot by slot down the
+chant, with dead ends and backtracking. Recognition is
+faster than construction in a way practice does not
+close, so wherever a closed inventory covers the board's
+shape, the strategy scans; the fill is the fallback
+engine for the shapes no inventory covers, and its chant
+order is the information-buying order — fresh letters
+first. Step 4's cascade is built in that order: middle
+doubles, triple scan, pair scan, one-gap scan, and only
+then the chant tail. Since 2026-12-03 Step 3 follows it
+too — a whole open window, slots 1–3 or 3–5, scans
+before the fill runs. The change came out of game #1993
+(RADAR): minutes of filling over a frame where the
+endings scan, had it been recognised, produces RANCH in
+seconds.
+
 ## Guess 1: RAISE
 
 RAISE tests the five most informative letters, has the
