@@ -89,11 +89,26 @@ class DeckGeneratorTest {
             161,
             md.lines().count { it.startsWith("### ") },
         )
-        assertTrue(md.contains("### tripledrill:mph"))
+        assertTrue(md.contains("· tripledrill:mph"))
         assertTrue(md.contains("LYMPH"))
         // The listing is text: no card HTML survives it.
         assertTrue(!md.contains("<div"))
         assertTrue(!md.contains("<span"))
+    }
+
+    @Test
+    fun htmlRendersEveryCardVerbatim() {
+        val html = deckHtml(notes)
+        assertEquals(
+            161,
+            html.split("<div class=\"card\">").size - 1,
+        )
+        // Fronts and backs go in untouched: a board card's
+        // own HTML appears byte-for-byte.
+        val board = notes.first { it.role == "tripledrill:mph" }
+        assertTrue(html.contains(board.front))
+        assertTrue(html.contains(board.back))
+        assertTrue(html.contains("· tripledrill:mph"))
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.franklinharper.wordle
 import com.franklinharper.wordle.core.RepoRoot
 import com.franklinharper.wordle.deck.DeckError
 import com.franklinharper.wordle.deck.DeckGenerator
+import com.franklinharper.wordle.deck.deckHtml
 import com.franklinharper.wordle.deck.deckMarkdown
 import com.franklinharper.wordle.deck.writeApkg
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
@@ -22,6 +23,12 @@ class DeckCommand : SuspendingCliktCommand(name = "deck") {
         help = "Also write wordle-deck.md, a text listing of every card.",
     ).flag()
 
+    private val html by option(
+        "--html",
+        help = "Also write wordle-deck.html, every card rendered " +
+            "exactly as Anki shows it, numbered for review.",
+    ).flag()
+
     override suspend fun run() {
         val repoRoot = RepoRoot.resolve()
         val notes = try {
@@ -38,6 +45,13 @@ class DeckCommand : SuspendingCliktCommand(name = "deck") {
                 deckMarkdown(notes),
             )
             println("Wrote wordle-deck.md: ${notes.size} cards listed")
+        }
+        if (html) {
+            Files.writeString(
+                repoRoot.resolve("wordle-deck.html"),
+                deckHtml(notes),
+            )
+            println("Wrote wordle-deck.html: ${notes.size} cards rendered")
         }
     }
 }
