@@ -83,6 +83,20 @@ class DeckGeneratorTest {
     }
 
     @Test
+    fun markdownListsEveryCard() {
+        val md = deckMarkdown(notes)
+        assertEquals(
+            161,
+            md.lines().count { it.startsWith("### ") },
+        )
+        assertTrue(md.contains("### tripledrill:mph"))
+        assertTrue(md.contains("LYMPH"))
+        // The listing is text: no card HTML survives it.
+        assertTrue(!md.contains("<div"))
+        assertTrue(!md.contains("<span"))
+    }
+
+    @Test
     fun knowledgeFamilies() {
         assertTrue(byRole.containsKey("opener"))
         assertEquals(
