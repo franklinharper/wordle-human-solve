@@ -42,6 +42,72 @@ data class PrefixState(
      *  pinned green, mapped to that copy's legal slots. */
     fun floating(): Map<Char, List<Int>> =
         floatingLetters(greens, minCounts, yellowForbidden)
+
+    /** The fate of every slot, in slot order, under
+     *  Frank's definition (2026-12-04): a slot is
+     *  determined when it is green, or when a floating
+     *  letter is forced into it by logical elimination
+     *  — every legal seating of the floaters puts the
+     *  same letter there, chains included (a floater
+     *  cornered to one slot can corner another into
+     *  the slot it vacates). Anything else is open:
+     *  filling it takes a search. Computed from board
+     *  state alone — floaters, legal slots, copy
+     *  counts; no dictionary enters the classification.
+     *  A state with no legal seating at all (an
+     *  inconsistent board, the tripwire's case) forces
+     *  nothing. */
+    fun slotFates(): List<SlotFate> {
+        val floating = floating()
+        val copies: List<Char> = floating.keys.flatMap { letter ->
+            val pinned = greens.values.count { it == letter }
+            List((minCounts[letter] ?: 0) - pinned) { letter }
+        }
+        val seatings = mutableListOf<Map<Int, Char>>()
+        fun place(
+            index: Int,
+            used: Set<Int>,
+            acc: Map<Int, Char>,
+        ) {
+            if (index == copies.size) {
+                seatings += acc
+                return
+            }
+            val letter = copies[index]
+            for (slot in floating.getValue(letter)) {
+                if (slot !in used) {
+                    place(index + 1, used + slot, acc + (slot to letter))
+                }
+            }
+        }
+        if (copies.isNotEmpty()) place(0, emptySet(), emptyMap())
+        return (0..4).map { slot ->
+            val green = greens[slot]
+            when {
+                green != null -> SlotFate.Green(green)
+                seatings.isEmpty() -> SlotFate.Open
+                else -> {
+                    val alwaysSeated =
+                        seatings.all { it.containsKey(slot) }
+                    val letters =
+                        seatings.mapNotNull { it[slot] }.toSet()
+                    if (alwaysSeated && letters.size == 1) {
+                        SlotFate.Forced(letters.single())
+                    } else {
+                        SlotFate.Open
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** How a slot stands in a prefix state: pinned green,
+ *  forced by elimination, or open (a search fills it). */
+sealed interface SlotFate {
+    data class Green(val letter: Char) : SlotFate
+    data class Forced(val letter: Char) : SlotFate
+    data object Open : SlotFate
 }
 
 /**

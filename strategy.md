@@ -168,6 +168,9 @@ For each guess, in order:
 - `./run.sh board <screenshot> <guesses> --prefixes`
   prints, for every guess, the state built only from
   the rows above it: greens; floaters with their legal
-  slots; exact counts and caps; dead letters; and the
-  fresh letters that guess tests. The answer is never
-  an input.
+  slots; exact counts and caps; dead letters; the
+  fresh letters that guess tests; and each slot's
+  fate — determined (green, or forced: every legal
+  seating of the floaters puts the same letter there)
+  or open, a slot only a search can fill. The answer
+  is never an input.

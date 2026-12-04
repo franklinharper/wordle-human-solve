@@ -2,6 +2,7 @@ package com.franklinharper.wordle
 
 import com.franklinharper.wordle.core.PrefixState
 import com.franklinharper.wordle.core.RepoRoot
+import com.franklinharper.wordle.core.SlotFate
 import com.franklinharper.wordle.core.Tile
 import com.franklinharper.wordle.core.Word
 import com.franklinharper.wordle.core.boardFits
@@ -97,7 +98,10 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
             } else {
                 ""
             }
-            println("Fits: $shown$more")
+            println(
+                "Dictionary check (not player knowledge) — " +
+                    "words fitting every row: $shown$more"
+            )
             if (rows.last().all { it == Tile.GREEN }) {
                 println(
                     "Last row is all green — the board " +
@@ -149,6 +153,18 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
                 "${it.value.uppercase()}@${it.key + 1}"
             }
         println("  Greens: ${greens.ifEmpty { "—" }}")
+        val slotLine = state.slotFates()
+            .mapIndexed { i, fate ->
+                when (fate) {
+                    is SlotFate.Green ->
+                        "${i + 1} green ${fate.letter.uppercase()}"
+                    is SlotFate.Forced ->
+                        "${i + 1} forced ${fate.letter.uppercase()}"
+                    SlotFate.Open -> "${i + 1} open"
+                }
+            }
+            .joinToString(" · ")
+        println("  Slots: $slotLine")
         val floating = state.floating()
         if (floating.isEmpty()) {
             println("  Floating: —")
