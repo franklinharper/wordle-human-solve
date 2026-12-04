@@ -2,6 +2,7 @@ package com.franklinharper.wordle.sim
 
 import com.franklinharper.wordle.core.Word
 import com.franklinharper.wordle.core.floatingLetters
+import com.franklinharper.wordle.core.step3TripleScan
 import com.franklinharper.wordle.deck.KnowledgeState
 import com.franklinharper.wordle.deck.feedbackString
 import com.franklinharper.wordle.deck.knowledge
@@ -297,13 +298,27 @@ class Player(
         // endings memorised, NCH would have produced
         // RANCH in seconds where the fill took
         // minutes.)
-        for (window in listOf(listOf(0, 1, 2), listOf(2, 3, 4))) {
-            if (window.all { it in openSlots }) {
-                val play = tripleScan(
-                    state, window, candidates, openSlots, "Step 3",
-                )
-                if (play != null) return play
+        // The scan is shared with the deck's mirror:
+        // core.step3TripleScan (review F1).
+        val scan = step3TripleScan(
+            candidates = candidates.map { it.value },
+            seating = seating,
+            openSlots = openSlots,
+            absent = state.absent,
+            chantRank = chantRank,
+            openings = TRIPLES_OPENINGS,
+            endings = TRIPLES_ENDINGS,
+        )
+        if (scan != null) {
+            val tried = scan.tried.joinToString(" ") { (t, dead) ->
+                t.uppercase() + "✗" + if (dead) "d" else ""
             }
+            trace(
+                "  Step 3: triple scan:" +
+                    (if (tried.isEmpty()) "" else " $tried") +
+                    " ${scan.triple.uppercase()}→",
+            )
+            return Word(scan.word)
         }
         val tested = played.flatMap { it.value.toList() }.toSet()
         val fresh = chantOrder.filter { it !in tested }

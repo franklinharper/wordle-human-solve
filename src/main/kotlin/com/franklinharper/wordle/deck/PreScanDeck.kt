@@ -1,5 +1,7 @@
 package com.franklinharper.wordle.deck
 
+import com.franklinharper.wordle.sim.Player
+
 /**
  * The preempting-triple drills (strategy.md, Step 3,
  * since 2026-12-03): Step 3 boards where a whole
@@ -64,9 +66,9 @@ internal fun DeckBuild.buildPreScan() {
         val isOpenings = scan.window.first() == 0
         val inventory =
             if (isOpenings) {
-                com.franklinharper.wordle.sim.Player.TRIPLES_OPENINGS
+                Player.TRIPLES_OPENINGS
             } else {
-                com.franklinharper.wordle.sim.Player.TRIPLES_ENDINGS
+                Player.TRIPLES_ENDINGS
             }
         val preHit = inventory.takeWhile { it != scan.triple }
         val tried = preHit.joinToString(", ") { t ->

@@ -218,8 +218,11 @@ internal fun DeckBuild.buildKnowledge() {
         wrap(
             bodyDiv("<b>The chant</b>") +
                 promptDiv(
-                    "Never the keyboard. The keyboard " +
-                        "only shows which letters are alive."
+                    "For the pair and one-gap scans — " +
+                        "never the keyboard, which only " +
+                        "shows which letters are alive. " +
+                        "Triple scans run in inventory " +
+                        "order, not the chant."
                 )
         ),
     )

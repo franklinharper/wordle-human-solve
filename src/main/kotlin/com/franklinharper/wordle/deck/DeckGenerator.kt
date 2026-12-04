@@ -60,6 +60,10 @@ internal fun pyList(items: Collection<String>): String =
     items.joinToString("', '", "['", "']")
 
 object DeckGenerator {
+    /** The deck's expected size — the single place
+     * the number lives (review F3); the generator
+     * checks against it and the tests reference it. */
+    const val EXPECTED_COUNT = 166
 
     /**
      * Roles the retired deck design used that must never
@@ -120,8 +124,11 @@ object DeckGenerator {
                 )
             }
         }
-        if (b.notes.size != 166) {
-            fail("error: deck has ${b.notes.size} notes, expected 166")
+        if (b.notes.size != EXPECTED_COUNT) {
+            fail(
+                "error: deck has ${b.notes.size} notes, " +
+                    "expected $EXPECTED_COUNT",
+            )
         }
         if (b.notes.map { it.role }.toSet().size != b.notes.size) {
             fail("error: duplicate roles in the deck")

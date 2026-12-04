@@ -329,7 +329,7 @@ What sets the scan order?
 **Back**
 
 **The chant**
-Never the keyboard. The keyboard only shows which letters are alive.
+For the pair and one-gap scans — never the keyboard, which only shows which letters are alive. Triple scans run in inventory order, not the chant.
 
 ## pairmem (22)
 

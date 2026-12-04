@@ -1,6 +1,8 @@
 package com.franklinharper.wordle.deck
 
 import com.franklinharper.wordle.core.floatingLetters
+import com.franklinharper.wordle.core.seatedFits
+import com.franklinharper.wordle.core.step3TripleScan
 import com.franklinharper.wordle.sim.Player
 
 /**
@@ -150,32 +152,21 @@ fun step3ScanPlay(
     chant: String,
     absent: Set<Char>,
 ): Step3Scan? {
-    val seated = candidates.filter { word ->
-        seating.all { (slot, ch) -> word[slot] == ch }
-    }
-    for ((window, triples) in listOf(
-        listOf(0, 1, 2) to Player.TRIPLES_OPENINGS,
-        listOf(2, 3, 4) to Player.TRIPLES_ENDINGS,
-    )) {
-        if (window.all { it in openSlots }) {
-            for (triple in triples) {
-                if (triple.any { it in absent }) continue
-                val hits = seated.filter { w ->
-                    window.indices.all { i ->
-                        w[window[i]] == triple[i]
-                    }
-                }
-                if (hits.isNotEmpty()) {
-                    return Step3Scan(
-                        window, triple,
-                        surfaceOrder(hits, openSlots, chant)
-                            .first(),
-                    )
-                }
-            }
-        }
-    }
-    return null
+    // The scan is core.step3TripleScan, shared with
+    // the simulator (review F1); this wrapper only
+    // adapts the deck's shapes to it.
+    val rank = chant.lowercase().withIndex()
+        .associate { (index, ch) -> ch to index }
+    val hit = step3TripleScan(
+        candidates = candidates,
+        seating = seating,
+        openSlots = openSlots,
+        absent = absent,
+        chantRank = rank,
+        openings = Player.TRIPLES_OPENINGS,
+        endings = Player.TRIPLES_ENDINGS,
+    ) ?: return null
+    return Step3Scan(hit.window, hit.triple, hit.word)
 }
 
 /** The Step 3 chant fill alone, with no scan in
@@ -190,9 +181,7 @@ fun step3FillOnly(
     candidates: List<String>,
     chant: String,
 ): String? {
-    val seated = candidates.filter { word ->
-        seating.all { (slot, ch) -> word[slot] == ch }
-    }
+    val seated = seatedFits(candidates, seating)
     val tested = played.flatMap { it.toList() }.toSet()
     val order = chant.lowercase()
     val fresh = order.filter { it !in tested }
