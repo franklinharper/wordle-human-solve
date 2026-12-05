@@ -141,19 +141,8 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
         }
     }
 
-    private fun printState(title: String, state: PrefixState) {
-        println(title)
-        if (state.isEmpty) {
-            println("  No information yet.")
-            return
-        }
-        val greens = state.greens.entries
-            .sortedBy { it.key }
-            .joinToString(", ") {
-                "${it.value.uppercase()}@${it.key + 1}"
-            }
-        println("  Greens: ${greens.ifEmpty { "—" }}")
-        val slotLine = state.slotFates()
+    private fun slotLine(state: PrefixState): String =
+        state.slotFates()
             .mapIndexed { i, fate ->
                 when (fate) {
                     is SlotFate.Green ->
@@ -164,7 +153,21 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
                 }
             }
             .joinToString(" · ")
-        println("  Slots: $slotLine")
+
+    private fun printState(title: String, state: PrefixState) {
+        println(title)
+        if (state.isEmpty) {
+            println("  No information yet.")
+            println("  Slots: ${slotLine(state)}")
+            return
+        }
+        val greens = state.greens.entries
+            .sortedBy { it.key }
+            .joinToString(", ") {
+                "${it.value.uppercase()}@${it.key + 1}"
+            }
+        println("  Greens: ${greens.ifEmpty { "—" }}")
+        println("  Slots: ${slotLine(state)}")
         val floating = state.floating()
         if (floating.isEmpty()) {
             println("  Floating: —")

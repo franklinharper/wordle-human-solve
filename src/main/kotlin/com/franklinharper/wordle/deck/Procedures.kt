@@ -165,7 +165,7 @@ fun step3ScanPlay(
         chantRank = rank,
         openings = Player.TRIPLES_OPENINGS,
         endings = Player.TRIPLES_ENDINGS,
-    ) ?: return null
+    ).hit ?: return null
     return Step3Scan(hit.window, hit.triple, hit.word)
 }
 

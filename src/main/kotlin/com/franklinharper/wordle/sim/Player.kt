@@ -3,6 +3,7 @@ package com.franklinharper.wordle.sim
 import com.franklinharper.wordle.core.Word
 import com.franklinharper.wordle.core.floatingLetters
 import com.franklinharper.wordle.core.step3TripleScan
+import com.franklinharper.wordle.core.tripleScanWindow
 import com.franklinharper.wordle.deck.KnowledgeState
 import com.franklinharper.wordle.deck.feedbackString
 import com.franklinharper.wordle.deck.knowledge
@@ -299,8 +300,10 @@ class Player(
         // RANCH in seconds where the fill took
         // minutes.)
         // The scan is shared with the deck's mirror:
-        // core.step3TripleScan (review F1).
-        val scan = step3TripleScan(
+        // core.step3TripleScan (review F1). Every
+        // window the scan entered is traced, hit or
+        // miss (2026-12-05 review F1).
+        val result = step3TripleScan(
             candidates = candidates.map { it.value },
             seating = seating,
             openSlots = openSlots,
@@ -309,17 +312,22 @@ class Player(
             openings = TRIPLES_OPENINGS,
             endings = TRIPLES_ENDINGS,
         )
-        if (scan != null) {
-            val tried = scan.tried.joinToString(" ") { (t, dead) ->
+        for ((window, triedList) in result.tried) {
+            val tried = triedList.joinToString(" ") { (t, dead) ->
                 t.uppercase() + "✗" + if (dead) "d" else ""
             }
-            trace(
-                "  Step 3: triple scan:" +
-                    (if (tried.isEmpty()) "" else " $tried") +
-                    " ${scan.triple.uppercase()}→",
-            )
-            return Word(scan.word)
+            val hit = result.hit?.takeIf { it.window == window }
+            if (hit != null) {
+                trace(
+                    "  Step 3: triple scan:" +
+                        (if (tried.isEmpty()) "" else " $tried") +
+                        " ${hit.triple.uppercase()}→",
+                )
+            } else {
+                trace("  Step 3: triple scan: $tried — no word")
+            }
         }
+        if (result.hit != null) return Word(result.hit.word)
         val tested = played.flatMap { it.value.toList() }.toSet()
         val fresh = chantOrder.filter { it !in tested }
         val loopOrder = fresh + chantOrder.filter { it in tested }
@@ -466,24 +474,32 @@ class Player(
             trace("  $label: middle triple — search, first fit in chant order → ${word.value.uppercase()}")
             return word
         }
+        // The inventory loop is core.tripleScanWindow,
+        // shared with the Step 3 scan (2026-12-05
+        // review F2); only the middle-triple search
+        // above stays local.
         val triples = if (run.first() == 0) TRIPLES_OPENINGS else TRIPLES_ENDINGS
-        val tried = mutableListOf<String>()
-        for (triple in triples) {
-            if (triple.any { it in state.absent }) {
-                tried += "${triple.uppercase()}✗d"
-                continue
-            }
-            val hits = scans.filter { w ->
-                run.indices.all { i -> w[run[i]] == triple[i] }
-            }
-            if (hits.isNotEmpty()) {
-                tried += "${triple.uppercase()}→"
-                trace("  $label: triple scan: ${tried.joinToString(" ")}")
-                return surfaceFirst(hits, open)
-            }
-            tried += "${triple.uppercase()}✗"
+        val outcome = tripleScanWindow(
+            window = run,
+            triples = triples,
+            candidates = scans.map { it.value },
+            openSlots = open,
+            absent = state.absent,
+            chantRank = chantRank,
+        )
+        val tried = outcome.tried.joinToString(" ") { (t, dead) ->
+            t.uppercase() + "✗" + if (dead) "d" else ""
         }
-        trace("  $label: triple scan: ${tried.joinToString(" ")} — no word")
+        val hit = outcome.hit
+        if (hit != null) {
+            trace(
+                "  $label: triple scan:" +
+                    (if (tried.isEmpty()) "" else " $tried") +
+                    " ${hit.triple.uppercase()}→",
+            )
+            return Word(hit.word)
+        }
+        trace("  $label: triple scan: $tried — no word")
         return null
     }
 
