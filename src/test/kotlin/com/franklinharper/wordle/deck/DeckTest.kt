@@ -129,7 +129,8 @@ class DeckGeneratorTest {
             rolesWith("sentence:"),
         )
         assertEquals(
-            (1..6).map { "chant:ladder:$it" }.toSet() + "chant:full",
+            (1..6).map { "chant:ladder:$it" }.toSet() +
+                setOf("chant:first", "chant:full"),
             rolesWith("chant:"),
         )
         val build = DeckBuild(RepoRoot.resolve())
@@ -190,12 +191,39 @@ class DeckGeneratorTest {
     }
 
     @Test
+    fun memoryOrder() {
+        // Frank, 2026-12-05: a list's first chunk is
+        // drilled cold before its ladder, and a head's
+        // complete pair scan comes after its ladders.
+        fun indexOf(role: String) =
+            notes.indexOfFirst { it.role == role }
+        assertTrue(indexOf("chant:first") < indexOf("chant:ladder:1"))
+        assertTrue(
+            indexOf("triplemem:endings:first") <
+                indexOf("triplemem:endings:ladder:1")
+        )
+        assertTrue(
+            indexOf("triplemem:openings:first") <
+                indexOf("triplemem:openings:ladder:1")
+        )
+        for (k in 1..4) {
+            assertTrue(
+                indexOf("pairladder:e:$k") < indexOf("pairmem:e"),
+                "pairladder:e:$k should precede pairmem:e",
+            )
+        }
+    }
+
+    @Test
     fun tripleMemoryAndDrillsCoverTheInventories() {
         assertEquals(
             setOf(
+                "triplemem:endings:first",
                 "triplemem:endings:ladder:1",
                 "triplemem:endings:ladder:2",
+                "triplemem:endings:ladder:3",
                 "triplemem:endings:full",
+                "triplemem:openings:first",
                 "triplemem:openings:ladder:1",
                 "triplemem:openings:full",
             ),

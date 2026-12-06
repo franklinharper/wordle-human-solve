@@ -57,9 +57,20 @@ internal fun DeckBuild.buildKnowledge() {
         fail("error: the sentences do not cover the twelve table words")
     }
 
-    // The chant as a ladder: six rungs (the first chunk,
-    // EARO, is given on rung 1 — it opens every scan and
-    // is covered by the full recall) plus the full recall.
+    // The chant: a first-word card (EARO is drilled
+    // cold, not just given on rung 1 — Frank,
+    // 2026-12-05), six ladder rungs, and the full
+    // recall.
+    add(
+        "chant:first",
+        wrap(
+            bodyDiv(
+                "What is the first word of the " +
+                    "after-RAISE chant?"
+            )
+        ),
+        wrap(bodyDiv("<b>EARO</b>")),
+    )
     for (k in 1 until chantChunks.size) {
         val (front, back) = ladderPair(
             chantChunks, k,

@@ -4,18 +4,32 @@ import com.franklinharper.wordle.sim.Player
 
 /**
  * The triple scan's memorization layer (2026-12-02 deck
- * grill, Q6/Q12): the endings grouped by family — the
- * CH family, the H-ending family, and the residue —
- * chunked 4+4+2, and the openings in alphabetical
- * order, chunked 3+3. Ladder cards build each list up;
- * a full-recall card closes it. The chunk tables are
- * asserted against the code's TRIPLES inventories at
- * build time.
+ * grill, Q6/Q12): the endings grouped strictly by
+ * family — the _CH family, the _TH family, the _HT
+ * family, and the residue — chunked 4+2+1+3 (Frank,
+ * 2026-12-05: first chunk the _CH family, then chunks
+ * by other families), and the openings in alphabetical
+ * order, chunked 3+3. A first-chunk card opens each
+ * list (Frank, 2026-12-05: the first chunk is drilled
+ * cold, not just given on rung 1), ladder cards build
+ * it up, and a full-recall card closes it. The chunk
+ * tables are asserted against the code's TRIPLES
+ * inventories at build time.
  */
 internal val tripleEndingChunks: List<List<String>> = listOf(
     listOf("TCH", "NCH", "RCH", "LCH"),
-    listOf("RTH", "NTH", "MPH", "RSH"),
-    listOf("RST", "GHT"),
+    listOf("RTH", "NTH"),
+    listOf("GHT"),
+    listOf("RST", "MPH", "RSH"),
+)
+
+/** The family each endings chunk belongs to, in
+ * chunk order — named on the first and ladder backs. */
+internal val tripleEndingFamilies: List<String> = listOf(
+    "the _CH family",
+    "the _TH family",
+    "the _HT family",
+    "the residue",
 )
 
 internal val tripleOpeningChunks: List<List<String>> = listOf(
@@ -53,14 +67,33 @@ internal fun DeckBuild.buildTripleMemory() {
         roleBase: String,
         chunks: List<List<String>>,
         label: String,
+        families: List<String> = emptyList(),
     ) {
         val chunkText = chunks.map { it.joinToString(" ") }
+        fun back(k: Int): String = wrap(
+            bodyDiv("<b>${chunkText[k]}</b>") +
+                if (families.isNotEmpty()) {
+                    promptDiv(families[k])
+                } else {
+                    ""
+                }
+        )
+        add(
+            "$roleBase:first",
+            wrap(
+                bodyDiv(
+                    "What is the first chunk of the " +
+                        "triple scan $label?"
+                )
+            ),
+            back(0),
+        )
         for (k in 1 until chunkText.size) {
-            val (front, back) = ladderPair(
+            val (front, _) = ladderPair(
                 chunkText, k,
                 "Triple scan $label &mdash; what's the next chunk?",
             )
-            add("$roleBase:ladder:$k", front, back)
+            add("$roleBase:ladder:$k", front, back(k))
         }
         add(
             "$roleBase:full",
@@ -68,6 +101,9 @@ internal fun DeckBuild.buildTripleMemory() {
             wrap(bodyDiv(chunkText.joinToString(SEPARATOR))),
         )
     }
-    ladder("triplemem:endings", tripleEndingChunks, "endings")
+    ladder(
+        "triplemem:endings", tripleEndingChunks, "endings",
+        tripleEndingFamilies,
+    )
     ladder("triplemem:openings", tripleOpeningChunks, "openings")
 }

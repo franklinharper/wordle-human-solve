@@ -67,17 +67,10 @@ internal fun DeckBuild.buildPairMemory() {
                     "'${table.getValue(head)}'"
             )
         }
-        add(
-            "pairmem:$head",
-            wrap(
-                bodyDiv("Pair scan head: ${head.uppercase()}") +
-                    bodyDiv("Seconds, in order?")
-            ),
-            wrap(bodyDiv(chunks.joinToString(SEPARATOR))),
-        )
-        // Ladder cards only for the long lists (16+
-        // seconds): the heads whose full recall needs
-        // the chunked build-up.
+        // Ladder cards (the long lists only, 16+
+        // seconds) come first and the full-recall card
+        // closes the head — the complete scan comes
+        // after its ladders (Frank, 2026-12-05).
         if (table.getValue(head).length >= 16) {
             for (k in 1 until chunks.size) {
                 val (front, back) = ladderPair(
@@ -88,5 +81,13 @@ internal fun DeckBuild.buildPairMemory() {
                 add("pairladder:$head:$k", front, back)
             }
         }
+        add(
+            "pairmem:$head",
+            wrap(
+                bodyDiv("Pair scan head: ${head.uppercase()}") +
+                    bodyDiv("Seconds, in order?")
+            ),
+            wrap(bodyDiv(chunks.joinToString(SEPARATOR))),
+        )
     }
 }
