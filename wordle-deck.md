@@ -1254,7 +1254,7 @@ What's the play?
 **Back**
 
 **SIGHT**
-3 unknown → Step 3. Slots 3–5 are all open, so the endings scan runs before the fill: TCH makes no word, NCH makes no word, RCH is dead, LCH makes no word — then GHT completes it.
+3 unknown → Step 3. Slots 3–5 are all open, so the endings scan runs before the fill: TCH makes no word, NCH makes no word, RCH is dead, LCH makes no word, RTH is dead, NTH makes no word — then GHT completes it.
 
 ## fill (6)
 
@@ -1768,20 +1768,7 @@ Run the triple scan — what does it play?
 Frame BEL__ — triple scan at slots 3–5: TCH✗ NCH✗d RCH✗d LCH→
 **BELCH**
 
-### 144 · tripledrill:ght
-
-**Front**
-
-RAISE  ⬛⬛🟨⬛🟨
-INEPT  🟨⬛🟨⬛🟩
-Run the triple scan — what does it play?
-
-**Back**
-
-Frame ____T — triple scan at slots 3–5: TCH✗ NCH✗d RCH✗d LCH✗ GHT→
-**EIGHT**
-
-### 145 · tripledrill:rth
+### 144 · tripledrill:rth
 
 **Front**
 
@@ -1791,10 +1778,10 @@ Run the triple scan — what does it play?
 
 **Back**
 
-Frame _A___ — triple scan at slots 3–5: TCH✗ NCH✗ RCH✗ LCH✗ GHT✗ RTH→
+Frame _A___ — triple scan at slots 3–5: TCH✗ NCH✗ RCH✗ LCH✗ RTH→
 **EARTH**
 
-### 146 · tripledrill:nth
+### 145 · tripledrill:nth
 
 **Front**
 
@@ -1805,8 +1792,21 @@ Run the triple scan — what does it play?
 
 **Back**
 
-Frame NI_T_ — triple scan at slots 3–5: TCH✗ NCH✗ RCH✗d LCH✗d GHT✗ RTH✗d NTH→
+Frame NI_T_ — triple scan at slots 3–5: TCH✗ NCH✗ RCH✗d LCH✗d RTH✗d NTH→
 **NINTH**
+
+### 146 · tripledrill:ght
+
+**Front**
+
+RAISE  ⬛⬛🟨⬛🟨
+INEPT  🟨⬛🟨⬛🟩
+Run the triple scan — what does it play?
+
+**Back**
+
+Frame ____T — triple scan at slots 3–5: TCH✗ NCH✗d RCH✗d LCH✗ RTH✗d NTH✗d GHT→
+**EIGHT**
 
 ### 147 · tripledrill:rst
 
@@ -1818,7 +1818,7 @@ Run the triple scan — what does it play?
 
 **Back**
 
-Frame ___S_ — triple scan at slots 3–5: TCH✗d NCH✗d RCH✗d LCH✗d GHT✗d RTH✗d NTH✗d RST→
+Frame ___S_ — triple scan at slots 3–5: TCH✗d NCH✗d RCH✗d LCH✗d RTH✗d NTH✗d GHT✗d RST→
 **BURST**
 
 ### 148 · tripledrill:mph
@@ -1832,7 +1832,7 @@ Run the triple scan — what does it play?
 
 **Back**
 
-Frame _____ — triple scan at slots 3–5: TCH✗ NCH✗ RCH✗d LCH✗ GHT✗ RTH✗d NTH✗ RST✗d MPH→
+Frame _____ — triple scan at slots 3–5: TCH✗ NCH✗ RCH✗d LCH✗ RTH✗d NTH✗ GHT✗ RST✗d MPH→
 **LYMPH**
 
 ### 149 · tripledrill:rsh
@@ -1844,7 +1844,7 @@ Run the triple scan — what does it play?
 
 **Back**
 
-Frame _A_S_ — triple scan at slots 3–5: TCH✗ NCH✗ RCH✗ LCH✗ GHT✗ RTH✗ NTH✗ RST✗ MPH✗ RSH→
+Frame _A_S_ — triple scan at slots 3–5: TCH✗ NCH✗ RCH✗ LCH✗ RTH✗ NTH✗ GHT✗ RST✗ MPH✗ RSH→
 **HARSH**
 
 ### 150 · tripledrill:scr

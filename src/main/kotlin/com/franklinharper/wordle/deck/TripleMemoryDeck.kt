@@ -38,15 +38,13 @@ internal val tripleOpeningChunks: List<List<String>> = listOf(
 )
 
 internal fun DeckBuild.buildTripleMemory() {
-    // Coverage is a set comparison: the ending chunks
-    // deliberately regroup the code's frequency-ordered
-    // inventory by family (Q12). The openings stay an
-    // exact-order comparison — Q12 made them alphabetical
-    // in the code itself.
-    if (tripleEndingChunks.flatten().toSet() !=
-        Player.TRIPLES_ENDINGS.map { it.uppercase() }.toSet() ||
-        tripleEndingChunks.flatten().size !=
-        Player.TRIPLES_ENDINGS.size
+    // Exact-order comparisons: the code's inventories
+    // run in the order the deck teaches — the openings
+    // alphabetical (Q12), the endings by family since
+    // 2026-12-06 (review F4, option c) — so the chunks
+    // must spell them exactly.
+    if (tripleEndingChunks.flatten() !=
+        Player.TRIPLES_ENDINGS.map { it.uppercase() }
     ) {
         fail(
             "error: triple ending chunks spell " +

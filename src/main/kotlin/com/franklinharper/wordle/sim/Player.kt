@@ -592,9 +592,16 @@ class Player(
 
         // The triple inventories — the single source;
         // strategy.md (Triple scan) references these.
+        // Endings run in the deck's family order —
+        // _CH, _TH, _HT, residue — since 2026-12-06
+        // (review F4, Frank's option c): the deck
+        // teaches this order, so the scan runs in it
+        // too, as with the openings below. GHT sat
+        // fifth in the old frequency order and now
+        // sits seventh, after RTH and NTH.
         val TRIPLES_ENDINGS = listOf(
-            "tch", "nch", "rch", "lch", "ght",
-            "rth", "nth", "rst", "mph", "rsh",
+            "tch", "nch", "rch", "lch", "rth",
+            "nth", "ght", "rst", "mph", "rsh",
         )
         // Alphabetical since the 2026-12-02 deck grill:
         // a closed list of six is regenerated from the
