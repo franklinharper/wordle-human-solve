@@ -70,8 +70,24 @@ internal fun DeckBuild.buildPairMemory() {
         // Ladder cards (the long lists only, 16+
         // seconds) come first and the full-recall card
         // closes the head — the complete scan comes
-        // after its ladders (Frank, 2026-12-05).
+        // after its ladders (Frank, 2026-12-05). A
+        // first-chunk card opens each ladder, so the
+        // chunk every rung gives away is drilled cold
+        // too (Frank, 2026-12-05, as on the chant and
+        // the triple lists).
         if (table.getValue(head).length >= 16) {
+            add(
+                "pairfirst:$head",
+                wrap(
+                    bodyDiv(
+                        "Pair scan head: ${head.uppercase()}"
+                    ) +
+                        bodyDiv(
+                            "What is the first chunk of seconds?"
+                        )
+                ),
+                wrap(bodyDiv("<b>${chunks[0]}</b>")),
+            )
             for (k in 1 until chunks.size) {
                 val (front, back) = ladderPair(
                     chunks, k,

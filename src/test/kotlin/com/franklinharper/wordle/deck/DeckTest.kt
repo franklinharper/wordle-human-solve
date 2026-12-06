@@ -188,6 +188,13 @@ class DeckGeneratorTest {
         }
         assertEquals(24, expectedLadders.size)
         assertEquals(expectedLadders, rolesWith("pairladder:"))
+        // Each ladder head also gets a first-chunk card
+        // (Frank, 2026-12-05).
+        val expectedFirsts = heads
+            .filter { Player.PAIR_TABLE.getValue(it).length >= 16 }
+            .map { "pairfirst:$it" }.toSet()
+        assertEquals(6, expectedFirsts.size)
+        assertEquals(expectedFirsts, rolesWith("pairfirst:"))
     }
 
     @Test
@@ -205,6 +212,9 @@ class DeckGeneratorTest {
         assertTrue(
             indexOf("triplemem:openings:first") <
                 indexOf("triplemem:openings:ladder:1")
+        )
+        assertTrue(
+            indexOf("pairfirst:e") < indexOf("pairladder:e:1")
         )
         for (k in 1..4) {
             assertTrue(
