@@ -312,11 +312,13 @@ class Player(
             openings = TRIPLES_OPENINGS,
             endings = TRIPLES_ENDINGS,
         )
-        for ((window, triedList) in result.tried) {
-            val tried = triedList.joinToString(" ") { (t, dead) ->
-                t.uppercase() + "✗" + if (dead) "d" else ""
+        for (windowTried in result.tried) {
+            val tried = windowTried.tried.joinToString(" ") {
+                it.triple.uppercase() + "✗" + if (it.dead) "d" else ""
             }
-            val hit = result.hit?.takeIf { it.window == window }
+            val hit = result.hit?.takeIf {
+                it.window == windowTried.window
+            }
             if (hit != null) {
                 trace(
                     "  Step 3: triple scan:" +
@@ -487,8 +489,8 @@ class Player(
             absent = state.absent,
             chantRank = chantRank,
         )
-        val tried = outcome.tried.joinToString(" ") { (t, dead) ->
-            t.uppercase() + "✗" + if (dead) "d" else ""
+        val tried = outcome.windowTried.tried.joinToString(" ") {
+            it.triple.uppercase() + "✗" + if (it.dead) "d" else ""
         }
         val hit = outcome.hit
         if (hit != null) {

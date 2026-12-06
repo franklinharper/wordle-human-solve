@@ -34,19 +34,19 @@ class TripleScanTest {
         assertNull(result.hit)
         assertEquals(
             listOf(listOf(0, 1, 2), listOf(2, 3, 4)),
-            result.tried.map { it.first },
+            result.tried.map { it.window },
         )
         assertEquals(
             Player.TRIPLES_OPENINGS.size,
-            result.tried[0].second.size,
+            result.tried[0].tried.size,
         )
         assertEquals(
             Player.TRIPLES_ENDINGS.size,
-            result.tried[1].second.size,
+            result.tried[1].tried.size,
         )
         assertTrue(
-            result.tried.all { (_, tried) ->
-                tried.all { it.second }
+            result.tried.all { windowTried ->
+                windowTried.tried.all { it.dead }
             },
         )
     }
@@ -69,7 +69,12 @@ class TripleScanTest {
         assertEquals("nch", result.hit?.triple)
         assertEquals("ranch", result.hit?.word)
         assertEquals(
-            listOf(listOf(2, 3, 4) to listOf("tch" to false)),
+            listOf(
+                WindowTried(
+                    listOf(2, 3, 4),
+                    listOf(TriedTriple("tch", dead = false)),
+                )
+            ),
             result.tried,
         )
     }

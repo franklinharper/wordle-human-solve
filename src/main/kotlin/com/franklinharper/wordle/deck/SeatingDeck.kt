@@ -1,6 +1,7 @@
 package com.franklinharper.wordle.deck
 
 import com.franklinharper.wordle.core.floatingLetters
+import com.franklinharper.wordle.core.seatedFits
 
 /**
  * The procedure drills for Steps 1–3 (2026-12-02 deck
@@ -50,12 +51,11 @@ internal fun DeckBuild.buildSeating() {
         val seating = primarySeating(state, card.line, fits)
             ?: fail("error: $role: no seating admits a completion")
         // The back's fits are the SKELETON fits — pool
-        // fits that match the seating — not every board
-        // fit (Frank, 2026-12-05: board fits there
-        // contradicted the skeleton and confused).
-        val skeletonFits = fits.filter { word ->
-            seating.all { (slot, ch) -> word[slot] == ch }
-        }
+        // fits that match the seating (core.seatedFits)
+        // — not every board fit (Frank, 2026-12-05:
+        // board fits there contradicted the skeleton
+        // and confused).
+        val skeletonFits = seatedFits(fits, seating)
         if (skeletonFits.isEmpty()) {
             fail("error: $role: no pool fit matches the seating")
         }

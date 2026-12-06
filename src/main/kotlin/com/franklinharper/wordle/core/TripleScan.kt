@@ -38,12 +38,24 @@ data class TripleScanHit(
     val word: String,
 )
 
+/** One triple the scan tried, and whether it was
+ * skipped as dead. */
+data class TriedTriple(
+    val triple: String,
+    val dead: Boolean,
+)
+
+/** Every triple tried in one window, in order. */
+data class WindowTried(
+    val window: List<Int>,
+    val tried: List<TriedTriple>,
+)
+
 /** One window's scan outcome: the hit, if any, and
- * every triple tried in that window before the scan
- * ended, in order (triple to whether it was dead). */
+ * the triples tried in that window. */
 data class WindowScan(
     val hit: TripleScanHit?,
-    val tried: List<Pair<String, Boolean>>,
+    val windowTried: WindowTried,
 )
 
 /** Scan one window's inventory over [candidates]. */
@@ -55,10 +67,10 @@ fun tripleScanWindow(
     absent: Set<Char>,
     chantRank: Map<Char, Int>,
 ): WindowScan {
-    val tried = mutableListOf<Pair<String, Boolean>>()
+    val tried = mutableListOf<TriedTriple>()
     for (triple in triples) {
         if (triple.any { it in absent }) {
-            tried += triple to true
+            tried += TriedTriple(triple, dead = true)
             continue
         }
         val hits = candidates.filter { w ->
@@ -75,20 +87,21 @@ fun tripleScanWindow(
                 result
             }!!
             return WindowScan(
-                TripleScanHit(window, triple, word), tried,
+                TripleScanHit(window, triple, word),
+                WindowTried(window, tried),
             )
         }
-        tried += triple to false
+        tried += TriedTriple(triple, dead = false)
     }
-    return WindowScan(null, tried)
+    return WindowScan(null, WindowTried(window, tried))
 }
 
 /** The Step 3 scan's outcome: the hit, if any, and
  * the tried triples of every window the scan
- * entered, in order (window to its tried list). */
+ * entered, in order. */
 data class Step3ScanResult(
     val hit: TripleScanHit?,
-    val tried: List<Pair<List<Int>, List<Pair<String, Boolean>>>>,
+    val tried: List<WindowTried>,
 )
 
 /**
@@ -109,9 +122,7 @@ fun step3TripleScan(
     endings: List<String>,
 ): Step3ScanResult {
     val seated = seatedFits(candidates, seating)
-    val tried = mutableListOf<
-        Pair<List<Int>, List<Pair<String, Boolean>>>
-        >()
+    val tried = mutableListOf<WindowTried>()
     for ((window, triples) in listOf(
         listOf(0, 1, 2) to openings,
         listOf(2, 3, 4) to endings,
@@ -120,7 +131,7 @@ fun step3TripleScan(
         val scan = tripleScanWindow(
             window, triples, seated, openSlots, absent, chantRank,
         )
-        tried += window to scan.tried
+        tried += scan.windowTried
         if (scan.hit != null) return Step3ScanResult(scan.hit, tried)
     }
     return Step3ScanResult(null, tried)

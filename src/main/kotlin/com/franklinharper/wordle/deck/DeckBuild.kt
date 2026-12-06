@@ -153,13 +153,14 @@ internal class DeckBuild(val repoRoot: Path) {
         chunks: List<String>,
         k: Int,
         question: String,
+        backSuffix: String = "",
     ): Pair<String, String> {
         val front = wrap(
             bodyDiv(
                 (chunks.take(k) + BLANK).joinToString(SEPARATOR)
             ) + bodyDiv(question)
         )
-        val back = wrap(bodyDiv("<b>${chunks[k]}</b>"))
+        val back = wrap(bodyDiv("<b>${chunks[k]}</b>") + backSuffix)
         return front to back
     }
 
