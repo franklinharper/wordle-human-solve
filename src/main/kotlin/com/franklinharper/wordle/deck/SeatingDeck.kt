@@ -49,6 +49,16 @@ internal fun DeckBuild.buildSeating() {
         }
         val seating = primarySeating(state, card.line, fits)
             ?: fail("error: $role: no seating admits a completion")
+        // The back's fits are the SKELETON fits — pool
+        // fits that match the seating — not every board
+        // fit (Frank, 2026-12-05: board fits there
+        // contradicted the skeleton and confused).
+        val skeletonFits = fits.filter { word ->
+            seating.all { (slot, ch) -> word[slot] == ch }
+        }
+        if (skeletonFits.isEmpty()) {
+            fail("error: $role: no pool fit matches the seating")
+        }
         val seatText = seating.entries.sortedBy { it.key }
             .joinToString(", ") { (slot, ch) ->
                 "${ch.uppercase()}@${slot + 1}"
@@ -64,9 +74,16 @@ internal fun DeckBuild.buildSeating() {
                 bodyDiv("Seat: $seatText") +
                     bodyDiv("Skeleton: <b>$frame</b>") +
                     promptDiv(
-                        "Fits include " +
-                            fits.take(3)
-                                .joinToString(", ") { it.uppercase() }
+                        "Skeleton fits: " +
+                            skeletonFits.take(3)
+                                .joinToString(", ") {
+                                    it.uppercase()
+                                } +
+                            if (skeletonFits.size > 3) {
+                                " +${skeletonFits.size - 3} more"
+                            } else {
+                                ""
+                            }
                     )
             ),
         )

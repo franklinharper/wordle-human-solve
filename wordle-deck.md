@@ -1023,7 +1023,7 @@ Seat the floaters — what skeleton does it make?
 
 Seat: A@1, L@3, E@4
 Skeleton: **A_LE_**
-Fits include ABLED, ANGEL, FELLA
+Skeleton fits: ABLED
 
 ### 91 · seat:adage
 
@@ -1038,7 +1038,7 @@ Seat the floaters — what skeleton does it make?
 
 Seat: G@2, A@3
 Skeleton: **AGA_E**
-Fits include ADAGE, AGAPE
+Skeleton fits: AGAPE
 
 ### 92 · seat:aging
 
@@ -1052,7 +1052,7 @@ Seat the floaters — what skeleton does it make?
 
 Seat: G@2, N@4
 Skeleton: **AGIN_**
-Fits include AGING, APING
+Skeleton fits: AGING
 
 ### 93 · seat:aglow
 
@@ -1066,7 +1066,7 @@ Seat the floaters — what skeleton does it make?
 
 Seat: A@1, L@3, O@4
 Skeleton: **A_LO_**
-Fits include AGLOW, KOALA, LOAMY
+Skeleton fits: AGLOW
 
 ### 94 · seat:after
 
@@ -1080,7 +1080,7 @@ Seat the floaters — what skeleton does it make?
 
 Seat: E@4, R@5
 Skeleton: **A__ER**
-Fits include AFTER, ALTER, AMBER
+Skeleton fits: AFTER, ALTER, AMBER
 
 ### 95 · seat:amply
 
@@ -1094,7 +1094,7 @@ Seat the floaters — what skeleton does it make?
 
 Seat: A@1, L@4
 Skeleton: **A__L_**
-Fits include AMPLY, ANNUL, APPLY
+Skeleton fits: AMPLY, APPLY
 
 ## phase (9)
 
