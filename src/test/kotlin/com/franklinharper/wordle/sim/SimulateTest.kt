@@ -17,12 +17,13 @@ class SimulateTest {
     private val pool =
         (lists.answers + listOf(Word("dreck"), Word("parch"))).distinct()
 
-    private fun player() = Player(
-        pool = pool,
-        guesses = lists.guesses,
-        table = build.table,
-        chant = build.chant,
-    )
+    private fun player() =
+        Player(
+            pool = pool,
+            guesses = lists.guesses,
+            table = build.table,
+            chant = build.chant,
+        )
 
     @Test
     fun sauceLineIsThePinnedAcceptanceLine() {
@@ -95,8 +96,9 @@ class SimulateTest {
     fun everySimGuessIsHardModeLegal() {
         // A spread of answers: every 37th answer in the
         // list, plus named boards from real games.
-        val sample = lists.answers.filterIndexed { i, _ -> i % 37 == 0 } +
-            listOf("sauce", "worth", "spicy", "dreck").map { Word(it) }
+        val sample =
+            lists.answers.filterIndexed { i, _ -> i % 37 == 0 } +
+                listOf("sauce", "worth", "spicy", "dreck").map { Word(it) }
         val p = player()
         for (answer in sample) {
             val result = p.play(answer)
@@ -105,10 +107,11 @@ class SimulateTest {
                 "line for $answer runs past 6 guesses",
             )
             for ((i, guess) in result.line.withIndex()) {
-                val state = knowledge(
-                    answer.value,
-                    result.line.take(i).map { it.value },
-                )
+                val state =
+                    knowledge(
+                        answer.value,
+                        result.line.take(i).map { it.value },
+                    )
                 // One legality for every guess, the deck's:
                 // greens pinned, present letters included and
                 // never re-sited where they showed yellow,

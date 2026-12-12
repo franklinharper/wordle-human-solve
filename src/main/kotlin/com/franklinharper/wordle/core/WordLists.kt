@@ -28,7 +28,8 @@ object RepoRoot {
 }
 
 fun loadAnswers(repoRoot: Path): List<Word> =
-    Files.readAllLines(repoRoot.resolve("answers.txt"))
+    Files
+        .readAllLines(repoRoot.resolve("answers.txt"))
         .map { it.trim() }
         .filter { it.isNotEmpty() }
         .map { Word(it) }
@@ -39,5 +40,4 @@ fun loadAllGuesses(repoRoot: Path): List<Word> {
     return array.map { Word(it.jsonPrimitive.content) }
 }
 
-fun loadWordLists(repoRoot: Path): WordLists =
-    WordLists(loadAnswers(repoRoot), loadAllGuesses(repoRoot))
+fun loadWordLists(repoRoot: Path): WordLists = WordLists(loadAnswers(repoRoot), loadAllGuesses(repoRoot))

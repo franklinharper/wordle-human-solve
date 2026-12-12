@@ -30,11 +30,12 @@ import com.franklinharper.wordle.sim.Player
  * producing a different word.
  */
 internal fun DeckBuild.buildPreScan() {
-    val specs = listOf(
-        BoardCard("radar", "radar", listOf("raise")),
-        BoardCard("cinch", "cinch", listOf("raise", "pilot")),
-        BoardCard("bison", "bison", listOf("raise")),
-    )
+    val specs =
+        listOf(
+            BoardCard("radar", "radar", listOf("raise")),
+            BoardCard("cinch", "cinch", listOf("raise", "pilot")),
+            BoardCard("bison", "bison", listOf("raise")),
+        )
     for (card in specs) {
         val state = stateOf(card)
         val unknown = unknownCount(state)
@@ -45,22 +46,33 @@ internal fun DeckBuild.buildPreScan() {
         if (completions.isEmpty()) {
             fail("error: prescan:${card.suffix}: no pool fit")
         }
-        val seating = primarySeating(state, card.line, completions)
-            ?: fail("error: prescan:${card.suffix}: no seating")
+        val seating =
+            primarySeating(state, card.line, completions)
+                ?: fail("error: prescan:${card.suffix}: no seating")
         val fixed = state.greens + seating
         val open = (0..4).filter { it !in fixed }
-        val scan = step3ScanPlay(
-            seating, open, completions, chant, state.absent,
-        ) ?: fail(
-            "error: prescan:${card.suffix}: the scan does not fire"
-        )
-        val fillWord = step3FillOnly(
-            seating, open, card.line, completions, chant,
-        )
+        val scan =
+            step3ScanPlay(
+                seating,
+                open,
+                completions,
+                chant,
+                state.absent,
+            ) ?: fail(
+                "error: prescan:${card.suffix}: the scan does not fire",
+            )
+        val fillWord =
+            step3FillOnly(
+                seating,
+                open,
+                card.line,
+                completions,
+                chant,
+            )
         if (fillWord == scan.word) {
             fail(
                 "error: prescan:${card.suffix}: the fill agrees " +
-                    "(${scan.word}) — no preempt to teach"
+                    "(${scan.word}) — no preempt to teach",
             )
         }
         val isOpenings = scan.window.first() == 0
@@ -71,13 +83,14 @@ internal fun DeckBuild.buildPreScan() {
                 Player.TRIPLES_ENDINGS
             }
         val preHit = inventory.takeWhile { it != scan.triple }
-        val tried = preHit.joinToString(", ") { t ->
-            if (t.any { it in state.absent }) {
-                "${t.uppercase()} is dead"
-            } else {
-                "${t.uppercase()} makes no word"
+        val tried =
+            preHit.joinToString(", ") { t ->
+                if (t.any { it in state.absent }) {
+                    "${t.uppercase()} is dead"
+                } else {
+                    "${t.uppercase()} makes no word"
+                }
             }
-        }
         val scanSentence =
             if (tried.isEmpty()) {
                 "${scan.triple.uppercase()} is the first " +
@@ -90,7 +103,9 @@ internal fun DeckBuild.buildPreScan() {
         add(
             "prescan:${card.suffix}",
             boardFront(
-                card.answer, card.line, "What's the play?",
+                card.answer,
+                card.line,
+                "What's the play?",
             ),
             wrap(
                 bodyDiv("<b>${scan.word.uppercase()}</b>") +
@@ -101,8 +116,8 @@ internal fun DeckBuild.buildPreScan() {
                             "open, so the " +
                             "${if (isOpenings) "openings" else "endings"} " +
                             "scan runs before the fill: " +
-                            scanSentence
-                    )
+                            scanSentence,
+                    ),
             ),
         )
     }

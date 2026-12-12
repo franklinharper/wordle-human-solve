@@ -31,51 +31,58 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
             "color and check the board is consistent."
 
     private val imagePath by argument(
-        "IMAGE", help = "Board screenshot file (png/jpg)"
+        "IMAGE",
+        help = "Board screenshot file (png/jpg)",
     )
     private val guessesArg by argument(
         "GUESSES",
-        help = "The board's guesses, comma-separated, " +
-            "top to bottom, e.g. RAISE,COURT,MOTOR",
+        help =
+            "The board's guesses, comma-separated, " +
+                "top to bottom, e.g. RAISE,COURT,MOTOR",
     )
     private val prefixes by option(
         "--prefixes",
-        help = "Also print, for every guess, the " +
-            "knowledge state built only from the rows " +
-            "above it — the sheet a from-the-seat " +
-            "analysis is written from",
+        help =
+            "Also print, for every guess, the " +
+                "knowledge state built only from the rows " +
+                "above it — the sheet a from-the-seat " +
+                "analysis is written from",
     ).flag()
 
     override suspend fun run() {
         val repoRoot = RepoRoot.resolve()
         Freshness.ensureFresh(repoRoot)
         val lists = loadWordLists(repoRoot)
-        val image = ImageIO.read(File(imagePath))
-            ?: error("board reader: cannot read image '$imagePath'")
+        val image =
+            ImageIO.read(File(imagePath))
+                ?: error("board reader: cannot read image '$imagePath'")
         val rows = readBoard(image)
         val guesses = guessesArg.split(",").map { Word.parse(it) }
         if (guesses.size != rows.size) {
             error(
                 "board reader: ${guesses.size} guesses " +
                     "supplied but the image has ${rows.size} " +
-                    "board rows"
+                    "board rows",
             )
         }
         for ((i, guess) in guesses.withIndex()) {
-            val cells = guess.value.mapIndexed { j, ch ->
-                val status = when (rows[i][j]) {
-                    Tile.GREEN -> "green"
-                    Tile.YELLOW -> "yellow"
-                    Tile.GRAY -> "gray"
+            val cells =
+                guess.value.mapIndexed { j, ch ->
+                    val status =
+                        when (rows[i][j]) {
+                            Tile.GREEN -> "green"
+                            Tile.YELLOW -> "yellow"
+                            Tile.GRAY -> "gray"
+                        }
+                    "${ch.uppercaseChar()}:$status"
                 }
-                "${ch.uppercaseChar()}:$status"
-            }
-            val digits = rows[i].joinToString("") {
-                it.digit.toString()
-            }
+            val digits =
+                rows[i].joinToString("") {
+                    it.digit.toString()
+                }
             println(
                 "${i + 1}. ${guess.value.uppercase()}  " +
-                    cells.joinToString(" ") + "  [$digits]"
+                    cells.joinToString(" ") + "  [$digits]",
             )
         }
         println()
@@ -84,28 +91,30 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
             println(
                 "INCONSISTENT: no word on the guess list " +
                     "fits this board — the read is wrong " +
-                    "somewhere; do not analyze it."
+                    "somewhere; do not analyze it.",
             )
         } else {
             // 12: cap the printed fits so a loose board
             // cannot flood the report; the total still
             // prints below.
-            val shown = fits.take(12).joinToString(", ") {
-                it.value.uppercase()
-            }
-            val more = if (fits.size > 12) {
-                " … (${fits.size} total)"
-            } else {
-                ""
-            }
+            val shown =
+                fits.take(12).joinToString(", ") {
+                    it.value.uppercase()
+                }
+            val more =
+                if (fits.size > 12) {
+                    " … (${fits.size} total)"
+                } else {
+                    ""
+                }
             println(
                 "Dictionary check (not player knowledge) — " +
-                    "words fitting every row: $shown$more"
+                    "words fitting every row: $shown$more",
             )
             if (rows.last().all { it == Tile.GREEN }) {
                 println(
                     "Last row is all green — the board " +
-                        "ends solved."
+                        "ends solved.",
                 )
             }
         }
@@ -119,19 +128,23 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
                         "(${guesses[i].value.uppercase()}):",
                     state,
                 )
-                val seen = guesses.take(i)
-                    .flatMap { it.value.toSet() }.toSet()
-                val fresh = (guesses[i].value.toSet() - seen)
-                    .sorted()
+                val seen =
+                    guesses
+                        .take(i)
+                        .flatMap { it.value.toSet() }
+                        .toSet()
+                val fresh =
+                    (guesses[i].value.toSet() - seen)
+                        .sorted()
                 println(
                     "  Fresh letters tested: " +
                         if (fresh.isEmpty()) {
                             "none"
                         } else {
                             fresh.joinToString(", ") {
-                                it.uppercase().toString()
+                                it.uppercase()
                             }
-                        }
+                        },
                 )
             }
             printState(
@@ -142,59 +155,73 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
     }
 
     private fun slotLine(state: PrefixState): String =
-        state.slotFates()
+        state
+            .slotFates()
             .mapIndexed { i, fate ->
                 when (fate) {
-                    is SlotFate.Green ->
+                    is SlotFate.Green -> {
                         "${i + 1} green ${fate.letter.uppercase()}"
-                    is SlotFate.Forced ->
-                        "${i + 1} forced ${fate.letter.uppercase()}"
-                    SlotFate.Open -> "${i + 1} open"
-                }
-            }
-            .joinToString(" · ")
+                    }
 
-    private fun printState(title: String, state: PrefixState) {
+                    is SlotFate.Forced -> {
+                        "${i + 1} forced ${fate.letter.uppercase()}"
+                    }
+
+                    SlotFate.Open -> {
+                        "${i + 1} open"
+                    }
+                }
+            }.joinToString(" · ")
+
+    private fun printState(
+        title: String,
+        state: PrefixState,
+    ) {
         println(title)
         if (state.isEmpty) {
             println("  No information yet.")
             println("  Slots: ${slotLine(state)}")
             return
         }
-        val greens = state.greens.entries
-            .sortedBy { it.key }
-            .joinToString(", ") {
-                "${it.value.uppercase()}@${it.key + 1}"
-            }
+        val greens =
+            state.greens.entries
+                .sortedBy { it.key }
+                .joinToString(", ") {
+                    "${it.value.uppercase()}@${it.key + 1}"
+                }
         println("  Greens: ${greens.ifEmpty { "—" }}")
         println("  Slots: ${slotLine(state)}")
         val floating = state.floating()
         if (floating.isEmpty()) {
             println("  Floating: —")
         } else {
-            val parts = floating.entries
-                .sortedBy { it.key }
-                .joinToString("; ") { (letter, slots) ->
-                    val min = state.minCounts[letter] ?: 1
-                    "${letter.uppercase()} (≥$min) — slots " +
-                        slots.joinToString(", ") {
-                            (it + 1).toString()
-                        }
-                }
+            val parts =
+                floating.entries
+                    .sortedBy { it.key }
+                    .joinToString("; ") { (letter, slots) ->
+                        val min = state.minCounts[letter] ?: 1
+                        "${letter.uppercase()} (≥$min) — slots " +
+                            slots.joinToString(", ") {
+                                (it + 1).toString()
+                            }
+                    }
             println("  Floating: $parts")
         }
-        val exact = state.caps
-            .filterValues { it > 0 }.entries
-            .sortedBy { it.key }
-            .joinToString(", ") {
-                "${it.key.uppercase()}=${it.value}"
-            }
+        val exact =
+            state.caps
+                .filterValues { it > 0 }
+                .entries
+                .sortedBy { it.key }
+                .joinToString(", ") {
+                    "${it.key.uppercase()}=${it.value}"
+                }
         if (exact.isNotEmpty()) {
             println("  Exact counts: $exact")
         }
-        val dead = state.dead.sorted().joinToString(", ") {
-            it.uppercase().toString()
-        }
+        val dead =
+            state.dead.sorted().joinToString(", ") {
+                it.uppercase()
+            }
         println("  Dead: ${dead.ifEmpty { "—" }}")
     }
 }

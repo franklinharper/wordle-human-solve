@@ -4,12 +4,16 @@ import com.franklinharper.wordle.core.Word
 import com.franklinharper.wordle.core.computeFeedback
 
 /** Feedback digits (0 gray, 1 yellow, 2 green) for a guess against an answer. */
-fun feedbackDigits(guess: String, answer: String): List<Int> =
-    computeFeedback(Word(guess), Word(answer)).tiles.map { it.digit }
+fun feedbackDigits(
+    guess: String,
+    answer: String,
+): List<Int> = computeFeedback(Word(guess), Word(answer)).tiles.map { it.digit }
 
 /** Feedback as a digit string, e.g. "01000". */
-fun feedbackString(guess: String, answer: String): String =
-    feedbackDigits(guess, answer).joinToString("")
+fun feedbackString(
+    guess: String,
+    answer: String,
+): String = feedbackDigits(guess, answer).joinToString("")
 
 /**
  * The hard-mode knowledge state after playing guesses at the
@@ -28,7 +32,10 @@ data class KnowledgeState(
     val yellowForbidden: Map<Char, Set<Int>>,
 )
 
-fun knowledge(answer: String, guesses: List<String>): KnowledgeState {
+fun knowledge(
+    answer: String,
+    guesses: List<String>,
+): KnowledgeState {
     val greens = mutableMapOf<Int, Char>()
     val minCounts = mutableMapOf<Char, Int>()
     val caps = mutableMapOf<Char, Int>()
@@ -44,6 +51,7 @@ fun knowledge(answer: String, guesses: List<String>): KnowledgeState {
                     greens[i] = ch
                     coloredCounts[ch] = (coloredCounts[ch] ?: 0) + 1
                 }
+
                 1 -> {
                     coloredCounts[ch] = (coloredCounts[ch] ?: 0) + 1
                     yellowForbidden.getOrPut(ch) { mutableSetOf() }.add(i)
@@ -68,7 +76,10 @@ fun knowledge(answer: String, guesses: List<String>): KnowledgeState {
     // lives in `absent` and `caps`.
     minCounts.entries.removeIf { it.value <= 0 }
     return KnowledgeState(
-        greens, minCounts, caps, absent,
+        greens,
+        minCounts,
+        caps,
+        absent,
         yellowForbidden.mapValues { it.value.toSet() },
     )
 }
@@ -79,7 +90,10 @@ fun knowledge(answer: String, guesses: List<String>): KnowledgeState {
  * they showed yellow), absent letters never replayed, exact
  * counts respected.
  */
-fun legal(word: String, state: KnowledgeState): Boolean {
+fun legal(
+    word: String,
+    state: KnowledgeState,
+): Boolean {
     val wordCounts = word.groupingBy { it }.eachCount()
     for ((pos, ch) in state.greens) {
         if (word[pos] != ch) return false

@@ -90,11 +90,11 @@ class AnalysisTest {
         // placement drills were built from.
         var candidates = lists.answers
         val raise = Word("raise")
-        candidates = filterCandidates(
-            candidates, raise, computeFeedback(raise, Word("loamy")))
+        candidates =
+            filterCandidates(candidates, raise, computeFeedback(raise, Word("loamy")))
         val float = Word("float")
-        candidates = filterCandidates(
-            candidates, float, computeFeedback(float, Word("loamy")))
+        candidates =
+            filterCandidates(candidates, float, computeFeedback(float, Word("loamy")))
         assertEquals(
             setOf(Word("aglow"), Word("koala"), Word("loamy"), Word("polka")),
             candidates.toSet(),
@@ -114,8 +114,9 @@ class AnalysisTest {
 class PatternsTest {
     @Test
     fun matchOnSyntheticList() {
-        val words = listOf("crane", "crate", "crone", "plane")
-            .map { Word(it) }
+        val words =
+            listOf("crane", "crate", "crone", "plane")
+                .map { Word(it) }
         assertEquals(
             listOf(Word("crane"), Word("crate")),
             matchPattern(words, PositionalPattern.parse("cra_e")),

@@ -19,14 +19,15 @@ class GuidTest {
 
     @Test
     fun jsonDumpMatchesPython() {
-        val value = JObj(
-            listOf(
-                "a" to JArr(listOf(JNum(1), JNum(2))),
-                "b" to JStr("x\né"),
-                "c" to JBool(true),
-                "d" to JNull,
+        val value =
+            JObj(
+                listOf(
+                    "a" to JArr(listOf(JNum(1), JNum(2))),
+                    "b" to JStr("x\né"),
+                    "c" to JBool(true),
+                    "d" to JNull,
+                ),
             )
-        )
         // Python's json.dumps with ensure_ascii: the newline
         // renders as \n and the é as é, separators ", " / ": ".
         val expected =
@@ -65,8 +66,7 @@ class DeckGeneratorTest {
     private val roles = notes.map { it.role }
     private val byRole = notes.associateBy { it.role }
 
-    private fun rolesWith(prefix: String): Set<String> =
-        roles.filter { it.startsWith(prefix) }.toSet()
+    private fun rolesWith(prefix: String): Set<String> = roles.filter { it.startsWith(prefix) }.toSet()
 
     @Test
     fun buildsAllNotes() {
@@ -92,13 +92,17 @@ class DeckGeneratorTest {
         // the numbers are not in page order; the HTML
         // page is the one in deck order. Counting
         // entries, not heading chrome — review F2.)
-        val entryNumbers = md.lines().mapNotNull { line ->
-            val number = line.trimStart('#', ' ')
-                .substringBefore(' ').toIntOrNull()
-            number?.takeIf {
-                notes.any { line.endsWith(it.role) }
+        val entryNumbers =
+            md.lines().mapNotNull { line ->
+                val number =
+                    line
+                        .trimStart('#', ' ')
+                        .substringBefore(' ')
+                        .toIntOrNull()
+                number?.takeIf {
+                    notes.any { line.endsWith(it.role) }
+                }
             }
-        }
         assertEquals(
             (1..DeckGenerator.EXPECTED_COUNT).toList(),
             entryNumbers.sorted(),
@@ -117,7 +121,7 @@ class DeckGeneratorTest {
         assertTrue(
             notes.all {
                 html.contains(it.front) && html.contains(it.back)
-            }
+            },
         )
     }
 
@@ -141,7 +145,8 @@ class DeckGeneratorTest {
         )
         assertEquals(
             setOf(
-                "doublesfacts:middle", "doublesfacts:split",
+                "doublesfacts:middle",
+                "doublesfacts:split",
                 "doublesfacts:cap",
             ),
             rolesWith("doublesfacts:"),
@@ -190,9 +195,11 @@ class DeckGeneratorTest {
         assertEquals(expectedLadders, rolesWith("pairladder:"))
         // Each ladder head also gets a first-chunk card
         // (Frank, 2026-12-05).
-        val expectedFirsts = heads
-            .filter { Player.PAIR_TABLE.getValue(it).length >= 16 }
-            .map { "pairfirst:$it" }.toSet()
+        val expectedFirsts =
+            heads
+                .filter { Player.PAIR_TABLE.getValue(it).length >= 16 }
+                .map { "pairfirst:$it" }
+                .toSet()
         assertEquals(6, expectedFirsts.size)
         assertEquals(expectedFirsts, rolesWith("pairfirst:"))
     }
@@ -202,19 +209,18 @@ class DeckGeneratorTest {
         // Frank, 2026-12-05: a list's first chunk is
         // drilled cold before its ladder, and a head's
         // complete pair scan comes after its ladders.
-        fun indexOf(role: String) =
-            notes.indexOfFirst { it.role == role }
+        fun indexOf(role: String) = notes.indexOfFirst { it.role == role }
         assertTrue(indexOf("chant:first") < indexOf("chant:ladder:1"))
         assertTrue(
             indexOf("triplemem:endings:first") <
-                indexOf("triplemem:endings:ladder:1")
+                indexOf("triplemem:endings:ladder:1"),
         )
         assertTrue(
             indexOf("triplemem:openings:first") <
-                indexOf("triplemem:openings:ladder:1")
+                indexOf("triplemem:openings:ladder:1"),
         )
         assertTrue(
-            indexOf("pairfirst:e") < indexOf("pairladder:e:1")
+            indexOf("pairfirst:e") < indexOf("pairladder:e:1"),
         )
         for (k in 1..4) {
             assertTrue(
@@ -251,33 +257,39 @@ class DeckGeneratorTest {
     fun boardFamilies() {
         assertEquals(
             setOf("abled", "adage", "aging", "aglow", "after", "amply")
-                .map { "seat:$it" }.toSet(),
+                .map { "seat:$it" }
+                .toSet(),
             rolesWith("seat:"),
         )
         assertEquals(9, rolesWith("phase:").size)
         assertEquals(
             setOf("aback", "abbey", "adage", "alarm", "album", "agape")
-                .map { "fill:$it" }.toSet(),
+                .map { "fill:$it" }
+                .toSet(),
             rolesWith("fill:"),
         )
         assertEquals(
             setOf("bleed", "booth", "brood", "abide", "abode")
-                .map { "middle:$it" }.toSet(),
+                .map { "middle:$it" }
+                .toSet(),
             rolesWith("middle:"),
         )
         assertEquals(
             setOf("abhor", "about", "baste", "botch")
-                .map { "onegap:$it" }.toSet(),
+                .map { "onegap:$it" }
+                .toSet(),
             rolesWith("onegap:"),
         )
         assertEquals(
             setOf("boney", "bliss", "badly", "epoxy", "actor")
-                .map { "y:$it" }.toSet(),
+                .map { "y:$it" }
+                .toSet(),
             rolesWith("y:"),
         )
         assertEquals(
             setOf("adage", "arbor", "abuse", "erect")
-                .map { "completions:$it" }.toSet(),
+                .map { "completions:$it" }
+                .toSet(),
             rolesWith("completions:"),
         )
         assertEquals(
@@ -292,12 +304,13 @@ class DeckGeneratorTest {
         // is the card's datum (not its wording): the
         // builder recomputes it, and these pins catch a
         // mirror change that alters what the fill yields.
-        val expected = mapOf(
-            "fillword:abbey" to "ANNEX",
-            "fillword:abyss" to "AMASS",
-            "fillword:adage" to "ALGAE",
-            "fillword:affix" to "AUDIO",
-        )
+        val expected =
+            mapOf(
+                "fillword:abbey" to "ANNEX",
+                "fillword:abyss" to "AMASS",
+                "fillword:adage" to "ALGAE",
+                "fillword:affix" to "AUDIO",
+            )
         assertEquals(expected.keys, rolesWith("fillword:"))
         for ((role, word) in expected) {
             assertTrue(
@@ -321,8 +334,14 @@ class DeckGeneratorTest {
         assertFalse(byRole.containsKey("doubles:happy"))
         assertFalse(byRole.containsKey("doubles:dizzy"))
         for (prefix in listOf(
-            "mnemonic:", "apply:", "placement:", "frame:",
-            "principle:", "pairframe:", "pairs:", "doubles:",
+            "mnemonic:",
+            "apply:",
+            "placement:",
+            "frame:",
+            "principle:",
+            "pairframe:",
+            "pairs:",
+            "doubles:",
         )) {
             assertTrue(
                 rolesWith(prefix).isEmpty(),

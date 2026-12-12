@@ -5,30 +5,45 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class PrefixStateTest {
-
     // The 2026-12-01 SAUCE board, rows as sampled.
-    private val guesses = listOf(
-        Word("raise"), Word("haste"),
-        Word("sable"), Word("sasse"),
-    )
-    private val rows = listOf(
+    private val guesses =
         listOf(
-            Tile.GRAY, Tile.GREEN, Tile.GRAY,
-            Tile.YELLOW, Tile.GREEN,
-        ),
+            Word("raise"),
+            Word("haste"),
+            Word("sable"),
+            Word("sasse"),
+        )
+    private val rows =
         listOf(
-            Tile.GRAY, Tile.GREEN, Tile.YELLOW,
-            Tile.GRAY, Tile.GREEN,
-        ),
-        listOf(
-            Tile.GREEN, Tile.GREEN, Tile.GRAY,
-            Tile.GRAY, Tile.GREEN,
-        ),
-        listOf(
-            Tile.GREEN, Tile.GREEN, Tile.GRAY,
-            Tile.GRAY, Tile.GREEN,
-        ),
-    )
+            listOf(
+                Tile.GRAY,
+                Tile.GREEN,
+                Tile.GRAY,
+                Tile.YELLOW,
+                Tile.GREEN,
+            ),
+            listOf(
+                Tile.GRAY,
+                Tile.GREEN,
+                Tile.YELLOW,
+                Tile.GRAY,
+                Tile.GREEN,
+            ),
+            listOf(
+                Tile.GREEN,
+                Tile.GREEN,
+                Tile.GRAY,
+                Tile.GRAY,
+                Tile.GREEN,
+            ),
+            listOf(
+                Tile.GREEN,
+                Tile.GREEN,
+                Tile.GRAY,
+                Tile.GRAY,
+                Tile.GREEN,
+            ),
+        )
 
     @Test
     fun `state before any guess is empty`() {
@@ -41,7 +56,8 @@ class PrefixStateTest {
         assertEquals(mapOf(1 to 'a', 4 to 'e'), state.greens)
         assertEquals(setOf('r', 'i'), state.dead)
         assertEquals(
-            mapOf('s' to listOf(0, 2)), state.floating()
+            mapOf('s' to listOf(0, 2)),
+            state.floating(),
         )
     }
 
@@ -50,7 +66,8 @@ class PrefixStateTest {
         val state = prefixState(guesses, rows, 2)
         assertEquals(setOf('r', 'i', 'h', 't'), state.dead)
         assertEquals(
-            mapOf('s' to listOf(0)), state.floating()
+            mapOf('s' to listOf(0)),
+            state.floating(),
         )
     }
 
@@ -60,29 +77,43 @@ class PrefixStateTest {
         assertEquals(1, state.caps['s'])
         assertTrue(state.floating().isEmpty())
         assertEquals(
-            mapOf(0 to 's', 1 to 'a', 4 to 'e'), state.greens
+            mapOf(0 to 's', 1 to 'a', 4 to 'e'),
+            state.greens,
         )
     }
 
     // The 2026-12-04 #1994 FIGHT board — the acceptance
     // case for slot fates (Frank's grill, 2026-12-04).
-    private val fightGuesses = listOf(
-        Word("raise"), Word("pilot"), Word("digit"),
-    )
-    private val fightRows = listOf(
+    private val fightGuesses =
         listOf(
-            Tile.GRAY, Tile.GRAY, Tile.YELLOW,
-            Tile.GRAY, Tile.GRAY,
-        ),
+            Word("raise"),
+            Word("pilot"),
+            Word("digit"),
+        )
+    private val fightRows =
         listOf(
-            Tile.GRAY, Tile.GREEN, Tile.GRAY,
-            Tile.GRAY, Tile.GREEN,
-        ),
-        listOf(
-            Tile.GRAY, Tile.GREEN, Tile.GREEN,
-            Tile.GRAY, Tile.GREEN,
-        ),
-    )
+            listOf(
+                Tile.GRAY,
+                Tile.GRAY,
+                Tile.YELLOW,
+                Tile.GRAY,
+                Tile.GRAY,
+            ),
+            listOf(
+                Tile.GRAY,
+                Tile.GREEN,
+                Tile.GRAY,
+                Tile.GRAY,
+                Tile.GREEN,
+            ),
+            listOf(
+                Tile.GRAY,
+                Tile.GREEN,
+                Tile.GREEN,
+                Tile.GRAY,
+                Tile.GREEN,
+            ),
+        )
 
     @Test
     fun `before DIGIT both unpinned slots are open`() {
@@ -93,8 +124,10 @@ class PrefixStateTest {
         val state = prefixState(fightGuesses, fightRows, 2)
         assertEquals(
             listOf(
-                SlotFate.Open, SlotFate.Green('i'),
-                SlotFate.Open, SlotFate.Open,
+                SlotFate.Open,
+                SlotFate.Green('i'),
+                SlotFate.Open,
+                SlotFate.Open,
                 SlotFate.Green('t'),
             ),
             state.slotFates(),
@@ -106,8 +139,10 @@ class PrefixStateTest {
         val state = prefixState(fightGuesses, fightRows, 3)
         assertEquals(
             listOf(
-                SlotFate.Open, SlotFate.Green('i'),
-                SlotFate.Green('g'), SlotFate.Open,
+                SlotFate.Open,
+                SlotFate.Green('i'),
+                SlotFate.Green('g'),
+                SlotFate.Open,
                 SlotFate.Green('t'),
             ),
             state.slotFates(),
@@ -121,8 +156,10 @@ class PrefixStateTest {
         val state = prefixState(guesses, rows, 2)
         assertEquals(
             listOf(
-                SlotFate.Forced('s'), SlotFate.Green('a'),
-                SlotFate.Open, SlotFate.Open,
+                SlotFate.Forced('s'),
+                SlotFate.Green('a'),
+                SlotFate.Open,
+                SlotFate.Open,
                 SlotFate.Green('e'),
             ),
             state.slotFates(),
@@ -135,19 +172,23 @@ class PrefixStateTest {
         // 4 (indices 2, 3). Every seating puts Y at 3,
         // which corners X into 4: both determined,
         // though X alone had two legal slots.
-        val state = PrefixState(
-            greens = mapOf(0 to 'a', 4 to 't'),
-            minCounts = mapOf('x' to 1, 'y' to 1),
-            caps = emptyMap(),
-            yellowForbidden = mapOf(
-                'x' to setOf(1),
-                'y' to setOf(1, 3),
-            ),
-        )
+        val state =
+            PrefixState(
+                greens = mapOf(0 to 'a', 4 to 't'),
+                minCounts = mapOf('x' to 1, 'y' to 1),
+                caps = emptyMap(),
+                yellowForbidden =
+                    mapOf(
+                        'x' to setOf(1),
+                        'y' to setOf(1, 3),
+                    ),
+            )
         assertEquals(
             listOf(
-                SlotFate.Green('a'), SlotFate.Open,
-                SlotFate.Forced('y'), SlotFate.Forced('x'),
+                SlotFate.Green('a'),
+                SlotFate.Open,
+                SlotFate.Forced('y'),
+                SlotFate.Forced('x'),
                 SlotFate.Green('t'),
             ),
             state.slotFates(),
@@ -156,16 +197,20 @@ class PrefixStateTest {
 
     @Test
     fun `an unseatable floater forces nothing`() {
-        val state = PrefixState(
-            greens = mapOf(1 to 'a'),
-            minCounts = mapOf('s' to 1),
-            caps = emptyMap(),
-            yellowForbidden = mapOf('s' to setOf(0, 2, 3, 4)),
-        )
+        val state =
+            PrefixState(
+                greens = mapOf(1 to 'a'),
+                minCounts = mapOf('s' to 1),
+                caps = emptyMap(),
+                yellowForbidden = mapOf('s' to setOf(0, 2, 3, 4)),
+            )
         assertEquals(
             listOf(
-                SlotFate.Open, SlotFate.Green('a'),
-                SlotFate.Open, SlotFate.Open, SlotFate.Open,
+                SlotFate.Open,
+                SlotFate.Green('a'),
+                SlotFate.Open,
+                SlotFate.Open,
+                SlotFate.Open,
             ),
             state.slotFates(),
         )

@@ -52,18 +52,24 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         val lists = loadWordLists(repoRoot)
         val build = DeckBuild(repoRoot)
         val pool = (lists.answers + listOf(Word("dreck"), Word("parch"))).distinct()
-        fun makePlayer(
-            trace: (String) -> Unit = {},
-        ) = Player(
-            pool = pool,
-            guesses = lists.guesses,
-            table = build.table,
-            chant = build.chant,
-            trace = trace,
-        )
+
+        fun makePlayer(trace: (String) -> Unit = {}) =
+            Player(
+                pool = pool,
+                guesses = lists.guesses,
+                table = build.table,
+                chant = build.chant,
+                trace = trace,
+            )
         when {
-            all -> corpus(lists.answers) { makePlayer() }
-            replay -> replayGames(repoRoot, makePlayer())
+            all -> {
+                corpus(lists.answers) { makePlayer() }
+            }
+
+            replay -> {
+                replayGames(repoRoot, makePlayer())
+            }
+
             answerArg != null -> {
                 val answer = Word.parse(answerArg!!)
                 require(answer in lists.guesses) {
@@ -76,18 +82,28 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
                 println()
                 println(outcomeLine(result))
             }
-            else -> println("Give an answer, --all, or --replay.")
+
+            else -> {
+                println("Give an answer, --all, or --replay.")
+            }
         }
     }
 
     private fun outcomeLine(result: Player.Result): String {
         val line = result.line.joinToString(", ") { it.value.uppercase() }
         return when {
-            result.stall != null ->
+            result.stall != null -> {
                 "STALLED after ${result.line.size} guesses " +
                     "(${result.stall}): $line"
-            result.won -> "Solved in ${result.line.size}: $line"
-            else -> "Lost in 6: $line"
+            }
+
+            result.won -> {
+                "Solved in ${result.line.size}: $line"
+            }
+
+            else -> {
+                "Lost in 6: $line"
+            }
         }
     }
 
@@ -113,21 +129,30 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         for (answer in answers) {
             val result = p.play(answer)
             when {
-                result.stall != null -> stalls += answer to result
+                result.stall != null -> {
+                    stalls += answer to result
+                }
+
                 result.won -> {
                     solved++
                     guessTotal += result.line.size
                     distribution[result.line.size] =
                         (distribution[result.line.size] ?: 0) + 1
                 }
-                else -> losses += answer to result
+
+                else -> {
+                    losses += answer to result
+                }
             }
             if (!result.won) guessTotal += 7
         }
         return Stats(
-            solved, answers.size,
+            solved,
+            answers.size,
             guessTotal.toDouble() / answers.size,
-            distribution, losses, stalls,
+            distribution,
+            losses,
+            stalls,
         )
     }
 
@@ -139,22 +164,23 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         println("Corpus: ${stats.total} answers")
         println(
             "Solved: ${stats.solved} " +
-                "(${"%.1f".format(100.0 * stats.solved / stats.total)}%)"
+                "(${"%.1f".format(100.0 * stats.solved / stats.total)}%)",
         )
         println(
             "Average guesses (a loss counts 7, Frank's convention): " +
-                "%.2f".format(stats.avgLossCounts7)
+                "%.2f".format(stats.avgLossCounts7),
         )
         println(
-            "Distribution: " + stats.distribution.entries
-                .joinToString("  ") { "${it.key}:${it.value}" }
+            "Distribution: " +
+                stats.distribution.entries
+                    .joinToString("  ") { "${it.key}:${it.value}" },
         )
         if (stats.losses.isNotEmpty()) {
             println("Losses (${stats.losses.size}):")
             for ((answer, result) in stats.losses) {
                 println(
                     "  ${answer.value.uppercase()}: " +
-                        result.line.joinToString(", ") { it.value.uppercase() }
+                        result.line.joinToString(", ") { it.value.uppercase() },
                 )
             }
         }
@@ -163,17 +189,22 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
             for ((answer, result) in stats.stalls) {
                 println(
                     "  ${answer.value.uppercase()}: ${result.stall} after " +
-                        result.line.joinToString(", ") { it.value.uppercase() }
+                        result.line.joinToString(", ") { it.value.uppercase() },
                 )
             }
         }
     }
 
-    private fun replayGames(repoRoot: Path, p: Player) {
-        val rows = Files.readAllLines(repoRoot.resolve("games.csv"))
-            .drop(1)
-            .filter { it.isNotBlank() }
-            .map { it.split(",") }
+    private fun replayGames(
+        repoRoot: Path,
+        p: Player,
+    ) {
+        val rows =
+            Files
+                .readAllLines(repoRoot.resolve("games.csv"))
+                .drop(1)
+                .filter { it.isNotBlank() }
+                .map { it.split(",") }
         var compared = 0
         var identical = 0
         var divergent = 0
@@ -181,10 +212,14 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
             val answerText = row.getOrNull(2)?.trim().orEmpty()
             if (answerText.isEmpty()) continue
             val answer = Word.parse(answerText)
-            val playedSeq = row.getOrNull(6)?.trim().orEmpty()
-                .split(";")
-                .map { it.trim().lowercase() }
-                .filter { it.isNotEmpty() }
+            val playedSeq =
+                row
+                    .getOrNull(6)
+                    ?.trim()
+                    .orEmpty()
+                    .split(";")
+                    .map { it.trim().lowercase() }
+                    .filter { it.isNotEmpty() }
             val result = p.play(answer)
             val simSeq = result.line.map { it.value }
             compared++
@@ -193,24 +228,27 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
                     identical++
                 } else {
                     divergent++
-                    val firstDiff = playedSeq.indices.firstOrNull {
-                        it >= simSeq.size || simSeq[it] != playedSeq[it]
-                    } ?: simSeq.size
+                    val firstDiff =
+                        playedSeq.indices.firstOrNull {
+                            it >= simSeq.size || simSeq[it] != playedSeq[it]
+                        } ?: simSeq.size
                     println(
                         "#${row[1]} ${answer.value.uppercase()} " +
                             "(${row[0]}): played " +
                             playedSeq.joinToString(", ") { it.uppercase() } +
                             " | sim " +
                             simSeq.joinToString(", ") { it.uppercase() } +
-                            " | first divergence at guess ${firstDiff + 1}"
+                            " | first divergence at guess ${firstDiff + 1}",
                     )
                 }
             } else {
                 val playedGuesses = row.getOrNull(3)?.trim()?.toIntOrNull()
                 val playedWon = row.getOrNull(4)?.trim() == "yes"
                 if (result.won != playedWon ||
-                    (playedWon && playedGuesses != null &&
-                        result.line.size != playedGuesses)
+                    (
+                        playedWon && playedGuesses != null &&
+                            result.line.size != playedGuesses
+                    )
                 ) {
                     divergent++
                     println(
@@ -218,7 +256,7 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
                             "(${row[0]}): played ${playedGuesses ?: "?"} guesses, " +
                             "won=$playedWon | sim ${result.line.size} guesses, " +
                             "won=${result.won}: " +
-                            simSeq.joinToString(", ") { it.uppercase() }
+                            simSeq.joinToString(", ") { it.uppercase() },
                     )
                 } else {
                     identical++
@@ -228,7 +266,7 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         println()
         println(
             "Replay: $compared logged games with a known answer; " +
-                "$identical lines identical, $divergent divergent."
+                "$identical lines identical, $divergent divergent.",
         )
     }
 }

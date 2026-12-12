@@ -16,7 +16,7 @@ fun deckHtml(notes: List<DeckNote>): String {
     out.appendLine("<html><head><meta charset=\"utf-8\">")
     out.appendLine(
         "<meta name=\"viewport\" " +
-            "content=\"width=device-width, initial-scale=1\">"
+            "content=\"width=device-width, initial-scale=1\">",
     )
     out.appendLine("<title>Wordle deck — review</title>")
     out.appendLine(
@@ -34,18 +34,18 @@ fun deckHtml(notes: List<DeckNote>): String {
             "margin: 16px 8px 4px; }" +
             ".sub { text-align: center; color: #666666; " +
             "font-size: 13px; margin: 0 8px 8px; }" +
-            "</style></head><body>"
+            "</style></head><body>",
     )
     out.appendLine("<h1>Wordle deck — every card</h1>")
     out.appendLine(
         "<p class=\"sub\">${notes.size} cards, fronts and " +
             "backs exactly as Anki renders them. Refer to a " +
-            "card by its number.</p>"
+            "card by its number.</p>",
     )
     notes.forEachIndexed { i, note ->
         out.appendLine("<div class=\"card\">")
         out.appendLine(
-            "<div class=\"head\">#${i + 1} · ${note.role}</div>"
+            "<div class=\"head\">#${i + 1} · ${note.role}</div>",
         )
         out.appendLine("<div class=\"side\">FRONT</div>")
         out.appendLine(note.front)

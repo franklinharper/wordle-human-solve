@@ -51,13 +51,14 @@ import java.nio.file.Path
  */
 
 /** A deck build failure: the message is the whole report. */
-class DeckError(message: String) : Exception(message)
+class DeckError(
+    message: String,
+) : Exception(message)
 
 internal fun fail(message: String): Nothing = throw DeckError(message)
 
 /** A Python-style list repr of uppercase words, for error messages. */
-internal fun pyList(items: Collection<String>): String =
-    items.joinToString("', '", "['", "']")
+internal fun pyList(items: Collection<String>): String = items.joinToString("', '", "['", "']")
 
 object DeckGenerator {
     /** The deck's expected size — the single place
@@ -73,17 +74,27 @@ object DeckGenerator {
      * here so a careless paste from the old deck fails
      * the build instead of shipping.
      */
-    private val retiredRoles = setOf(
-        "doubles:happy", "doubles:dizzy",
-    )
+    private val retiredRoles =
+        setOf(
+            "doubles:happy",
+            "doubles:dizzy",
+        )
 
     /** Whole families of the retired design, by prefix:
      * none of these may reappear either. */
-    private val retiredPrefixes = listOf(
-        "mnemonic:", "apply:", "placement:", "frame:",
-        "principle:", "pairframe:", "pairs:", "doubles:",
-        "triplescan:", "endingpairs:",
-    )
+    private val retiredPrefixes =
+        listOf(
+            "mnemonic:",
+            "apply:",
+            "placement:",
+            "frame:",
+            "principle:",
+            "pairframe:",
+            "pairs:",
+            "doubles:",
+            "triplescan:",
+            "endingpairs:",
+        )
 
     fun build(repoRoot: Path): List<DeckNote> {
         val b = DeckBuild(repoRoot)
@@ -121,7 +132,7 @@ object DeckGenerator {
                 fail(
                     "error: retired role '${note.role}' in " +
                         "the deck — the 2026-12-02 design " +
-                        "dropped that family"
+                        "dropped that family",
                 )
             }
         }
@@ -131,7 +142,11 @@ object DeckGenerator {
                     "expected $EXPECTED_COUNT",
             )
         }
-        if (b.notes.map { it.role }.toSet().size != b.notes.size) {
+        if (b.notes
+                .map { it.role }
+                .toSet()
+                .size != b.notes.size
+        ) {
             fail("error: duplicate roles in the deck")
         }
         return b.notes

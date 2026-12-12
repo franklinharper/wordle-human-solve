@@ -19,18 +19,28 @@ class TripleScanTest {
         // inventories carries a dead letter, so the
         // scan misses — and the outcome still reports
         // what was tried (2026-12-05 review F1).
-        val result = step3TripleScan(
-            candidates = listOf("mummy"),
-            seating = emptyMap(),
-            openSlots = listOf(0, 1, 2, 3, 4),
-            absent = setOf(
-                'r', 'a', 'i', 's', 'e',
-                'c', 'l', 'o', 't', 'h',
-            ),
-            chantRank = chantRank,
-            openings = Player.TRIPLES_OPENINGS,
-            endings = Player.TRIPLES_ENDINGS,
-        )
+        val result =
+            step3TripleScan(
+                candidates = listOf("mummy"),
+                seating = emptyMap(),
+                openSlots = listOf(0, 1, 2, 3, 4),
+                absent =
+                    setOf(
+                        'r',
+                        'a',
+                        'i',
+                        's',
+                        'e',
+                        'c',
+                        'l',
+                        'o',
+                        't',
+                        'h',
+                    ),
+                chantRank = chantRank,
+                openings = Player.TRIPLES_OPENINGS,
+                endings = Player.TRIPLES_ENDINGS,
+            )
         assertNull(result.hit)
         assertEquals(
             listOf(listOf(0, 1, 2), listOf(2, 3, 4)),
@@ -57,15 +67,16 @@ class TripleScanTest {
         // slots 1–2, the endings window open. TCH is
         // tried and fails before NCH fires on RANCH;
         // the openings window is never entered.
-        val result = step3TripleScan(
-            candidates = listOf("ranch", "ratty"),
-            seating = mapOf(0 to 'r', 1 to 'a'),
-            openSlots = listOf(2, 3, 4),
-            absent = setOf('i', 's', 'e'),
-            chantRank = chantRank,
-            openings = Player.TRIPLES_OPENINGS,
-            endings = Player.TRIPLES_ENDINGS,
-        )
+        val result =
+            step3TripleScan(
+                candidates = listOf("ranch", "ratty"),
+                seating = mapOf(0 to 'r', 1 to 'a'),
+                openSlots = listOf(2, 3, 4),
+                absent = setOf('i', 's', 'e'),
+                chantRank = chantRank,
+                openings = Player.TRIPLES_OPENINGS,
+                endings = Player.TRIPLES_ENDINGS,
+            )
         assertEquals("nch", result.hit?.triple)
         assertEquals("ranch", result.hit?.word)
         assertEquals(
@@ -73,7 +84,7 @@ class TripleScanTest {
                 WindowTried(
                     listOf(2, 3, 4),
                     listOf(TriedTriple("tch", dead = false)),
-                )
+                ),
             ),
             result.tried,
         )

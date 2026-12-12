@@ -50,9 +50,11 @@ private val backfillStart: String =
     System.getenv("WORDLE_BACKFILL_START") ?: "2026-02-17"
 
 private const val REQUEST_TIMEOUT_MS = 20_000L
+
 // Seconds between daily-solution requests, as a polite rate limit.
 private const val POLITE_DELAY_MS = 200L
 private val LA_TZ: ZoneId = ZoneId.of("America/Los_Angeles")
+
 // Sanity floor for the guess list.
 private const val MIN_GUESSES = 10_000
 private const val USER_AGENT =
@@ -65,29 +67,41 @@ const val OBSERVED_FILE = "answers_observed.json"
 const val META_FILE = "wordlists.meta.json"
 
 /** A refresh failure, with a one-line remediation hint. */
-sealed class WordleRefreshError(message: String) : Exception(message) {
+sealed class WordleRefreshError(
+    message: String,
+) : Exception(message) {
     open fun label(): String = "refresh failure"
+
     open val hint: String =
         "set WORDLE_STALE_OK=1 to proceed on stale data anyway."
 }
 
-class NetworkError(message: String) : WordleRefreshError(message) {
+class NetworkError(
+    message: String,
+) : WordleRefreshError(message) {
     override fun label(): String = "network failure"
+
     override val hint: String =
         "check the network/proxy, then retry; " +
             "or set WORDLE_STALE_OK=1 to proceed on stale data anyway."
 }
 
-class BundleFormatError(message: String) : WordleRefreshError(message) {
+class BundleFormatError(
+    message: String,
+) : WordleRefreshError(message) {
     override fun label(): String = "NYT bundle format change"
+
     override val hint: String =
         "the NYT changed their bundle format -- the guess-list " +
             "extractor in the fetch package needs updating; " +
             "or set WORDLE_STALE_OK=1 to proceed on stale data anyway."
 }
 
-class ValidationError(message: String) : WordleRefreshError(message) {
+class ValidationError(
+    message: String,
+) : WordleRefreshError(message) {
     override fun label(): String = "validation failure"
+
     override val hint: String =
         "fetched data failed sanity checks -- refusing to use it; " +
             "inspect the fetched data manually, " +
@@ -114,13 +128,14 @@ data class RefreshSummary(
     val changed: Boolean,
 )
 
-private fun newClient(): HttpClient = HttpClient(CIO) {
-    install(HttpTimeout) {
-        requestTimeoutMillis = REQUEST_TIMEOUT_MS
-        connectTimeoutMillis = REQUEST_TIMEOUT_MS
-        socketTimeoutMillis = REQUEST_TIMEOUT_MS
+private fun newClient(): HttpClient =
+    HttpClient(CIO) {
+        install(HttpTimeout) {
+            requestTimeoutMillis = REQUEST_TIMEOUT_MS
+            connectTimeoutMillis = REQUEST_TIMEOUT_MS
+            socketTimeoutMillis = REQUEST_TIMEOUT_MS
+        }
     }
-}
 
 /**
  * GET [url] for [what]. Transport problems are logged with
@@ -141,11 +156,15 @@ private suspend fun fetchOrThrow(
     } catch (e: IOException) {
         System.err.println(
             "  (fetch of $what failed: " +
-                "${e::class.simpleName}: ${e.message})")
+                "${e::class.simpleName}: ${e.message})",
+        )
         throw NetworkError("could not fetch $what: ${e.message}")
     }
 
-private data class Solution(val word: String?, val daysSinceLaunch: Int?)
+private data class Solution(
+    val word: String?,
+    val daysSinceLaunch: Int?,
+)
 
 /** One day's solution, or null when not published yet (HTTP 404). */
 private suspend fun fetchSolution(
@@ -156,8 +175,7 @@ private suspend fun fetchSolution(
     val resp = fetchOrThrow(client, url, "solution for $dateIso")
     if (resp.status.value == 404) return null
     if (resp.status.value != 200) {
-        throw NetworkError(
-            "solution endpoint returned HTTP ${resp.status.value} for $dateIso")
+        throw NetworkError("solution endpoint returned HTTP ${resp.status.value} for $dateIso")
     }
     val data = Json.parseToJsonElement(resp.bodyAsText()).jsonObject
     return Solution(
@@ -180,8 +198,11 @@ private val quotedWordRegex = Regex(""""([a-z]{5})"""")
 fun findWordArrays(jsText: String): List<List<String>> {
     val candidates = mutableListOf<List<String>>()
     for (match in wordArrayRegex.findAll(jsText)) {
-        val words = quotedWordRegex.findAll(match.value)
-            .map { it.groupValues[1] }.toList()
+        val words =
+            quotedWordRegex
+                .findAll(match.value)
+                .map { it.groupValues[1] }
+                .toList()
         if (words.size >= 20) {
             candidates.add(words.distinct())
         }
@@ -191,15 +212,23 @@ fun findWordArrays(jsText: String): List<List<String>> {
     return uniqueLists.sortedByDescending { it.size }
 }
 
-private val jsonPretty = Json { prettyPrint = true; prettyPrintIndent = "  " }
+private val jsonPretty =
+    Json {
+        prettyPrint = true
+        prettyPrintIndent = "  "
+    }
 
-private fun atomicWrite(path: Path, content: String) {
-    val tmp = Files.createTempFile(
-        path.parent ?: Path.of("."), ".tmp-", null)
+private fun atomicWrite(
+    path: Path,
+    content: String,
+) {
+    val tmp =
+        Files.createTempFile(path.parent ?: Path.of("."), ".tmp-", null)
     try {
         Files.writeString(tmp, content)
         Files.move(
-            tmp, path,
+            tmp,
+            path,
             StandardCopyOption.ATOMIC_MOVE,
             StandardCopyOption.REPLACE_EXISTING,
         )
@@ -209,9 +238,18 @@ private fun atomicWrite(path: Path, content: String) {
     }
 }
 
-private fun atomicWriteJson(path: Path, element: kotlinx.serialization.json.JsonElement) {
-    atomicWrite(path, jsonPretty.encodeToString(
-        kotlinx.serialization.json.JsonElement.serializer(), element) + "\n")
+private fun atomicWriteJson(
+    path: Path,
+    element: kotlinx.serialization.json.JsonElement,
+) {
+    atomicWrite(
+        path,
+        jsonPretty.encodeToString(
+            kotlinx.serialization.json.JsonElement
+                .serializer(),
+            element,
+        ) + "\n",
+    )
 }
 
 private data class CurrentLists(
@@ -225,18 +263,35 @@ private fun loadCurrent(repoRoot: Path): CurrentLists {
     val guessesPath = repoRoot.resolve(GUESSES_FILE)
     val answersPath = repoRoot.resolve(ANSWERS_FILE)
     val observedPath = repoRoot.resolve(OBSERVED_FILE)
-    val guesses = if (Files.exists(guessesPath)) {
-        Json.parseToJsonElement(Files.readString(guessesPath))
-            .jsonArray.map { it.jsonPrimitive.content }.toSet()
-    } else emptySet()
-    val answers = if (Files.exists(answersPath)) {
-        Files.readAllLines(answersPath)
-            .map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-    } else emptySet()
-    val observed = if (Files.exists(observedPath)) {
-        Json.parseToJsonElement(Files.readString(observedPath))
-            .jsonObject.mapValues { it.value.jsonPrimitive.content }
-    } else emptyMap()
+    val guesses =
+        if (Files.exists(guessesPath)) {
+            Json
+                .parseToJsonElement(Files.readString(guessesPath))
+                .jsonArray
+                .map { it.jsonPrimitive.content }
+                .toSet()
+        } else {
+            emptySet()
+        }
+    val answers =
+        if (Files.exists(answersPath)) {
+            Files
+                .readAllLines(answersPath)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .toSet()
+        } else {
+            emptySet()
+        }
+    val observed =
+        if (Files.exists(observedPath)) {
+            Json
+                .parseToJsonElement(Files.readString(observedPath))
+                .jsonObject
+                .mapValues { it.value.jsonPrimitive.content }
+        } else {
+            emptyMap()
+        }
     return CurrentLists(guesses, answers, observed)
 }
 
@@ -246,31 +301,35 @@ suspend fun refreshGuesses(repoRoot: Path): GuessesSummary {
     try {
         val pageResp = fetchOrThrow(client, wordleUrl, wordleUrl)
         if (pageResp.status.value != 200) {
-            throw NetworkError(
-                "NYT Wordle page returned HTTP ${pageResp.status.value}")
+            throw NetworkError("NYT Wordle page returned HTTP ${pageResp.status.value}")
         }
         val html = pageResp.bodyAsText()
         val base = "https://www.nytimes.com"
-        val scriptUrls = scriptSrcRegex.findAll(html)
-            .map { it.groupValues[1] }
-            .filter { it.isNotEmpty() }
-            .map { src ->
-                if (src.startsWith("http://") || src.startsWith("https://") ||
-                    src.startsWith("file://")
-                ) src else base + src
-            }
-            .toList()
+        val scriptUrls =
+            scriptSrcRegex
+                .findAll(html)
+                .map { it.groupValues[1] }
+                .filter { it.isNotEmpty() }
+                .map { src ->
+                    if (src.startsWith("http://") || src.startsWith("https://") ||
+                        src.startsWith("file://")
+                    ) {
+                        src
+                    } else {
+                        base + src
+                    }
+                }.toList()
         if (scriptUrls.isEmpty()) {
             throw BundleFormatError(
                 "no <script src=...> tags found on the NYT Wordle page; " +
-                    "the page structure may have changed")
+                    "the page structure may have changed",
+            )
         }
         val candidates = mutableListOf<List<String>>()
         for (url in scriptUrls) {
             val resp = fetchOrThrow(client, url, url)
             if (resp.status.value != 200) {
-                throw NetworkError(
-                    "script returned HTTP ${resp.status.value}")
+                throw NetworkError("script returned HTTP ${resp.status.value}")
             }
             // A script whose body cannot be read is an expected
             // I/O failure: log it with its cause and skip just
@@ -278,44 +337,51 @@ suspend fun refreshGuesses(repoRoot: Path): GuessesSummary {
             // cancellation, a format surprise — fails the whole
             // refresh loudly rather than silently degrading to a
             // partial candidate set.
-            val arrays = try {
-                findWordArrays(resp.bodyAsText())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: IOException) {
-                System.err.println(
-                    "  (skipping script $url, read failed: " +
-                        "${e::class.simpleName}: ${e.message})")
-                continue
-            }
+            val arrays =
+                try {
+                    findWordArrays(resp.bodyAsText())
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: IOException) {
+                    System.err.println(
+                        "  (skipping script $url, read failed: " +
+                            "${e::class.simpleName}: ${e.message})",
+                    )
+                    continue
+                }
             candidates.addAll(arrays)
         }
         if (candidates.isEmpty()) {
             throw BundleFormatError(
                 "could not identify the valid-guess word array in the " +
-                    "NYT bundle; the bundle format may have changed")
+                    "NYT bundle; the bundle format may have changed",
+            )
         }
         val guesses = candidates.maxByOrNull { it.size }!!
-        val okWords = guesses.all {
-            it.length == 5 && it.all { c -> c.isLetter() } && it == it.lowercase()
-        }
+        val okWords =
+            guesses.all {
+                it.length == 5 && it.all { c -> c.isLetter() } && it == it.lowercase()
+            }
         if (!okWords) {
             throw ValidationError("guess list contains malformed words")
         }
         if (guesses.size < MIN_GUESSES) {
             throw ValidationError(
                 "guess list has ${guesses.size} words, below sanity " +
-                    "floor $MIN_GUESSES")
+                    "floor $MIN_GUESSES",
+            )
         }
         val old = loadCurrent(repoRoot).guesses
         val added = (guesses.toSet() - old).sorted()
         val removed = (old - guesses.toSet()).sorted()
         val changed = added.isNotEmpty() || removed.isNotEmpty()
         if (changed) {
-            val array = kotlinx.serialization.json.JsonArray(
-                guesses.sorted().map {
-                    kotlinx.serialization.json.JsonPrimitive(it)
-                })
+            val array =
+                kotlinx.serialization.json.JsonArray(
+                    guesses.sorted().map {
+                        kotlinx.serialization.json.JsonPrimitive(it)
+                    },
+                )
             atomicWriteJson(repoRoot.resolve(GUESSES_FILE), array)
         }
         return GuessesSummary(added, removed, changed, guesses.size)
@@ -334,11 +400,12 @@ suspend fun refreshAnswers(repoRoot: Path): AnswersSummary {
     val answers = current.answers.toMutableSet()
     val observed = current.observed.toMutableMap()
 
-    val start: LocalDate = if (observed.isNotEmpty()) {
-        LocalDate.parse(observed.values.maxOrNull()!!).plusDays(1)
-    } else {
-        LocalDate.parse(backfillStart)
-    }
+    val start: LocalDate =
+        if (observed.isNotEmpty()) {
+            LocalDate.parse(observed.values.maxOrNull()!!).plusDays(1)
+        } else {
+            LocalDate.parse(backfillStart)
+        }
     val today = LocalDate.now(LA_TZ)
 
     val added = mutableListOf<Pair<String, String>>()
@@ -351,8 +418,7 @@ suspend fun refreshAnswers(repoRoot: Path): AnswersSummary {
             val dateIso = date.toString()
             val solution = fetchSolution(client, dateIso)
             if (solution == null) {
-                System.err.println(
-                    "  (no solution published yet for $dateIso; skipping)")
+                System.err.println("  (no solution published yet for $dateIso; skipping)")
                 date = date.plusDays(1)
                 continue
             }
@@ -361,14 +427,14 @@ suspend fun refreshAnswers(repoRoot: Path): AnswersSummary {
             if (word == null || word.length != 5 ||
                 !word.all { it.isLetter() } || word != word.lowercase()
             ) {
-                throw ValidationError(
-                    "solution for $dateIso is malformed: $word")
+                throw ValidationError("solution for $dateIso is malformed: $word")
             }
             val n = solution.daysSinceLaunch
             if (expectedN != null && n != expectedN) {
                 throw ValidationError(
                     "days_since_launch discontinuity at $dateIso: " +
-                        "got $n, expected $expectedN")
+                        "got $n, expected $expectedN",
+                )
             }
             expectedN = n?.plus(1)
             if (word !in answers) {
@@ -389,30 +455,36 @@ suspend fun refreshAnswers(repoRoot: Path): AnswersSummary {
             repoRoot.resolve(ANSWERS_FILE),
             answers.sorted().joinToString("") { "$it\n" },
         )
-        val obj = JsonObject(
-            observed.toSortedMap().mapValues {
-                kotlinx.serialization.json.JsonPrimitive(it.value)
-            })
+        val obj =
+            JsonObject(
+                observed.toSortedMap().mapValues {
+                    kotlinx.serialization.json.JsonPrimitive(it.value)
+                },
+            )
         atomicWriteJson(repoRoot.resolve(OBSERVED_FILE), obj)
     }
     return AnswersSummary(added, checked, changed, answers.size)
 }
 
 fun writeMeta(repoRoot: Path) {
-    val fetchedAt = OffsetDateTime.now(ZoneOffset.UTC)
-        .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-    val meta = JsonObject(
-        mapOf(
-            "fetched_at" to kotlinx.serialization.json.JsonPrimitive(fetchedAt),
-            "sources" to JsonObject(
-                mapOf(
-                    "guesses" to kotlinx.serialization.json.JsonPrimitive(wordleUrl),
-                    "answers" to kotlinx.serialization.json.JsonPrimitive(
-                        solutionUrlTemplate),
-                )
+    val fetchedAt =
+        OffsetDateTime
+            .now(ZoneOffset.UTC)
+            .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+    val meta =
+        JsonObject(
+            mapOf(
+                "fetched_at" to kotlinx.serialization.json.JsonPrimitive(fetchedAt),
+                "sources" to
+                    JsonObject(
+                        mapOf(
+                            "guesses" to kotlinx.serialization.json.JsonPrimitive(wordleUrl),
+                            "answers" to
+                                kotlinx.serialization.json.JsonPrimitive(solutionUrlTemplate),
+                        ),
+                    ),
             ),
         )
-    )
     atomicWriteJson(repoRoot.resolve(META_FILE), meta)
 }
 
@@ -426,7 +498,10 @@ suspend fun refreshAll(repoRoot: Path): RefreshSummary {
 
 /** A refresh attempt's outcome, classified for loud reporting. */
 sealed interface RefreshOutcome {
-    data class Ok(val summary: RefreshSummary) : RefreshOutcome
+    data class Ok(
+        val summary: RefreshSummary,
+    ) : RefreshOutcome
+
     data class Failed(
         val label: String,
         val detail: String?,
@@ -448,12 +523,10 @@ suspend fun attemptRefresh(repoRoot: Path): RefreshOutcome =
     } catch (e: CancellationException) {
         throw e
     } catch (e: WordleRefreshError) {
-        System.err.println(
-            "refresh failed: ${e::class.simpleName}: ${e.message}")
+        System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}")
         RefreshOutcome.Failed(e.label(), e.message, e.hint)
     } catch (e: Exception) {
-        System.err.println(
-            "refresh failed: ${e::class.simpleName}: ${e.message}")
+        System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}")
         RefreshOutcome.Failed(
             "unexpected error",
             "${e::class.simpleName}: ${e.message}",

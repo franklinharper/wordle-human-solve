@@ -83,15 +83,21 @@ class Player(
         chantOrder.mapIndexed { index, ch -> ch to index }.toMap()
 
     /** Words from [words] consistent with the board state. */
-    private fun fits(state: KnowledgeState, words: List<Word>): List<Word> =
-        words.filter { legal(it.value, state) }
+    private fun fits(
+        state: KnowledgeState,
+        words: List<Word>,
+    ): List<Word> = words.filter { legal(it.value, state) }
 
-    private fun matches(word: Word, fixed: Map<Int, Char>): Boolean =
-        fixed.all { (slot, ch) -> word[slot] == ch }
+    private fun matches(
+        word: Word,
+        fixed: Map<Int, Char>,
+    ): Boolean = fixed.all { (slot, ch) -> word[slot] == ch }
 
     /** Lexicographic key: the word's letters at [slots], by chant rank. */
-    private fun surfaceKey(word: Word, slots: List<Int>): List<Int> =
-        slots.map { chantRank.getValue(word[it]) }
+    private fun surfaceKey(
+        word: Word,
+        slots: List<Int>,
+    ): List<Int> = slots.map { chantRank.getValue(word[it]) }
 
     /** Surface order over [slots]: lexicographic by chant rank. */
     private fun surfaceComparator(slots: List<Int>): Comparator<Word> =
@@ -106,16 +112,19 @@ class Player(
             result
         }
 
-    private fun surfaceFirst(words: List<Word>, slots: List<Int>): Word =
-        words.minWithOrNull(surfaceComparator(slots))!!
+    private fun surfaceFirst(
+        words: List<Word>,
+        slots: List<Int>,
+    ): Word = words.minWithOrNull(surfaceComparator(slots))!!
 
     fun play(answer: Word): Result {
         val played = mutableListOf<Word>()
+
         fun record(guess: Word): Boolean {
             played += guess
             trace(
                 "  → ${guess.value.uppercase()} → " +
-                    feedbackString(guess.value, answer.value)
+                    feedbackString(guess.value, answer.value),
             )
             return guess == answer
         }
@@ -136,24 +145,31 @@ class Player(
             val state = knowledge(answer.value, played.map { it.value })
             trace("Guess $turn:")
             trace("  state: ${describe(state, played)}")
-            val guess = chooseGuess(state, played)
-                ?: return Result(played, won = false, stall = "no step produced a word")
+            val guess =
+                chooseGuess(state, played)
+                    ?: return Result(played, won = false, stall = "no step produced a word")
             if (record(guess)) return Result(played, won = true)
         }
         return Result(played, won = false)
     }
 
-    private fun describe(state: KnowledgeState, played: List<Word>): String {
+    private fun describe(
+        state: KnowledgeState,
+        played: List<Word>,
+    ): String {
         val parts = mutableListOf<String>()
         if (state.greens.isNotEmpty()) {
-            parts += "green " + state.greens.entries.sortedBy { it.key }
-                .joinToString(" ") { "${it.value}@${it.key + 1}" }
+            parts += "green " +
+                state.greens.entries
+                    .sortedBy { it.key }
+                    .joinToString(" ") { "${it.value}@${it.key + 1}" }
         }
         val floating = floatingLetters(state.greens, state.minCounts, state.yellowForbidden)
         if (floating.isNotEmpty()) {
-            parts += "floating " + floating.entries.joinToString(" ") { (ch, slots) ->
-                "$ch@{${slots.joinToString(",") { (it + 1).toString() }}}"
-            }
+            parts += "floating " +
+                floating.entries.joinToString(" ") { (ch, slots) ->
+                    "$ch@{${slots.joinToString(",") { (it + 1).toString() }}}"
+                }
         }
         val caps = state.caps.filterValues { it > 0 }
         if (caps.isNotEmpty()) {
@@ -185,26 +201,34 @@ class Player(
             return emptyMap()
         }
         val seenOrder = played.joinToString("") { it.value }
-        val letters = floating.keys.sortedWith(
-            compareBy(
-                { floating.getValue(it).size },
-                { seenOrder.indexOf(it) },
+        val letters =
+            floating.keys.sortedWith(
+                compareBy(
+                    { floating.getValue(it).size },
+                    { seenOrder.indexOf(it) },
+                ),
             )
-        )
         trace(
-            "  Step 1: floaters " + letters.joinToString(" ") { ch ->
-                "$ch@{${floating.getValue(ch).joinToString(",") { (it + 1).toString() }}}"
-            }
+            "  Step 1: floaters " +
+                letters.joinToString(" ") { ch ->
+                    "$ch@{${floating.getValue(ch).joinToString(",") { (it + 1).toString() }}}"
+                },
         )
         // Expand to one unit per unpinned copy.
         val units = mutableListOf<Char>()
         for (ch in letters) {
-            val unpinned = state.minCounts.getValue(ch) -
-                state.greens.values.count { it == ch }
+            val unpinned =
+                state.minCounts.getValue(ch) -
+                    state.greens.values.count { it == ch }
             repeat(unpinned) { units += ch }
         }
         var attempts = 0
-        fun dfs(unit: Int, used: Set<Int>, placed: Map<Int, Char>): Map<Int, Char>? {
+
+        fun dfs(
+            unit: Int,
+            used: Set<Int>,
+            placed: Map<Int, Char>,
+        ): Map<Int, Char>? {
             if (unit == units.size) {
                 attempts++
                 return if (completions.any { matches(it, placed) }) placed else null
@@ -217,23 +241,31 @@ class Player(
             }
             return null
         }
-        val seating = dfs(0, emptySet(), emptyMap())
-            ?: error("no feasible seating though completions exist — a bug")
+        val seating =
+            dfs(0, emptySet(), emptyMap())
+                ?: error("no feasible seating though completions exist — a bug")
         if (attempts > 1) {
             trace("  Step 1: $attempts seatings tried (dead ends backtracked)")
         }
         trace(
-            "  Step 1: seat " + seating.entries.sortedBy { it.key }
-                .joinToString(" ") { "${it.value}@${it.key + 1}" } +
-                "; frame ${frame(state, seating)}"
+            "  Step 1: seat " +
+                seating.entries
+                    .sortedBy { it.key }
+                    .joinToString(" ") { "${it.value}@${it.key + 1}" } +
+                "; frame ${frame(state, seating)}",
         )
         return seating
     }
 
-    private fun frame(state: KnowledgeState, fixed: Map<Int, Char>): String =
-        (0..4).map { slot ->
-            fixed[slot] ?: state.greens[slot] ?: '_'
-        }.joinToString("").uppercase()
+    private fun frame(
+        state: KnowledgeState,
+        fixed: Map<Int, Char>,
+    ): String =
+        (0..4)
+            .map { slot ->
+                fixed[slot] ?: state.greens[slot] ?: '_'
+            }.joinToString("")
+            .uppercase()
 
     /**
      * Letters of the word not yet seen green or yellow:
@@ -241,10 +273,12 @@ class Player(
      * Step 2's gate — a board count, not a dictionary
      * count (Frank, 2026-12-02).
      */
-    private fun unknownCount(state: KnowledgeState): Int =
-        5 - state.minCounts.values.sum()
+    private fun unknownCount(state: KnowledgeState): Int = 5 - state.minCounts.values.sum()
 
-    private fun chooseGuess(state: KnowledgeState, played: List<Word>): Word? {
+    private fun chooseGuess(
+        state: KnowledgeState,
+        played: List<Word>,
+    ): Word? {
         val poolFits = fits(state, pool)
         val guessFits = fits(state, guesses)
         val escape = poolFits.isEmpty()
@@ -303,22 +337,25 @@ class Player(
         // core.step3TripleScan (review F1). Every
         // window the scan entered is traced, hit or
         // miss (2026-12-05 review F1).
-        val result = step3TripleScan(
-            candidates = candidates.map { it.value },
-            seating = seating,
-            openSlots = openSlots,
-            absent = state.absent,
-            chantRank = chantRank,
-            openings = TRIPLES_OPENINGS,
-            endings = TRIPLES_ENDINGS,
-        )
+        val result =
+            step3TripleScan(
+                candidates = candidates.map { it.value },
+                seating = seating,
+                openSlots = openSlots,
+                absent = state.absent,
+                chantRank = chantRank,
+                openings = TRIPLES_OPENINGS,
+                endings = TRIPLES_ENDINGS,
+            )
         for (windowTried in result.tried) {
-            val tried = windowTried.tried.joinToString(" ") {
-                it.triple.uppercase() + "✗" + if (it.dead) "d" else ""
-            }
-            val hit = result.hit?.takeIf {
-                it.window == windowTried.window
-            }
+            val tried =
+                windowTried.tried.joinToString(" ") {
+                    it.triple.uppercase() + "✗" + if (it.dead) "d" else ""
+                }
+            val hit =
+                result.hit?.takeIf {
+                    it.window == windowTried.window
+                }
             if (hit != null) {
                 trace(
                     "  Step 3: triple scan:" +
@@ -333,7 +370,12 @@ class Player(
         val tested = played.flatMap { it.value.toList() }.toSet()
         val fresh = chantOrder.filter { it !in tested }
         val loopOrder = fresh + chantOrder.filter { it in tested }
-        fun walk(slotIndex: Int, cands: List<Word>, prefix: String): Word? {
+
+        fun walk(
+            slotIndex: Int,
+            cands: List<Word>,
+            prefix: String,
+        ): Word? {
             if (slotIndex == openSlots.size) return cands.firstOrNull()
             val slot = openSlots[slotIndex]
             val tried = mutableListOf<String>()
@@ -356,13 +398,16 @@ class Player(
     }
 
     /** Step 5 — completions pictured: play the first that surfaces. */
-    private fun step5(completions: List<Word>, openSlots: List<Int>): Word? {
+    private fun step5(
+        completions: List<Word>,
+        openSlots: List<Int>,
+    ): Word? {
         if (completions.isEmpty()) return null
         val ordered = completions.sortedWith(surfaceComparator(openSlots))
         trace(
             "  Step 5: completions in surface order: " +
                 ordered.joinToString(", ") { it.value.uppercase() } +
-                " → play the first"
+                " → play the first",
         )
         return ordered.first()
     }
@@ -387,11 +432,12 @@ class Player(
         var open = openSlots
         // Middle doubles first.
         for ((a, b) in listOf(1 to 2, 2 to 3)) {
-            val pinnedSlot = when {
-                state.greens[a] in MIDDLE_DOUBLE_LETTERS && b in open -> a
-                state.greens[b] in MIDDLE_DOUBLE_LETTERS && a in open -> b
-                else -> null
-            }
+            val pinnedSlot =
+                when {
+                    state.greens[a] in MIDDLE_DOUBLE_LETTERS && b in open -> a
+                    state.greens[b] in MIDDLE_DOUBLE_LETTERS && a in open -> b
+                    else -> null
+                }
             if (pinnedSlot != null) {
                 val letter = state.greens.getValue(pinnedSlot)
                 val openSlot = if (pinnedSlot == a) b else a
@@ -399,22 +445,23 @@ class Player(
                 if (hits.isNotEmpty()) {
                     trace(
                         "  Step 4: middle double — ${letter.uppercase()} pinned " +
-                            "at ${pinnedSlot + 1}, try the double at ${openSlot + 1}"
+                            "at ${pinnedSlot + 1}, try the double at ${openSlot + 1}",
                     )
                     return surfaceFirst(hits, open)
                 }
                 trace(
                     "  Step 4: middle double ${letter.uppercase()}@${openSlot + 1} " +
-                        "pronounces nothing — move on"
+                        "pronounces nothing — move on",
                 )
             }
         }
         // Y cues on sight (strategy.md, Words ending in Y).
         if (4 in open) {
             val vowelAt4 = state.greens[3] in VOWELS
-            val icy = state.greens[2] in VOWELS &&
-                state.greens[3] != null &&
-                state.greens[3] !in VOWELS
+            val icy =
+                state.greens[2] in VOWELS &&
+                    state.greens[3] != null &&
+                    state.greens[3] !in VOWELS
             if (vowelAt4 || icy) {
                 if (scans.any { it[4] == 'y' }) {
                     trace("  Step 4: Y cue on sight → audition Y@5: a word fits")
@@ -434,19 +481,21 @@ class Player(
                 runs += listOf(slot)
             }
         }
-        val run = runs.maxWithOrNull(
-            compareBy({ it.size }, { -it.first() })
-        ) ?: emptyList()
+        val run =
+            runs.maxWithOrNull(
+                compareBy({ it.size }, { -it.first() }),
+            ) ?: emptyList()
         if (run.isNotEmpty()) {
             val slotList = run.joinToString(",") { (it + 1).toString() }
             trace("  Step 4: largest open run is ${run.size} (slots $slotList)")
         }
-        val word = when (run.size) {
-            3 -> tripleScan(state, run, scans, open)
-            2 -> pairScanWithY(state, run, scans, open)
-            1 -> oneGapScan(state, run.single(), scans, open)
-            else -> null
-        }
+        val word =
+            when (run.size) {
+                3 -> tripleScan(state, run, scans, open)
+                2 -> pairScanWithY(state, run, scans, open)
+                1 -> oneGapScan(state, run.single(), scans, open)
+                else -> null
+            }
         if (word != null) return word
         // The document's tail: no scan produced a word → chant, slot by slot.
         for (slot in open) {
@@ -481,17 +530,19 @@ class Player(
         // review F2); only the middle-triple search
         // above stays local.
         val triples = if (run.first() == 0) TRIPLES_OPENINGS else TRIPLES_ENDINGS
-        val outcome = tripleScanWindow(
-            window = run,
-            triples = triples,
-            candidates = scans.map { it.value },
-            openSlots = open,
-            absent = state.absent,
-            chantRank = chantRank,
-        )
-        val tried = outcome.windowTried.tried.joinToString(" ") {
-            it.triple.uppercase() + "✗" + if (it.dead) "d" else ""
-        }
+        val outcome =
+            tripleScanWindow(
+                window = run,
+                triples = triples,
+                candidates = scans.map { it.value },
+                openSlots = open,
+                absent = state.absent,
+                chantRank = chantRank,
+            )
+        val tried =
+            outcome.windowTried.tried.joinToString(" ") {
+                it.triple.uppercase() + "✗" + if (it.dead) "d" else ""
+            }
         val hit = outcome.hit
         if (hit != null) {
             trace(
@@ -599,18 +650,34 @@ class Player(
         // too, as with the openings below. GHT sat
         // fifth in the old frequency order and now
         // sits seventh, after RTH and NTH.
-        val TRIPLES_ENDINGS = listOf(
-            "tch", "nch", "rch", "lch", "rth",
-            "nth", "ght", "rst", "mph", "rsh",
-        )
+        val TRIPLES_ENDINGS =
+            listOf(
+                "tch",
+                "nch",
+                "rch",
+                "lch",
+                "rth",
+                "nth",
+                "ght",
+                "rst",
+                "mph",
+                "rsh",
+            )
+
         // Alphabetical since the 2026-12-02 deck grill:
         // a closed list of six is regenerated from the
         // alphabet more reliably than recalled in
         // frequency order, and the deck teaches this
         // order, so the scan runs in it too.
-        val TRIPLES_OPENINGS = listOf(
-            "scr", "shr", "spl", "spr", "str", "thr",
-        )
+        val TRIPLES_OPENINGS =
+            listOf(
+                "scr",
+                "shr",
+                "spl",
+                "spr",
+                "str",
+                "thr",
+            )
 
         /**
          * The unified pair table — the single source;
@@ -620,33 +687,34 @@ class Player(
          * order at scan time), each head's seconds in
          * pooled frequency order.
          */
-        val PAIR_TABLE: Map<Char, String> = mapOf(
-            'e' to "ralnetdscpmviygfwxbk",
-            'a' to "lrnstcdimpkvbugywfzx",
-            'r' to "eaoiuytdrnsgklcmvpb",
-            'o' to "rnuotwlsdmvacpikbyfgxz",
-            't' to "ehaoryitucw",
-            'i' to "nlctdsregmvofapxbzk",
-            'l' to "eaoyliutdkvscpm",
-            's' to "thepscalioywknum",
-            'n' to "egtkadoicynus",
-            'u' to "nsrtmleidcgapbf",
-            'c' to "harkoelutiy",
-            'y' to "eloiapm",
-            'h' to "aoeiuytr",
-            'd' to "eyrioagdul",
-            'p' to "eiaorluythps",
-            'm' to "aeoipubym",
-            'g' to "eraoulhiyng",
-            'b' to "elroauiyb",
-            'f' to "lierfotauy",
-            'k' to "eyina",
-            'w' to "eiaohnrld",
-            'v' to "eioay",
-            'z' to "eyz",
-            'x' to "iet",
-            'q' to "u",
-            'j' to "oue",
-        )
+        val PAIR_TABLE: Map<Char, String> =
+            mapOf(
+                'e' to "ralnetdscpmviygfwxbk",
+                'a' to "lrnstcdimpkvbugywfzx",
+                'r' to "eaoiuytdrnsgklcmvpb",
+                'o' to "rnuotwlsdmvacpikbyfgxz",
+                't' to "ehaoryitucw",
+                'i' to "nlctdsregmvofapxbzk",
+                'l' to "eaoyliutdkvscpm",
+                's' to "thepscalioywknum",
+                'n' to "egtkadoicynus",
+                'u' to "nsrtmleidcgapbf",
+                'c' to "harkoelutiy",
+                'y' to "eloiapm",
+                'h' to "aoeiuytr",
+                'd' to "eyrioagdul",
+                'p' to "eiaorluythps",
+                'm' to "aeoipubym",
+                'g' to "eraoulhiyng",
+                'b' to "elroauiyb",
+                'f' to "lierfotauy",
+                'k' to "eyina",
+                'w' to "eiaohnrld",
+                'v' to "eioay",
+                'z' to "eyz",
+                'x' to "iet",
+                'q' to "u",
+                'j' to "oue",
+            )
     }
 }

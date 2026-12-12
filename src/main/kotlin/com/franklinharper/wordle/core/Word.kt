@@ -7,7 +7,9 @@ package com.franklinharper.wordle.core
  * Python code allowed are compile errors here.
  */
 @JvmInline
-value class Word(val value: String) {
+value class Word(
+    val value: String,
+) {
     init {
         require(value.length == 5 && value.all { it in 'a'..'z' }) {
             "not a wordle word: '$value'"

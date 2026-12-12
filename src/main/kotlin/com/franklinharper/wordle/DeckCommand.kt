@@ -15,8 +15,7 @@ import java.nio.file.Files
 
 /** Build the Wordle Anki deck (wordle.apkg) in the repo root. */
 class DeckCommand : SuspendingCliktCommand(name = "deck") {
-    override fun help(context: Context): String =
-        "Generate the Wordle Anki deck (wordle.apkg)."
+    override fun help(context: Context): String = "Generate the Wordle Anki deck (wordle.apkg)."
 
     private val markdown by option(
         "--markdown",
@@ -25,18 +24,20 @@ class DeckCommand : SuspendingCliktCommand(name = "deck") {
 
     private val html by option(
         "--html",
-        help = "Also write wordle-deck.html, every card rendered " +
-            "exactly as Anki shows it, numbered for review.",
+        help =
+            "Also write wordle-deck.html, every card rendered " +
+                "exactly as Anki shows it, numbered for review.",
     ).flag()
 
     override suspend fun run() {
         val repoRoot = RepoRoot.resolve()
-        val notes = try {
-            DeckGenerator.build(repoRoot)
-        } catch (e: DeckError) {
-            System.err.println(e.message)
-            throw ProgramResult(1)
-        }
+        val notes =
+            try {
+                DeckGenerator.build(repoRoot)
+            } catch (e: DeckError) {
+                System.err.println(e.message)
+                throw ProgramResult(1)
+            }
         writeApkg(notes, repoRoot.resolve("wordle.apkg"))
         println("Wrote wordle.apkg: ${notes.size} cards in deck 'Wordle'")
         if (markdown) {

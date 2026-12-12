@@ -16,8 +16,7 @@ import kotlin.math.log2
  * principle, and the top opening words by expected information.
  */
 class AnalysisCommand : SuspendingCliktCommand(name = "analysis") {
-    override fun help(context: Context): String =
-        "Letter-frequency report and top opening words over the answer list."
+    override fun help(context: Context): String = "Letter-frequency report and top opening words over the answer list."
 
     override suspend fun run() {
         val repoRoot = RepoRoot.resolve()
@@ -43,20 +42,24 @@ class AnalysisCommand : SuspendingCliktCommand(name = "analysis") {
 
         println("=== POSITIONAL FREQUENCY (top 5 letters per position) ===")
         for (i in 0..4) {
-            val top5 = posFreq[i].entries
-                .sortedByDescending { it.value }
-                .take(5)
-            val parts = top5.joinToString(", ") { (ch, count) ->
-                "%s:%.0f%%".format(Locale.US, ch, count.toDouble() / n * 100)
-            }
+            val top5 =
+                posFreq[i]
+                    .entries
+                    .sortedByDescending { it.value }
+                    .take(5)
+            val parts =
+                top5.joinToString(", ") { (ch, count) ->
+                    "%s:%.0f%%".format(Locale.US, ch, count.toDouble() / n * 100)
+                }
             println("  Position ${i + 1}: $parts")
         }
         println()
 
         println("=== 50% PRINCIPLE: Letters closest to 50% frequency ===")
         println("  (These give maximum information per letter test)")
-        val byDistance = freq.entries
-            .sortedBy { abs(it.value.toDouble() / n - 0.5) }
+        val byDistance =
+            freq.entries
+                .sortedBy { abs(it.value.toDouble() / n - 0.5) }
         for ((ch, count) in byDistance.take(10)) {
             println("  %s: %.1f%%".format(Locale.US, ch, count.toDouble() / n * 100))
         }
@@ -64,16 +67,20 @@ class AnalysisCommand : SuspendingCliktCommand(name = "analysis") {
 
         println("=== TOP OPENING WORDS (by expected information, answer-list only) ===")
         println("  Computing... (evaluating all $n answer words)")
-        val top = rankOpeningWords(answers, topN = 25) { done, total ->
-            println("  Evaluated $done/$total...")
-        }
+        val top =
+            rankOpeningWords(answers, topN = 25) { done, total ->
+                println("  Evaluated $done/$total...")
+            }
         println("  %-8s %11s %13s %11s".format("Word", "Info (bits)", "E[remaining]", "Worst case"))
         for (rank in top) {
             println(
                 "  %-8s %11.4f %13.2f %11d".format(
-                    Locale.US, rank.word, rank.info,
-                    rank.expectedRemaining, rank.worstCase,
-                )
+                    Locale.US,
+                    rank.word,
+                    rank.info,
+                    rank.expectedRemaining,
+                    rank.worstCase,
+                ),
             )
         }
     }

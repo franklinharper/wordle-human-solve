@@ -16,26 +16,29 @@ import com.franklinharper.wordle.sim.Player
  * tables are asserted against the code's TRIPLES
  * inventories at build time.
  */
-internal val tripleEndingChunks: List<List<String>> = listOf(
-    listOf("TCH", "NCH", "RCH", "LCH"),
-    listOf("RTH", "NTH"),
-    listOf("GHT"),
-    listOf("RST", "MPH", "RSH"),
-)
+internal val tripleEndingChunks: List<List<String>> =
+    listOf(
+        listOf("TCH", "NCH", "RCH", "LCH"),
+        listOf("RTH", "NTH"),
+        listOf("GHT"),
+        listOf("RST", "MPH", "RSH"),
+    )
 
 /** The family each endings chunk belongs to, in
  * chunk order — named on the first and ladder backs. */
-internal val tripleEndingFamilies: List<String> = listOf(
-    "the _CH family",
-    "the _TH family",
-    "the _HT family",
-    "the residue",
-)
+internal val tripleEndingFamilies: List<String> =
+    listOf(
+        "the _CH family",
+        "the _TH family",
+        "the _HT family",
+        "the residue",
+    )
 
-internal val tripleOpeningChunks: List<List<String>> = listOf(
-    listOf("SCR", "SHR", "SPL"),
-    listOf("SPR", "STR", "THR"),
-)
+internal val tripleOpeningChunks: List<List<String>> =
+    listOf(
+        listOf("SCR", "SHR", "SPL"),
+        listOf("SPR", "STR", "THR"),
+    )
 
 internal fun DeckBuild.buildTripleMemory() {
     // Exact-order comparisons: the code's inventories
@@ -49,7 +52,7 @@ internal fun DeckBuild.buildTripleMemory() {
         fail(
             "error: triple ending chunks spell " +
                 "${tripleEndingChunks.flatten()}, but the " +
-                "code's endings are ${Player.TRIPLES_ENDINGS}"
+                "code's endings are ${Player.TRIPLES_ENDINGS}",
         )
     }
     if (tripleOpeningChunks.flatten() !=
@@ -58,9 +61,10 @@ internal fun DeckBuild.buildTripleMemory() {
         fail(
             "error: triple opening chunks spell " +
                 "${tripleOpeningChunks.flatten()}, but the " +
-                "code's openings are ${Player.TRIPLES_OPENINGS}"
+                "code's openings are ${Player.TRIPLES_OPENINGS}",
         )
     }
+
     fun ladder(
         roleBase: String,
         chunks: List<List<String>>,
@@ -68,6 +72,7 @@ internal fun DeckBuild.buildTripleMemory() {
         families: List<String> = emptyList(),
     ) {
         val chunkText = chunks.map { it.joinToString(" ") }
+
         fun familyLine(k: Int): String =
             if (families.isNotEmpty()) {
                 promptDiv(families[k])
@@ -79,19 +84,21 @@ internal fun DeckBuild.buildTripleMemory() {
             wrap(
                 bodyDiv(
                     "What is the first chunk of the " +
-                        "triple scan $label?"
-                )
+                        "triple scan $label?",
+                ),
             ),
             wrap(
-                bodyDiv("<b>${chunkText[0]}</b>") + familyLine(0)
+                bodyDiv("<b>${chunkText[0]}</b>") + familyLine(0),
             ),
         )
         for (k in 1 until chunkText.size) {
-            val (front, back) = ladderPair(
-                chunkText, k,
-                "Triple scan $label &mdash; what's the next chunk?",
-                backSuffix = familyLine(k),
-            )
+            val (front, back) =
+                ladderPair(
+                    chunkText,
+                    k,
+                    "Triple scan $label &mdash; what's the next chunk?",
+                    backSuffix = familyLine(k),
+                )
             add("$roleBase:ladder:$k", front, back)
         }
         add(
@@ -101,7 +108,9 @@ internal fun DeckBuild.buildTripleMemory() {
         )
     }
     ladder(
-        "triplemem:endings", tripleEndingChunks, "endings",
+        "triplemem:endings",
+        tripleEndingChunks,
+        "endings",
         tripleEndingFamilies,
     )
     ladder("triplemem:openings", tripleOpeningChunks, "openings")

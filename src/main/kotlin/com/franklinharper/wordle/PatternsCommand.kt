@@ -24,10 +24,12 @@ class PatternsCommand : SuspendingCliktCommand(name = "patterns") {
             "(5 chars, '_' = wildcard), or --top-bigrams."
 
     private val patterns by argument(
-        "PATTERN", help = "Positional patterns, e.g. ___er or __re_."
+        "PATTERN",
+        help = "Positional patterns, e.g. ___er or __re_.",
     ).multiple()
     private val topBigrams by option(
-        "--top-bigrams", help = "Show the most common 2-letter combos per position."
+        "--top-bigrams",
+        help = "Show the most common 2-letter combos per position.",
     ).flag()
 
     override suspend fun run() {
@@ -42,12 +44,21 @@ class PatternsCommand : SuspendingCliktCommand(name = "patterns") {
                 println("=== MOST COMMON 2-LETTER COMBOS BY POSITION: VALID GUESSES ===")
                 printTopBigrams(lists.guesses)
             }
-            patterns.isNotEmpty() -> report(patterns)
-            else -> report(listOf("___er", "__re_"))
+
+            patterns.isNotEmpty() -> {
+                report(patterns)
+            }
+
+            else -> {
+                report(listOf("___er", "__re_"))
+            }
         }
     }
 
-    private fun report(rawPatterns: List<String>, showExamples: Int = 6) {
+    private fun report(
+        rawPatterns: List<String>,
+        showExamples: Int = 6,
+    ) {
         val lists = loadWordLists(RepoRoot.resolve())
         val answers = lists.answers
         val guesses = lists.guesses
@@ -61,9 +72,13 @@ class PatternsCommand : SuspendingCliktCommand(name = "patterns") {
             val mg = matchPattern(guesses, pat)
             println(
                 "  %-10s%12d (%4.1f%%)%9d (%4.1f%%)".format(
-                    Locale.US, raw, ma.size, ma.size.toDouble() / na * 100,
-                    mg.size, mg.size.toDouble() / ng * 100,
-                )
+                    Locale.US,
+                    raw,
+                    ma.size,
+                    ma.size.toDouble() / na * 100,
+                    mg.size,
+                    mg.size.toDouble() / ng * 100,
+                ),
             )
         }
         println()
@@ -79,13 +94,17 @@ class PatternsCommand : SuspendingCliktCommand(name = "patterns") {
         }
     }
 
-    private fun printTopBigrams(words: List<Word>, topN: Int = 10) {
+    private fun printTopBigrams(
+        words: List<Word>,
+        topN: Int = 10,
+    ) {
         val counts = positionalBigramCounts(words)
         for (i in 0..3) {
-            val pairs = counts.entries
-                .filter { it.key.first == i }
-                .sortedByDescending { it.value }
-                .take(topN)
+            val pairs =
+                counts.entries
+                    .filter { it.key.first == i }
+                    .sortedByDescending { it.value }
+                    .take(topN)
             val cells = pairs.joinToString("  ") { "${it.key.second}:${it.value}" }
             println("  Positions ${i + 1}-${i + 2}: $cells")
         }

@@ -29,19 +29,18 @@ data class PrefixState(
         get() = caps.filterValues { it == 0 }.keys
 
     val isEmpty: Boolean
-        get() = greens.isEmpty() && minCounts.isEmpty() &&
-            caps.isEmpty() && yellowForbidden.isEmpty()
+        get() =
+            greens.isEmpty() && minCounts.isEmpty() &&
+                caps.isEmpty() && yellowForbidden.isEmpty()
 
     /** Slots a further copy of [letter] could still
      *  occupy: unpinned, and not a slot where the letter
      *  already showed yellow. */
-    fun legalSlots(letter: Char): List<Int> =
-        legalSlots(greens, yellowForbidden, letter)
+    fun legalSlots(letter: Char): List<Int> = legalSlots(greens, yellowForbidden, letter)
 
     /** Letters known present with at least one copy not
      *  pinned green, mapped to that copy's legal slots. */
-    fun floating(): Map<Char, List<Int>> =
-        floatingLetters(greens, minCounts, yellowForbidden)
+    fun floating(): Map<Char, List<Int>> = floatingLetters(greens, minCounts, yellowForbidden)
 
     /** The fate of every slot, in slot order, under
      *  Frank's definition (2026-12-04): a slot is
@@ -59,11 +58,13 @@ data class PrefixState(
      *  nothing. */
     fun slotFates(): List<SlotFate> {
         val floating = floating()
-        val copies: List<Char> = floating.keys.flatMap { letter ->
-            val pinned = greens.values.count { it == letter }
-            List((minCounts[letter] ?: 0) - pinned) { letter }
-        }
+        val copies: List<Char> =
+            floating.keys.flatMap { letter ->
+                val pinned = greens.values.count { it == letter }
+                List((minCounts[letter] ?: 0) - pinned) { letter }
+            }
         val seatings = mutableListOf<Map<Int, Char>>()
+
         fun place(
             index: Int,
             used: Set<Int>,
@@ -84,8 +85,14 @@ data class PrefixState(
         return (0..4).map { slot ->
             val green = greens[slot]
             when {
-                green != null -> SlotFate.Green(green)
-                seatings.isEmpty() -> SlotFate.Open
+                green != null -> {
+                    SlotFate.Green(green)
+                }
+
+                seatings.isEmpty() -> {
+                    SlotFate.Open
+                }
+
                 else -> {
                     val alwaysSeated =
                         seatings.all { it.containsKey(slot) }
@@ -105,8 +112,14 @@ data class PrefixState(
 /** How a slot stands in a prefix state: pinned green,
  *  forced by elimination, or open (a search fills it). */
 sealed interface SlotFate {
-    data class Green(val letter: Char) : SlotFate
-    data class Forced(val letter: Char) : SlotFate
+    data class Green(
+        val letter: Char,
+    ) : SlotFate
+
+    data class Forced(
+        val letter: Char,
+    ) : SlotFate
+
     data object Open : SlotFate
 }
 
@@ -176,6 +189,7 @@ fun prefixState(
                     coloredCounts[ch] =
                         (coloredCounts[ch] ?: 0) + 1
                 }
+
                 Tile.YELLOW -> {
                     coloredCounts[ch] =
                         (coloredCounts[ch] ?: 0) + 1
@@ -183,13 +197,19 @@ fun prefixState(
                         .getOrPut(ch) { mutableSetOf() }
                         .add(i)
                 }
-                Tile.GRAY -> Unit
+
+                Tile.GRAY -> {
+                    // Gray tiles record nothing: no colored
+                    // count, no forbidden slot.
+                }
             }
         }
         for (ch in guessCounts.keys) {
-            minCounts[ch] = maxOf(
-                minCounts[ch] ?: 0, coloredCounts[ch] ?: 0
-            )
+            minCounts[ch] =
+                maxOf(
+                    minCounts[ch] ?: 0,
+                    coloredCounts[ch] ?: 0,
+                )
             if ((coloredCounts[ch] ?: 0) <
                 guessCounts.getValue(ch)
             ) {
@@ -201,7 +221,9 @@ fun prefixState(
         minCounts[ch] = caps.getValue(ch)
     }
     return PrefixState(
-        greens, minCounts, caps,
+        greens,
+        minCounts,
+        caps,
         yellowForbidden.mapValues { it.value.toSet() },
     )
 }

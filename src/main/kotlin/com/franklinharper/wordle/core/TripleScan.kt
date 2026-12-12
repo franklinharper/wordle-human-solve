@@ -26,9 +26,10 @@ package com.franklinharper.wordle.core
 fun seatedFits(
     candidates: List<String>,
     seating: Map<Int, Char>,
-): List<String> = candidates.filter { word ->
-    seating.all { (slot, ch) -> word[slot] == ch }
-}
+): List<String> =
+    candidates.filter { word ->
+        seating.all { (slot, ch) -> word[slot] == ch }
+    }
 
 /** A scan hit: the window and triple that fired,
  * and the play. */
@@ -73,19 +74,23 @@ fun tripleScanWindow(
             tried += TriedTriple(triple, dead = true)
             continue
         }
-        val hits = candidates.filter { w ->
-            window.indices.all { i -> w[window[i]] == triple[i] }
-        }
+        val hits =
+            candidates.filter { w ->
+                window.indices.all { i -> w[window[i]] == triple[i] }
+            }
         if (hits.isNotEmpty()) {
-            val word = hits.minWithOrNull { a, b ->
-                var result = 0
-                for (slot in openSlots) {
-                    result = chantRank.getValue(a[slot])
-                        .compareTo(chantRank.getValue(b[slot]))
-                    if (result != 0) break
-                }
-                result
-            }!!
+            val word =
+                hits.minWithOrNull { a, b ->
+                    var result = 0
+                    for (slot in openSlots) {
+                        result =
+                            chantRank
+                                .getValue(a[slot])
+                                .compareTo(chantRank.getValue(b[slot]))
+                        if (result != 0) break
+                    }
+                    result
+                }!!
             return WindowScan(
                 TripleScanHit(window, triple, word),
                 WindowTried(window, tried),
@@ -128,9 +133,15 @@ fun step3TripleScan(
         listOf(2, 3, 4) to endings,
     )) {
         if (!window.all { it in openSlots }) continue
-        val scan = tripleScanWindow(
-            window, triples, seated, openSlots, absent, chantRank,
-        )
+        val scan =
+            tripleScanWindow(
+                window,
+                triples,
+                seated,
+                openSlots,
+                absent,
+                chantRank,
+            )
         tried += scan.windowTried
         if (scan.hit != null) return Step3ScanResult(scan.hit, tried)
     }

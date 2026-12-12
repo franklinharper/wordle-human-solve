@@ -10,24 +10,27 @@ package com.franklinharper.wordle.deck
  * cards' own text with the HTML stripped.
  */
 
-private val TILE_SPAN = Regex(
-    """<span style="[^"]*height: 32px[^"]*background: """ +
-        """(#[0-9a-f]+)[^"]*">([A-Z])</span>"""
-)
-private val KEY_SPAN = Regex(
-    """<span style="[^"]*height: 30px[^"]*">[^<]*</span>"""
-)
+private val TILE_SPAN =
+    Regex(
+        """<span style="[^"]*height: 32px[^"]*background: """ +
+            """(#[0-9a-f]+)[^"]*">([A-Z])</span>""",
+    )
+private val KEY_SPAN =
+    Regex(
+        """<span style="[^"]*height: 30px[^"]*">[^<]*</span>""",
+    )
 private val ANY_TAG = Regex("""<[^>]+>""")
 
 // The share-square glyphs, by feedback digit. The
 // digit <-> colour side of the mapping is not
 // restated here: it derives from Render's TILE_COLORS,
 // the single source.
-private val TILE_SQUARES = mapOf(
-    2 to "🟩",
-    1 to "🟨",
-    0 to "⬛",
-)
+private val TILE_SQUARES =
+    mapOf(
+        2 to "🟩",
+        1 to "🟨",
+        0 to "⬛",
+    )
 
 private val DIGIT_BY_COLOR: Map<String, Int> =
     TILE_COLORS.entries.associate { (digit, color) -> color to digit }
@@ -35,44 +38,49 @@ private val DIGIT_BY_COLOR: Map<String, Int> =
 private const val TILE_MARK = '\u0001'
 
 private fun htmlToText(html: String): String {
-    var text = TILE_SPAN.replace(html) { m ->
-        val digit = DIGIT_BY_COLOR.getValue(m.groupValues[1])
-        "$TILE_MARK$digit${m.groupValues[2]}$TILE_MARK"
-    }
+    var text =
+        TILE_SPAN.replace(html) { m ->
+            val digit = DIGIT_BY_COLOR.getValue(m.groupValues[1])
+            "$TILE_MARK$digit${m.groupValues[2]}$TILE_MARK"
+        }
     text = KEY_SPAN.replace(text, "")
     text = text.replace("<br>", "\n")
     text = text.replace("</div>", "\n")
     text = text.replace("<b>", "**").replace("</b>", "**")
     text = ANY_TAG.replace(text, "")
-    text = text
-        .replace("&mdash;", "—")
-        .replace("&ndash;", "–")
-        .replace("&rarr;", "→")
-        .replace("&times;", "×")
-        .replace("&nbsp;", " ")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&amp;", "&")
-    val tileLine = Regex(
-        "(?:$TILE_MARK[0-9][A-Z]$TILE_MARK)+"
-    )
-    return text.lines()
+    text =
+        text
+            .replace("&mdash;", "—")
+            .replace("&ndash;", "–")
+            .replace("&rarr;", "→")
+            .replace("&times;", "×")
+            .replace("&nbsp;", " ")
+            .replace("&quot;", "\"")
+            .replace("&#39;", "'")
+            .replace("&amp;", "&")
+    val tileLine =
+        Regex(
+            "(?:$TILE_MARK[0-9][A-Z]$TILE_MARK)+",
+        )
+    return text
+        .lines()
         .map { line ->
             val trimmed = line.trim()
             if (tileLine.matches(trimmed)) {
-                val tiles = TILE_MARK.let {
-                    trimmed.split(it).filter { s -> s.isNotEmpty() }
-                }
+                val tiles =
+                    TILE_MARK.let {
+                        trimmed.split(it).filter { s -> s.isNotEmpty() }
+                    }
                 val letters = tiles.joinToString("") { it[1].toString() }
-                val squares = tiles.joinToString("") {
-                    TILE_SQUARES.getValue(it[0] - '0')
-                }
+                val squares =
+                    tiles.joinToString("") {
+                        TILE_SQUARES.getValue(it[0] - '0')
+                    }
                 "$letters  $squares"
             } else {
                 trimmed
             }
-        }
-        .filter { it.isNotEmpty() }
+        }.filter { it.isNotEmpty() }
         .joinToString("\n")
 }
 
@@ -86,14 +94,15 @@ fun deckMarkdown(notes: List<DeckNote>): String {
             "Cards are numbered in deck order — the same numbers " +
             "as the HTML review page (`--html`). Board fronts " +
             "show their tile rows; the keyboard under each board " +
-            "is omitted."
+            "is omitted.",
     )
     val families =
         LinkedHashMap<String, MutableList<Pair<Int, DeckNote>>>()
     notes.forEachIndexed { i, note ->
-        families.getOrPut(note.role.substringBefore(':')) {
-            mutableListOf()
-        }.add(i + 1 to note)
+        families
+            .getOrPut(note.role.substringBefore(':')) {
+                mutableListOf()
+            }.add(i + 1 to note)
     }
     for ((family, cards) in families) {
         out.appendLine()

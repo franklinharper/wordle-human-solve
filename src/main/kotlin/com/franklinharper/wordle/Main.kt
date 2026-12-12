@@ -18,9 +18,13 @@ suspend fun main(args: Array<String>) {
     // Print in UTF-8 on every platform: the reports use block/emoji
     // glyphs, and the JVM's default charset follows the OS locale
     // (US-ASCII under a POSIX locale would mangle them to '?').
-    System.setOut(java.io.PrintStream(
-        java.io.FileOutputStream(java.io.FileDescriptor.out), true,
-        Charsets.UTF_8))
+    System.setOut(
+        java.io.PrintStream(
+            java.io.FileOutputStream(java.io.FileDescriptor.out),
+            true,
+            Charsets.UTF_8,
+        ),
+    )
     return WordleCommand()
         .subcommands(PatternsCommand(), AnalysisCommand(), FetchCommand(), DeckCommand(), BoardCommand(), SimulateCommand())
         .main(args)

@@ -23,14 +23,15 @@ internal fun DeckBuild.buildKnowledge() {
     // drills strategy.md, whose guess-2 section is the
     // sentences themselves; the pattern -> word mapping
     // is the table family's job).
-    val sentences = listOf(
-        "The tangy olden cloth stunk." to
-            listOf("tangy", "olden", "cloth", "stunk"),
-        "The court pilot's cleats glint and float." to
-            listOf("court", "pilot", "cleat", "glint", "float"),
-        "Adorn it, deter it, lunge!" to
-            listOf("adorn", "deter", "lunge"),
-    )
+    val sentences =
+        listOf(
+            "The tangy olden cloth stunk." to
+                listOf("tangy", "olden", "cloth", "stunk"),
+            "The court pilot's cleats glint and float." to
+                listOf("court", "pilot", "cleat", "glint", "float"),
+            "Adorn it, deter it, lunge!" to
+                listOf("adorn", "deter", "lunge"),
+        )
     val tableWords = tableRows.map { it.second }.toSet()
     for ((i, sentence) in sentences.withIndex()) {
         val (text, words) = sentence
@@ -42,11 +43,12 @@ internal fun DeckBuild.buildKnowledge() {
                 fail("error: sentence '$text' does not contain '$w'")
             }
         }
-        val back = words.fold(text) { acc, w ->
-            acc.replace(Regex("(?i)\\b${Regex.escape(w)}[a-z']*")) { m ->
-                "<b>${m.value.uppercase()}</b>"
+        val back =
+            words.fold(text) { acc, w ->
+                acc.replace(Regex("(?i)\\b${Regex.escape(w)}[a-z']*")) { m ->
+                    "<b>${m.value.uppercase()}</b>"
+                }
             }
-        }
         add(
             "sentence:${i + 1}",
             wrap(bodyDiv("Recite sentence ${i + 1} of the guess-2 mnemonic.")),
@@ -66,29 +68,32 @@ internal fun DeckBuild.buildKnowledge() {
         wrap(
             bodyDiv(
                 "What is the first word of the " +
-                    "after-RAISE chant?"
-            )
+                    "after-RAISE chant?",
+            ),
         ),
         wrap(bodyDiv("<b>EARO</b>")),
     )
     for (k in 1 until chantChunks.size) {
-        val (front, back) = ladderPair(
-            chantChunks, k,
-            "What's the next word of the after-RAISE chant?",
-        )
+        val (front, back) =
+            ladderPair(
+                chantChunks,
+                k,
+                "What's the next word of the after-RAISE chant?",
+            )
         add("chant:ladder:$k", front, back)
     }
     add(
         "chant:full",
         wrap(bodyDiv("Recite the whole chant.")),
         wrap(
-            bodyDiv(chantText) + promptDiv(
-                "Every letter, in the order answers use " +
-                    "them &mdash; RAISE's five sit at their " +
-                    "frequency places, already tested by the " +
-                    "time the chant runs. Groups of " +
-                    "4-4-4-4-3-3-4."
-            )
+            bodyDiv(chantText) +
+                promptDiv(
+                    "Every letter, in the order answers use " +
+                        "them &mdash; RAISE's five sit at their " +
+                        "frequency places, already tested by the " +
+                        "time the chant runs. Groups of " +
+                        "4-4-4-4-3-3-4.",
+                ),
         ),
     )
 
@@ -101,16 +106,18 @@ internal fun DeckBuild.buildKnowledge() {
         if (answers.none { feedbackString("raise", it) == pattern }) {
             fail("error: no answer gives RAISE pattern $pattern")
         }
-        val front = wrap(
-            """<div style="margin: 6px 0;">""" +
-                tileRow("raise", pattern.map { it.digitToInt() }) +
-                "</div>" +
-                bodyDiv("What's the next guess?")
-        )
-        val back = wrap(
-            bodyDiv("<b>${word.uppercase()}</b>") +
-                promptDiv("Tests $letters")
-        )
+        val front =
+            wrap(
+                """<div style="margin: 6px 0;">""" +
+                    tileRow("raise", pattern.map { it.digitToInt() }) +
+                    "</div>" +
+                    bodyDiv("What's the next guess?"),
+            )
+        val back =
+            wrap(
+                bodyDiv("<b>${word.uppercase()}</b>") +
+                    promptDiv("Tests $letters"),
+            )
         add("guess2:$pattern", front, back)
     }
 
@@ -123,13 +130,14 @@ internal fun DeckBuild.buildKnowledge() {
         if (tableRows.any { it.first == pattern }) {
             fail(
                 "error: guess2:untabled: pattern $pattern " +
-                    "is one of the twelve after all"
+                    "is one of the twelve after all",
             )
         }
         add(
             "guess2:untabled",
             boardFront(
-                answer, listOf("raise"),
+                answer,
+                listOf("raise"),
                 "RAISE gives this pattern. " +
                     "What's the guess-2 move?",
             ),
@@ -138,8 +146,8 @@ internal fun DeckBuild.buildKnowledge() {
                     promptDiv(
                         "Pattern $pattern isn't one of the " +
                             "twelve. Go to the Guesses 3–6 " +
-                            "procedure, starting at guess 2."
-                    )
+                            "procedure, starting at guess 2.",
+                    ),
             ),
         )
     }
@@ -156,20 +164,22 @@ internal fun DeckBuild.buildKnowledge() {
     // U never do. Consonants double there freely
     // (ABBEY, ALLAY) — the fact is not about them, and
     // the card must not claim it is.
-    val badMiddle = answers.filter { w ->
-        (w[1] == w[2] && w[1] in "aiu") ||
-            (w[2] == w[3] && w[2] in "aiu")
-    }
+    val badMiddle =
+        answers.filter { w ->
+            (w[1] == w[2] && w[1] in "aiu") ||
+                (w[2] == w[3] && w[2] in "aiu")
+        }
     if (badMiddle.isNotEmpty()) {
         fail(
             "error: answers double A, I or U across the " +
-                "middle: ${badMiddle.take(3)}"
+                "middle: ${badMiddle.take(3)}",
         )
     }
-    val eoMiddle = answers.count { w ->
-        (w[1] == w[2] && w[1] in "eo") ||
-            (w[2] == w[3] && w[2] in "eo")
-    }
+    val eoMiddle =
+        answers.count { w ->
+            (w[1] == w[2] && w[1] in "eo") ||
+                (w[2] == w[3] && w[2] in "eo")
+        }
     if (eoMiddle == 0) {
         fail("error: no answer doubles E or O across the middle")
     }
@@ -178,8 +188,8 @@ internal fun DeckBuild.buildKnowledge() {
         wrap(
             bodyDiv(
                 "Which vowels can double side by side " +
-                    "across the middle (slots 2&ndash;3 or 3&ndash;4)?"
-            )
+                    "across the middle (slots 2&ndash;3 or 3&ndash;4)?",
+            ),
         ),
         wrap(
             bodyDiv("<b>E and O</b> &mdash; the only vowels that do") +
@@ -187,8 +197,8 @@ internal fun DeckBuild.buildKnowledge() {
                     "$eoMiddle answers carry an EE or OO there. " +
                         "With E or O pinned at one slot of a " +
                         "middle pair, the double is Step 4's " +
-                        "first try."
-                )
+                        "first try.",
+                ),
         ),
     )
     val iiAnswers = answers.filter { "ii" in it }
@@ -203,12 +213,14 @@ internal fun DeckBuild.buildKnowledge() {
         wrap(
             bodyDiv(
                 "Which letters never double side by side, " +
-                    "and how do they double instead?"
-            )
+                    "and how do they double instead?",
+            ),
         ),
         wrap(
             bodyDiv("<b>A, I and U</b> &mdash; they split") +
-                promptDiv("AA and UU appear in no answer; II only in RADII. A doubled A, I or U sits split, one copy each side of other letters.")
+                promptDiv(
+                    "AA and UU appear in no answer; II only in RADII. A doubled A, I or U sits split, one copy each side of other letters.",
+                ),
         ),
     )
     add(
@@ -216,7 +228,7 @@ internal fun DeckBuild.buildKnowledge() {
         wrap(bodyDiv("When is a double off the table?")),
         wrap(
             bodyDiv("<b>Only when a gray copy caps the count</b>") +
-                promptDiv("Otherwise doubles are always in play &mdash; a letter already on the board can still be the gap's letter.")
+                promptDiv("Otherwise doubles are always in play &mdash; a letter already on the board can still be the gap's letter."),
         ),
     )
 
@@ -233,8 +245,8 @@ internal fun DeckBuild.buildKnowledge() {
                         "never the keyboard, which only " +
                         "shows which letters are alive. " +
                         "Triple scans run in inventory " +
-                        "order, not the chant."
-                )
+                        "order, not the chant.",
+                ),
         ),
     )
 }

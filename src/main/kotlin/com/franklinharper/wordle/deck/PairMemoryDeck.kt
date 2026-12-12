@@ -14,36 +14,39 @@ import com.franklinharper.wordle.sim.Player
  * PAIR_TABLE at build time, so the deck and the scan
  * can never hold different lists.
  */
-internal val pairChunks: Map<Char, List<String>> = mapOf(
-    'e' to listOf("RALN", "ETDS", "CPMV", "IYGF", "WXBK"),
-    'a' to listOf("LRNS", "TCDI", "MPKV", "BUGY", "WFZX"),
-    'r' to listOf("EAOI", "UYTD", "RNSG", "KLCM", "VPB"),
-    'o' to listOf("RNUO", "TWLS", "DMVA", "CPIK", "BYFG", "XZ"),
-    't' to listOf("EHAO", "RYIT", "UCW"),
-    'i' to listOf("NLC", "TDSR", "EGMV", "OFAP", "XBZK"),
-    'l' to listOf("EAOY", "LIUT", "DKVS", "CPM"),
-    's' to listOf("THEP", "SCAL", "IOYW", "KNUM"),
-    'n' to listOf("EGT", "KADO", "ICYN", "US"),
-    'u' to listOf("NSRT", "MLEI", "DCGA", "PBF"),
-    'c' to listOf("HARK", "OELU", "TIY"),
-    'y' to listOf("ELOI", "APM"),
-    'h' to listOf("AOEI", "UYTR"),
-    'd' to listOf("EY", "RIOA", "GDUL"),
-    'p' to listOf("EIAO", "RLUY", "THPS"),
-    'm' to listOf("AE", "OIPU", "BYM"),
-    'g' to listOf("ERAO", "ULHI", "YNG"),
-    'b' to listOf("ELR", "OAUI", "YB"),
-    'f' to listOf("LIER", "FOTA", "UY"),
-    'k' to listOf("EY", "INA"),
-    'w' to listOf("EIA", "OHNR", "LD"),
-    'v' to listOf("EI", "OAY"),
-)
+internal val pairChunks: Map<Char, List<String>> =
+    mapOf(
+        'e' to listOf("RALN", "ETDS", "CPMV", "IYGF", "WXBK"),
+        'a' to listOf("LRNS", "TCDI", "MPKV", "BUGY", "WFZX"),
+        'r' to listOf("EAOI", "UYTD", "RNSG", "KLCM", "VPB"),
+        'o' to listOf("RNUO", "TWLS", "DMVA", "CPIK", "BYFG", "XZ"),
+        't' to listOf("EHAO", "RYIT", "UCW"),
+        'i' to listOf("NLC", "TDSR", "EGMV", "OFAP", "XBZK"),
+        'l' to listOf("EAOY", "LIUT", "DKVS", "CPM"),
+        's' to listOf("THEP", "SCAL", "IOYW", "KNUM"),
+        'n' to listOf("EGT", "KADO", "ICYN", "US"),
+        'u' to listOf("NSRT", "MLEI", "DCGA", "PBF"),
+        'c' to listOf("HARK", "OELU", "TIY"),
+        'y' to listOf("ELOI", "APM"),
+        'h' to listOf("AOEI", "UYTR"),
+        'd' to listOf("EY", "RIOA", "GDUL"),
+        'p' to listOf("EIAO", "RLUY", "THPS"),
+        'm' to listOf("AE", "OIPU", "BYM"),
+        'g' to listOf("ERAO", "ULHI", "YNG"),
+        'b' to listOf("ELR", "OAUI", "YB"),
+        'f' to listOf("LIER", "FOTA", "UY"),
+        'k' to listOf("EY", "INA"),
+        'w' to listOf("EIA", "OHNR", "LD"),
+        'v' to listOf("EI", "OAY"),
+    )
 
 /** The drilled heads: pair-table heads with at least
  * five seconds, in the chant's order. */
 internal fun DeckBuild.drilledHeads(): List<Char> {
-    val heads = Player.PAIR_TABLE
-        .filterValues { it.length >= 5 }.keys
+    val heads =
+        Player.PAIR_TABLE
+            .filterValues { it.length >= 5 }
+            .keys
     return chant.lowercase().toList().filter { it in heads }
 }
 
@@ -54,7 +57,7 @@ internal fun DeckBuild.buildPairMemory() {
         fail(
             "error: pair chunk table covers " +
                 "${pairChunks.keys.sorted()}, expected the " +
-                "drilled heads ${drilledHeads.sorted()}"
+                "drilled heads ${drilledHeads.sorted()}",
         )
     }
     for (head in drilledHeads) {
@@ -64,7 +67,7 @@ internal fun DeckBuild.buildPairMemory() {
             fail(
                 "error: pair chunks for head $head spell " +
                     "'$joined', but the pair table says " +
-                    "'${table.getValue(head)}'"
+                    "'${table.getValue(head)}'",
             )
         }
         // Ladder cards (the long lists only, 16+
@@ -80,20 +83,22 @@ internal fun DeckBuild.buildPairMemory() {
                 "pairfirst:$head",
                 wrap(
                     bodyDiv(
-                        "Pair scan head: ${head.uppercase()}"
+                        "Pair scan head: ${head.uppercase()}",
                     ) +
                         bodyDiv(
-                            "What is the first chunk of seconds?"
-                        )
+                            "What is the first chunk of seconds?",
+                        ),
                 ),
                 wrap(bodyDiv("<b>${chunks[0]}</b>")),
             )
             for (k in 1 until chunks.size) {
-                val (front, back) = ladderPair(
-                    chunks, k,
-                    "Pair scan head ${head.uppercase()} &mdash; " +
-                        "what's the next chunk of seconds?",
-                )
+                val (front, back) =
+                    ladderPair(
+                        chunks,
+                        k,
+                        "Pair scan head ${head.uppercase()} &mdash; " +
+                            "what's the next chunk of seconds?",
+                    )
                 add("pairladder:$head:$k", front, back)
             }
         }
@@ -101,7 +106,7 @@ internal fun DeckBuild.buildPairMemory() {
             "pairmem:$head",
             wrap(
                 bodyDiv("Pair scan head: ${head.uppercase()}") +
-                    bodyDiv("Seconds, in order?")
+                    bodyDiv("Seconds, in order?"),
             ),
             wrap(bodyDiv(chunks.joinToString(SEPARATOR))),
         )

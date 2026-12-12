@@ -24,8 +24,9 @@ internal fun DeckBuild.buildY() {
         if (yFits.isEmpty()) {
             fail("error: $role: no Y-ending fits the board")
         }
-        val seating = primarySeating(state, card.line, fits)
-            ?: fail("error: $role: no seating admits a completion")
+        val seating =
+            primarySeating(state, card.line, fits)
+                ?: fail("error: $role: no seating admits a completion")
         val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
         if (outcome.word == null || !outcome.word.endsWith('y')) {
             fail("error: $role: the cue does not produce a Y play")
@@ -33,7 +34,8 @@ internal fun DeckBuild.buildY() {
         add(
             role,
             boardFront(
-                card.answer, card.line,
+                card.answer,
+                card.line,
                 "What's the play?",
             ),
             wrap(
@@ -43,8 +45,8 @@ internal fun DeckBuild.buildY() {
                             "open &mdash; audition Y at 5. A " +
                             "Y-ending fits, so the scans run " +
                             "over Y-endings only: " +
-                            yFits.joinToString(", ") { it.uppercase() }
-                    )
+                            yFits.joinToString(", ") { it.uppercase() },
+                    ),
             ),
         )
     }
@@ -54,10 +56,11 @@ internal fun DeckBuild.buildY() {
         val card = BoardCard("bliss", "bliss", listOf("raise", "twist"))
         val role = "y:bliss"
         val state = stateOf(card)
-        val icy = state.greens[2] in Player.VOWELS &&
-            state.greens[3] != null &&
-            state.greens[3] !in Player.VOWELS &&
-            state.greens[4] == null
+        val icy =
+            state.greens[2] in Player.VOWELS &&
+                state.greens[3] != null &&
+                state.greens[3] !in Player.VOWELS &&
+                state.greens[4] == null
         if (!icy) {
             fail("error: $role: not the ICY cue shape")
         }
@@ -68,7 +71,8 @@ internal fun DeckBuild.buildY() {
         add(
             role,
             boardFront(
-                card.answer, card.line,
+                card.answer,
+                card.line,
                 "Slot 5 is open &mdash; what does the Y cue say?",
             ),
             wrap(
@@ -78,17 +82,20 @@ internal fun DeckBuild.buildY() {
                             "is the _ICY shape. Y-endings that " +
                             "fit: " +
                             yFits.joinToString(", ") { it.uppercase() } +
-                            " &mdash; the scans run over those only."
-                    )
+                            " &mdash; the scans run over those only.",
+                    ),
             ),
         )
     }
     // (c) Y already pinned at 5: slot 5 is simply not
     // open, and no cue is needed.
     run {
-        val card = BoardCard(
-            "badly", "badly", listOf("raise", "tangy", "caddy")
-        )
+        val card =
+            BoardCard(
+                "badly",
+                "badly",
+                listOf("raise", "tangy", "caddy"),
+            )
         val role = "y:badly"
         val state = stateOf(card)
         if (state.greens[4] != 'y') {
@@ -101,19 +108,20 @@ internal fun DeckBuild.buildY() {
         add(
             role,
             boardFront(
-                card.answer, card.line,
+                card.answer,
+                card.line,
                 "What's the play from here?",
             ),
             wrap(
                 bodyDiv(
                     "Fits: " +
-                        fits.joinToString(", ") { it.uppercase() }
+                        fits.joinToString(", ") { it.uppercase() },
                 ) +
                     promptDiv(
                         "Y is pinned at 5 &mdash; slot 5 is " +
                             "simply not open. No cue, no " +
-                            "audition: scan the slots that are."
-                    )
+                            "audition: scan the slots that are.",
+                    ),
             ),
         )
     }
@@ -121,25 +129,30 @@ internal fun DeckBuild.buildY() {
     // audition Y at 5 and scan slots 3–4 over the
     // Y-endings.
     run {
-        val card = BoardCard(
-            "epoxy", "epoxy", listOf("raise", "olden", "epoch")
-        )
+        val card =
+            BoardCard(
+                "epoxy",
+                "epoxy",
+                listOf("raise", "olden", "epoch"),
+            )
         val role = "y:epoxy"
         val state = stateOf(card)
         val fits = poolFits(state)
-        val seating = primarySeating(state, card.line, fits)
-            ?: fail("error: $role: no seating admits a completion")
+        val seating =
+            primarySeating(state, card.line, fits)
+                ?: fail("error: $role: no seating admits a completion")
         val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
         if (outcome.escaped || outcome.via != Step4Via.PAIR_SCAN_Y) {
             fail(
                 "error: $role: the Y fallback is not the play " +
-                    "(via=${outcome.via})"
+                    "(via=${outcome.via})",
             )
         }
         add(
             role,
             boardFront(
-                card.answer, card.line,
+                card.answer,
+                card.line,
                 "The pair scan at slots 4&ndash;5 sounds nothing. What's the play?",
             ),
             wrap(
@@ -147,17 +160,20 @@ internal fun DeckBuild.buildY() {
                     promptDiv(
                         "Audition Y at 5 and run the pair " +
                             "scan at slots 3&ndash;4 over the " +
-                            "Y-endings: pair ${outcome.pair!!.uppercase()} sounds."
-                    )
+                            "Y-endings: pair ${outcome.pair!!.uppercase()} sounds.",
+                    ),
             ),
         )
     }
     // (e) The cue shape is present but no Y-ending
     // fits: play continues uncensored.
     run {
-        val card = BoardCard(
-            "actor", "actor", listOf("raise", "adorn", "arrow")
-        )
+        val card =
+            BoardCard(
+                "actor",
+                "actor",
+                listOf("raise", "adorn", "arrow"),
+            )
         val role = "y:actor"
         val state = stateOf(card)
         if (state.greens[4] != null ||
@@ -169,8 +185,9 @@ internal fun DeckBuild.buildY() {
         if (fits.size < 2 || fits.any { it[4] == 'y' }) {
             fail("error: $role: expected fits, none ending in Y")
         }
-        val seating = primarySeating(state, card.line, fits)
-            ?: fail("error: $role: no seating admits a completion")
+        val seating =
+            primarySeating(state, card.line, fits)
+                ?: fail("error: $role: no seating admits a completion")
         val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
         if (outcome.word == null) {
             fail("error: $role: no play follows the failed cue")
@@ -178,27 +195,29 @@ internal fun DeckBuild.buildY() {
         add(
             role,
             boardFront(
-                card.answer, card.line,
+                card.answer,
+                card.line,
                 "What's the play?",
             ),
             wrap(
-                bodyDiv("<b>${outcome.word!!.uppercase()}</b>") +
+                bodyDiv("<b>${outcome.word.uppercase()}</b>") +
                     promptDiv(
                         "Audition Y at 5: no Y-ending fits " +
                             "this frame, so play continues " +
                             "uncensored &mdash; the cue " +
-                            "censors nothing when nothing fits."
-                    )
+                            "censors nothing when nothing fits.",
+                    ),
             ),
         )
     }
 }
 
 internal fun DeckBuild.buildCompletions() {
-    val twoFit = listOf(
-        BoardCard("adage", "adage", listOf("raise", "atone", "algae")),
-        BoardCard("arbor", "arbor", listOf("raise", "adorn", "arrow")),
-    )
+    val twoFit =
+        listOf(
+            BoardCard("adage", "adage", listOf("raise", "atone", "algae")),
+            BoardCard("arbor", "arbor", listOf("raise", "adorn", "arrow")),
+        )
     for (card in twoFit) {
         val role = "completions:${card.suffix}"
         val state = stateOf(card)
@@ -209,28 +228,30 @@ internal fun DeckBuild.buildCompletions() {
         if (fits.size != 2 || card.answer !in fits) {
             fail("error: $role: expected exactly two fits, got $fits")
         }
-        val seating = primarySeating(state, card.line, fits)
-            ?: fail("error: $role: no seating admits a completion")
+        val seating =
+            primarySeating(state, card.line, fits)
+                ?: fail("error: $role: no seating admits a completion")
         val fixed = state.greens + seating
         val open = (0..4).filter { it !in fixed }
         val ordered = surfaceOrder(fits, open, chant)
         add(
             role,
             boardFront(
-                card.answer, card.line,
+                card.answer,
+                card.line,
                 "What's the play?",
             ),
             wrap(
                 bodyDiv(
                     "Pictured: " +
-                        ordered.joinToString(", ") { it.uppercase() }
+                        ordered.joinToString(", ") { it.uppercase() },
                 ) +
                     promptDiv(
                         "Play the first completion that " +
                             "surfaces. With two pictured, never " +
                             "spend the guess on a probe that " +
-                            "cannot itself be the answer."
-                    )
+                            "cannot itself be the answer.",
+                    ),
             ),
         )
     }
@@ -246,12 +267,13 @@ internal fun DeckBuild.buildCompletions() {
         add(
             role,
             boardFront(
-                card.answer, card.line,
+                card.answer,
+                card.line,
                 "What's the play?",
             ),
             wrap(
                 bodyDiv("<b>ABUSE</b>") +
-                    promptDiv("One completion fits &mdash; play it.")
+                    promptDiv("One completion fits &mdash; play it."),
             ),
         )
     }
@@ -262,37 +284,41 @@ internal fun DeckBuild.buildCompletions() {
     // pinned A, R, O and the second R leave only the
     // two fits playable.)
     run {
-        val card = BoardCard(
-            "erect", "erect", listOf("raise", "deter")
-        )
+        val card =
+            BoardCard(
+                "erect",
+                "erect",
+                listOf("raise", "deter"),
+            )
         val role = "completions:erect"
         val state = stateOf(card)
         val fits = poolFits(state)
         if (fits.size != 2) {
             fail("error: $role: expected exactly two fits, got $fits")
         }
-        val probe = allGuesses
-            .filter {
-                legal(it, state) && it !in fits &&
-                    feedbackString(it, fits[0]) !=
-                    feedbackString(it, fits[1])
-            }
-            .sorted()
-            .firstOrNull()
-            ?: fail(
-                "error: $role: no legal splitting " +
-                    "non-fit probe exists"
-            )
+        val probe =
+            allGuesses
+                .filter {
+                    legal(it, state) && it !in fits &&
+                        feedbackString(it, fits[0]) !=
+                        feedbackString(it, fits[1])
+                }.sorted()
+                .firstOrNull()
+                ?: fail(
+                    "error: $role: no legal splitting " +
+                        "non-fit probe exists",
+                )
         add(
             role,
             boardFront(
-                card.answer, card.line,
+                card.answer,
+                card.line,
                 "Two completions are pictured. A probe could split them &mdash; what's the play?",
             ),
             wrap(
                 bodyDiv(
                     "Play one of the pictured: " +
-                        fits.joinToString(", ") { it.uppercase() }
+                        fits.joinToString(", ") { it.uppercase() },
                 ) +
                     promptDiv(
                         "${probe.uppercase()} is legal and " +
@@ -300,8 +326,8 @@ internal fun DeckBuild.buildCompletions() {
                             "never the play. A probe that " +
                             "cannot be the answer spends the " +
                             "guess; a pictured completion " +
-                            "might end the game."
-                    )
+                            "might end the game.",
+                    ),
             ),
         )
     }
@@ -313,31 +339,35 @@ internal fun DeckBuild.buildSProbe() {
     if (tableRows.any { it.second[3] == 's' }) {
         fail("error: a guess-2 table word carries S at slot 4")
     }
-    val cards = listOf(
-        // BOAST replaces AVAST (not an answer, so it
-        // cannot carry a deck line): AMASS pins A and S
-        // green at 3 and 4 and leaves B and L alive for
-        // the BLAST probe.
-        Triple(
-            BoardCard("boast", "boast", listOf("raise", "amass")),
-            "st", "blast",
-        ),
-        // CLASH replaces BRASH/ARTSY (ARTSY grays T,
-        // which the STASH probe needs; an R word is
-        // illegal here anyway — RAISE capped R, and a
-        // second S anywhere caps S at one, which
-        // STASH's two S's would break). AWASH carries
-        // its only S at slot 4 and pins A, S and H
-        // green at 3, 4 and 5, leaving STASH legal.
-        Triple(
-            BoardCard("clash", "clash", listOf("raise", "awash")),
-            "sh", "stash",
-        ),
-        Triple(
-            BoardCard("abyss", "abyss", listOf("raise", "angst")),
-            "ss", "amass",
-        ),
-    )
+    val cards =
+        listOf(
+            // BOAST replaces AVAST (not an answer, so it
+            // cannot carry a deck line): AMASS pins A and S
+            // green at 3 and 4 and leaves B and L alive for
+            // the BLAST probe.
+            Triple(
+                BoardCard("boast", "boast", listOf("raise", "amass")),
+                "st",
+                "blast",
+            ),
+            // CLASH replaces BRASH/ARTSY (ARTSY grays T,
+            // which the STASH probe needs; an R word is
+            // illegal here anyway — RAISE capped R, and a
+            // second S anywhere caps S at one, which
+            // STASH's two S's would break). AWASH carries
+            // its only S at slot 4 and pins A, S and H
+            // green at 3, 4 and 5, leaving STASH legal.
+            Triple(
+                BoardCard("clash", "clash", listOf("raise", "awash")),
+                "sh",
+                "stash",
+            ),
+            Triple(
+                BoardCard("abyss", "abyss", listOf("raise", "angst")),
+                "ss",
+                "amass",
+            ),
+        )
     for ((card, ending, probe) in cards) {
         val role = "sprobe:$ending"
         val state = stateOf(card)
@@ -357,7 +387,8 @@ internal fun DeckBuild.buildSProbe() {
         add(
             role,
             boardFront(
-                card.answer, card.line,
+                card.answer,
+                card.line,
                 "S is green at slot 4. How do you probe the ${ending.uppercase()} ending?",
             ),
             wrap(
@@ -367,8 +398,8 @@ internal fun DeckBuild.buildSProbe() {
                             "slot 4, so the S-endings are " +
                             "untested. Probe ${ending.uppercase()} " +
                             "with a word that puts S at 4 and " +
-                            "the ending after it."
-                    )
+                            "the ending after it.",
+                    ),
             ),
         )
     }

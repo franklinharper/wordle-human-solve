@@ -1,10 +1,13 @@
 package com.franklinharper.wordle.core
 
 /** One tile of Wordle feedback. [digit] is the 0/1/2 encoding. */
-enum class Tile(val digit: Int) {
+enum class Tile(
+    val digit: Int,
+) {
     GRAY(0),
     YELLOW(1),
-    GREEN(2);
+    GREEN(2),
+    ;
 
     companion object {
         fun fromDigit(digit: Int): Tile = entries.first { it.digit == digit }
@@ -17,7 +20,9 @@ enum class Tile(val digit: Int) {
  * familiar string form, e.g. "10120".
  */
 @JvmInline
-value class Feedback(val code: Int) {
+value class Feedback(
+    val code: Int,
+) {
     init {
         require(code in 0..242) { "feedback code out of range: $code" }
     }
@@ -36,13 +41,14 @@ value class Feedback(val code: Int) {
             return String(chars)
         }
 
-    fun emoji(): String = tiles.joinToString("") {
-        when (it) {
-            Tile.GRAY -> "⬛"
-            Tile.YELLOW -> "🟨"
-            Tile.GREEN -> "🟩"
+    fun emoji(): String =
+        tiles.joinToString("") {
+            when (it) {
+                Tile.GRAY -> "⬛"
+                Tile.YELLOW -> "🟨"
+                Tile.GREEN -> "🟩"
+            }
         }
-    }
 
     override fun toString(): String = digits
 
@@ -68,7 +74,10 @@ value class Feedback(val code: Int) {
  * letters handled the Wordle way: greens consume their target
  * letters first, then yellows consume what remains, left to right.
  */
-fun computeFeedback(guess: Word, target: Word): Feedback {
+fun computeFeedback(
+    guess: Word,
+    target: Word,
+): Feedback {
     val tiles = MutableList(5) { Tile.GRAY }
     val remaining = IntArray(26)
     for (i in 0..4) {

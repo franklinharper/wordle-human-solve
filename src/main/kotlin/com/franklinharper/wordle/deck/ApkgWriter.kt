@@ -28,12 +28,16 @@ private const val BASE91_TABLE =
  */
 fun guidFor(vararg values: String): String {
     val hashStr = values.joinToString("__")
-    val digest = MessageDigest.getInstance("SHA-256")
-        .digest(hashStr.toByteArray(Charsets.UTF_8))
+    val digest =
+        MessageDigest
+            .getInstance("SHA-256")
+            .digest(hashStr.toByteArray(Charsets.UTF_8))
     var hashInt = BigInteger.ZERO
     for (i in 0..7) {
-        hashInt = hashInt.shiftLeft(8)
-            .add(BigInteger.valueOf(digest[i].toLong() and 0xFF))
+        hashInt =
+            hashInt
+                .shiftLeft(8)
+                .add(BigInteger.valueOf(digest[i].toLong() and 0xFF))
     }
     val base = BigInteger.valueOf(BASE91_TABLE.length.toLong())
     val reversed = StringBuilder()
@@ -52,11 +56,27 @@ fun guidFor(vararg values: String): String {
 // match genanki's byte-for-byte.
 
 sealed interface JVal
-data class JObj(val entries: List<Pair<String, JVal>>) : JVal
-data class JArr(val items: List<JVal>) : JVal
-data class JStr(val value: String) : JVal
-data class JNum(val value: Long) : JVal
-data class JBool(val value: Boolean) : JVal
+
+data class JObj(
+    val entries: List<Pair<String, JVal>>,
+) : JVal
+
+data class JArr(
+    val items: List<JVal>,
+) : JVal
+
+data class JStr(
+    val value: String,
+) : JVal
+
+data class JNum(
+    val value: Long,
+) : JVal
+
+data class JBool(
+    val value: Boolean,
+) : JVal
+
 data object JNull : JVal
 
 fun dumpJson(value: JVal): String {
@@ -65,7 +85,10 @@ fun dumpJson(value: JVal): String {
     return out.toString()
 }
 
-private fun writeJson(value: JVal, out: StringBuilder) {
+private fun writeJson(
+    value: JVal,
+    out: StringBuilder,
+) {
     when (value) {
         is JObj -> {
             out.append('{')
@@ -77,6 +100,7 @@ private fun writeJson(value: JVal, out: StringBuilder) {
             }
             out.append('}')
         }
+
         is JArr -> {
             out.append('[')
             value.items.forEachIndexed { i, v ->
@@ -85,27 +109,67 @@ private fun writeJson(value: JVal, out: StringBuilder) {
             }
             out.append(']')
         }
-        is JStr -> writeJsonString(value.value, out)
-        is JNum -> out.append(value.value)
-        is JBool -> out.append(if (value.value) "true" else "false")
-        JNull -> out.append("null")
+
+        is JStr -> {
+            writeJsonString(value.value, out)
+        }
+
+        is JNum -> {
+            out.append(value.value)
+        }
+
+        is JBool -> {
+            out.append(if (value.value) "true" else "false")
+        }
+
+        JNull -> {
+            out.append("null")
+        }
     }
 }
 
-private fun writeJsonString(s: String, out: StringBuilder) {
+private fun writeJsonString(
+    s: String,
+    out: StringBuilder,
+) {
     out.append('"')
     for (ch in s) {
         when {
-            ch == '"' -> out.append("\\\"")
-            ch == '\\' -> out.append("\\\\")
-            ch == '\n' -> out.append("\\n")
-            ch == '\r' -> out.append("\\r")
-            ch == '\t' -> out.append("\\t")
-            ch == '\b' -> out.append("\\b")
-            ch == '\u000C' -> out.append("\\f")
-            ch < ' ' || ch > '~' ->
+            ch == '"' -> {
+                out.append("\\\"")
+            }
+
+            ch == '\\' -> {
+                out.append("\\\\")
+            }
+
+            ch == '\n' -> {
+                out.append("\\n")
+            }
+
+            ch == '\r' -> {
+                out.append("\\r")
+            }
+
+            ch == '\t' -> {
+                out.append("\\t")
+            }
+
+            ch == '\b' -> {
+                out.append("\\b")
+            }
+
+            ch == '\u000C' -> {
+                out.append("\\f")
+            }
+
+            ch < ' ' || ch > '~' -> {
                 out.append("\\u%04x".format(ch.code))
-            else -> out.append(ch)
+            }
+
+            else -> {
+                out.append(ch)
+            }
         }
     }
     out.append('"')
@@ -328,117 +392,132 @@ private const val DECK_DESCRIPTION =
         "and drills), and placement drills for boards with three " +
         "floating yellows."
 
-private fun modelJson(timestampSec: Long): JObj = JObj(
-    listOf(
-        "css" to JStr(MODEL_CSS),
-        "did" to JNum(DECK_ID),
-        "flds" to JArr(
-            listOf("Front", "Back").mapIndexed { ord, name ->
-                JObj(
-                    listOf(
-                        "name" to JStr(name),
-                        "ord" to JNum(ord.toLong()),
-                        "font" to JStr("Liberation Sans"),
-                        "media" to JArr(emptyList()),
-                        "rtl" to JBool(false),
-                        "size" to JNum(20),
-                        "sticky" to JBool(false),
-                    )
-                )
-            }
-        ),
-        "id" to JStr(MODEL_ID.toString()),
-        "latexPost" to JStr(LATEX_POST),
-        "latexPre" to JStr(LATEX_PRE),
-        "latexsvg" to JBool(false),
-        "mod" to JNum(timestampSec),
-        "name" to JStr(MODEL_NAME),
-        "req" to JArr(
-            listOf(
+private fun modelJson(timestampSec: Long): JObj =
+    JObj(
+        listOf(
+            "css" to JStr(MODEL_CSS),
+            "did" to JNum(DECK_ID),
+            "flds" to
+                JArr(
+                    listOf("Front", "Back").mapIndexed { ord, name ->
+                        JObj(
+                            listOf(
+                                "name" to JStr(name),
+                                "ord" to JNum(ord.toLong()),
+                                "font" to JStr("Liberation Sans"),
+                                "media" to JArr(emptyList()),
+                                "rtl" to JBool(false),
+                                "size" to JNum(20),
+                                "sticky" to JBool(false),
+                            ),
+                        )
+                    },
+                ),
+            "id" to JStr(MODEL_ID.toString()),
+            "latexPost" to JStr(LATEX_POST),
+            "latexPre" to JStr(LATEX_PRE),
+            "latexsvg" to JBool(false),
+            "mod" to JNum(timestampSec),
+            "name" to JStr(MODEL_NAME),
+            "req" to
                 JArr(
                     listOf(
-                        JNum(0), JStr("all"),
-                        JArr(listOf(JNum(0))),
-                    )
-                )
-            )
-        ),
-        "sortf" to JNum(0),
-        "tags" to JArr(emptyList()),
-        "tmpls" to JArr(
-            listOf(
-                JObj(
+                        JArr(
+                            listOf(
+                                JNum(0),
+                                JStr("all"),
+                                JArr(listOf(JNum(0))),
+                            ),
+                        ),
+                    ),
+                ),
+            "sortf" to JNum(0),
+            "tags" to JArr(emptyList()),
+            "tmpls" to
+                JArr(
                     listOf(
-                        "name" to JStr("Card 1"),
-                        "qfmt" to JStr("{{Front}}"),
-                        "afmt" to JStr(
-                            "{{FrontSide}}<hr id=\"answer\">{{Back}}"),
-                        "ord" to JNum(0),
-                        "bafmt" to JStr(""),
-                        "bqfmt" to JStr(""),
-                        "bfont" to JStr(""),
-                        "bsize" to JNum(0),
-                        "did" to JNull,
-                    )
-                )
-            )
+                        JObj(
+                            listOf(
+                                "name" to JStr("Card 1"),
+                                "qfmt" to JStr("{{Front}}"),
+                                "afmt" to
+                                    JStr("{{FrontSide}}<hr id=\"answer\">{{Back}}"),
+                                "ord" to JNum(0),
+                                "bafmt" to JStr(""),
+                                "bqfmt" to JStr(""),
+                                "bfont" to JStr(""),
+                                "bsize" to JNum(0),
+                                "did" to JNull,
+                            ),
+                        ),
+                    ),
+                ),
+            "type" to JNum(0),
+            "usn" to JNum(-1),
+            "vers" to JArr(emptyList()),
         ),
-        "type" to JNum(0),
-        "usn" to JNum(-1),
-        "vers" to JArr(emptyList()),
     )
-)
 
-private fun defaultDeckJson(): JObj = JObj(
-    listOf(
-        "collapsed" to JBool(false),
-        "conf" to JNum(1),
-        "desc" to JStr(""),
-        "dyn" to JNum(0),
-        "extendNew" to JNum(10),
-        "extendRev" to JNum(50),
-        "id" to JNum(1),
-        "lrnToday" to JArr(listOf(JNum(0), JNum(0))),
-        "mod" to JNum(1425279151),
-        "name" to JStr("Default"),
-        "newToday" to JArr(listOf(JNum(0), JNum(0))),
-        "revToday" to JArr(listOf(JNum(0), JNum(0))),
-        "timeToday" to JArr(listOf(JNum(0), JNum(0))),
-        "usn" to JNum(0),
+private fun defaultDeckJson(): JObj =
+    JObj(
+        listOf(
+            "collapsed" to JBool(false),
+            "conf" to JNum(1),
+            "desc" to JStr(""),
+            "dyn" to JNum(0),
+            "extendNew" to JNum(10),
+            "extendRev" to JNum(50),
+            "id" to JNum(1),
+            "lrnToday" to JArr(listOf(JNum(0), JNum(0))),
+            "mod" to JNum(1425279151),
+            "name" to JStr("Default"),
+            "newToday" to JArr(listOf(JNum(0), JNum(0))),
+            "revToday" to JArr(listOf(JNum(0), JNum(0))),
+            "timeToday" to JArr(listOf(JNum(0), JNum(0))),
+            "usn" to JNum(0),
+        ),
     )
-)
 
-private fun deckJson(): JObj = JObj(
-    listOf(
-        "collapsed" to JBool(false),
-        "conf" to JNum(1),
-        "desc" to JStr(DECK_DESCRIPTION),
-        "dyn" to JNum(0),
-        "extendNew" to JNum(0),
-        "extendRev" to JNum(50),
-        "id" to JNum(DECK_ID),
-        "lrnToday" to JArr(listOf(JNum(163), JNum(2))),
-        "mod" to JNum(1425278051),
-        "name" to JStr(DECK_NAME),
-        "newToday" to JArr(listOf(JNum(163), JNum(2))),
-        "revToday" to JArr(listOf(JNum(163), JNum(0))),
-        "timeToday" to JArr(listOf(JNum(163), JNum(23598))),
-        "usn" to JNum(-1),
+private fun deckJson(): JObj =
+    JObj(
+        listOf(
+            "collapsed" to JBool(false),
+            "conf" to JNum(1),
+            "desc" to JStr(DECK_DESCRIPTION),
+            "dyn" to JNum(0),
+            "extendNew" to JNum(0),
+            "extendRev" to JNum(50),
+            "id" to JNum(DECK_ID),
+            "lrnToday" to JArr(listOf(JNum(163), JNum(2))),
+            "mod" to JNum(1425278051),
+            "name" to JStr(DECK_NAME),
+            "newToday" to JArr(listOf(JNum(163), JNum(2))),
+            "revToday" to JArr(listOf(JNum(163), JNum(0))),
+            "timeToday" to JArr(listOf(JNum(163), JNum(23598))),
+            "usn" to JNum(-1),
+        ),
     )
-)
 
 /** One note to write: its role (GUID seed), front and back HTML. */
-data class DeckNote(val role: String, val front: String, val back: String)
+data class DeckNote(
+    val role: String,
+    val front: String,
+    val back: String,
+)
 
 /** Write the notes as a genanki-identical .apkg at [outFile]. */
-fun writeApkg(notes: List<DeckNote>, outFile: Path) {
+fun writeApkg(
+    notes: List<DeckNote>,
+    outFile: Path,
+) {
     val timestampMs = System.currentTimeMillis()
     val timestampSec = timestampMs / 1000
     var nextId = timestampMs
 
     val dbFile = Files.createTempFile("wordle-deck", ".anki2")
     try {
-        DriverManager.getConnection("jdbc:sqlite:${dbFile.toAbsolutePath()}")
+        DriverManager
+            .getConnection("jdbc:sqlite:${dbFile.toAbsolutePath()}")
             .use { conn ->
                 conn.createStatement().use { st ->
                     // JDBC executes one statement per call (unlike
@@ -450,72 +529,77 @@ fun writeApkg(notes: List<DeckNote>, outFile: Path) {
                     }
                     st.execute(APKG_COL)
                 }
-                val decksJson = dumpJson(
-                    JObj(
-                        listOf(
-                            "1" to defaultDeckJson(),
-                            DECK_ID.toString() to deckJson(),
-                        )
+                val decksJson =
+                    dumpJson(
+                        JObj(
+                            listOf(
+                                "1" to defaultDeckJson(),
+                                DECK_ID.toString() to deckJson(),
+                            ),
+                        ),
                     )
-                )
-                val modelsJson = dumpJson(
-                    JObj(listOf(MODEL_ID.toString() to modelJson(timestampSec)))
-                )
-                conn.prepareStatement("UPDATE col SET decks = ?")
+                val modelsJson =
+                    dumpJson(
+                        JObj(listOf(MODEL_ID.toString() to modelJson(timestampSec))),
+                    )
+                conn
+                    .prepareStatement("UPDATE col SET decks = ?")
                     .use { ps ->
                         ps.setString(1, decksJson)
                         ps.executeUpdate()
                     }
-                conn.prepareStatement("UPDATE col SET models = ?")
+                conn
+                    .prepareStatement("UPDATE col SET models = ?")
                     .use { ps ->
                         ps.setString(1, modelsJson)
                         ps.executeUpdate()
                     }
-                conn.prepareStatement(
-                    "INSERT INTO notes VALUES(?,?,?,?,?,?,?,?,?,?,?)"
-                ).use { ps ->
-                    conn.prepareStatement(
-                        "INSERT INTO cards VALUES(?,?,?,?,?,?,?,?,?," +
-                            "?,?,?,?,?,?,?,?,?)"
-                    ).use { cardPs ->
-                        for (note in notes) {
-                            val noteId = nextId++
-                            ps.setLong(1, noteId)
-                            ps.setString(2, guidFor("wordle:${note.role}"))
-                            ps.setLong(3, MODEL_ID)
-                            ps.setLong(4, timestampSec)
-                            ps.setLong(5, -1)
-                            ps.setString(6, "  ")
-                            ps.setString(
-                                7, note.front + "\u001F" + note.back)
-                            ps.setString(8, note.front)
-                            ps.setLong(9, 0)
-                            ps.setLong(10, 0)
-                            ps.setString(11, "")
-                            ps.executeUpdate()
+                conn
+                    .prepareStatement(
+                        "INSERT INTO notes VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                    ).use { ps ->
+                        conn
+                            .prepareStatement(
+                                "INSERT INTO cards VALUES(?,?,?,?,?,?,?,?,?," +
+                                    "?,?,?,?,?,?,?,?,?)",
+                            ).use { cardPs ->
+                                for (note in notes) {
+                                    val noteId = nextId++
+                                    ps.setLong(1, noteId)
+                                    ps.setString(2, guidFor("wordle:${note.role}"))
+                                    ps.setLong(3, MODEL_ID)
+                                    ps.setLong(4, timestampSec)
+                                    ps.setLong(5, -1)
+                                    ps.setString(6, "  ")
+                                    ps.setString(7, note.front + "\u001F" + note.back)
+                                    ps.setString(8, note.front)
+                                    ps.setLong(9, 0)
+                                    ps.setLong(10, 0)
+                                    ps.setString(11, "")
+                                    ps.executeUpdate()
 
-                            cardPs.setLong(1, nextId++)
-                            cardPs.setLong(2, noteId)
-                            cardPs.setLong(3, DECK_ID)
-                            cardPs.setLong(4, 0)
-                            cardPs.setLong(5, timestampSec)
-                            cardPs.setLong(6, -1)
-                            cardPs.setLong(7, 0)
-                            cardPs.setLong(8, 0)
-                            cardPs.setLong(9, 0)
-                            cardPs.setLong(10, 0)
-                            cardPs.setLong(11, 0)
-                            cardPs.setLong(12, 0)
-                            cardPs.setLong(13, 0)
-                            cardPs.setLong(14, 0)
-                            cardPs.setLong(15, 0)
-                            cardPs.setLong(16, 0)
-                            cardPs.setLong(17, 0)
-                            cardPs.setString(18, "")
-                            cardPs.executeUpdate()
-                        }
+                                    cardPs.setLong(1, nextId++)
+                                    cardPs.setLong(2, noteId)
+                                    cardPs.setLong(3, DECK_ID)
+                                    cardPs.setLong(4, 0)
+                                    cardPs.setLong(5, timestampSec)
+                                    cardPs.setLong(6, -1)
+                                    cardPs.setLong(7, 0)
+                                    cardPs.setLong(8, 0)
+                                    cardPs.setLong(9, 0)
+                                    cardPs.setLong(10, 0)
+                                    cardPs.setLong(11, 0)
+                                    cardPs.setLong(12, 0)
+                                    cardPs.setLong(13, 0)
+                                    cardPs.setLong(14, 0)
+                                    cardPs.setLong(15, 0)
+                                    cardPs.setLong(16, 0)
+                                    cardPs.setLong(17, 0)
+                                    cardPs.setString(18, "")
+                                    cardPs.executeUpdate()
+                                }
+                            }
                     }
-                }
             }
         ZipOutputStream(Files.newOutputStream(outFile)).use { zip ->
             zip.putNextEntry(ZipEntry("collection.anki2"))

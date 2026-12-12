@@ -9,14 +9,18 @@ fun partitionByFeedback(
 ): Map<Feedback, List<Word>> {
     val buckets = LinkedHashMap<Feedback, MutableList<Word>>()
     for (target in candidates) {
-        buckets.getOrPut(computeFeedback(guess, target)) { mutableListOf() }
+        buckets
+            .getOrPut(computeFeedback(guess, target)) { mutableListOf() }
             .add(target)
     }
     return buckets
 }
 
 /** Expected information gain (Shannon entropy, bits) of a guess. Higher = better. */
-fun expectedInformation(guess: Word, candidates: List<Word>): Double {
+fun expectedInformation(
+    guess: Word,
+    candidates: List<Word>,
+): Double {
     val n = candidates.size
     if (n <= 1) return 0.0
     var entropy = 0.0
@@ -28,7 +32,10 @@ fun expectedInformation(guess: Word, candidates: List<Word>): Double {
 }
 
 /** Expected number of remaining candidates after the guess. Lower = better. */
-fun expectedRemaining(guess: Word, candidates: List<Word>): Double {
+fun expectedRemaining(
+    guess: Word,
+    candidates: List<Word>,
+): Double {
     val n = candidates.size
     if (n <= 1) return 0.0
     val buckets = partitionByFeedback(guess, candidates)
@@ -36,8 +43,10 @@ fun expectedRemaining(guess: Word, candidates: List<Word>): Double {
 }
 
 /** Worst-case (largest) bucket size after the guess. */
-fun worstCaseRemaining(guess: Word, candidates: List<Word>): Int =
-    partitionByFeedback(guess, candidates).values.maxOf { it.size }
+fun worstCaseRemaining(
+    guess: Word,
+    candidates: List<Word>,
+): Int = partitionByFeedback(guess, candidates).values.maxOf { it.size }
 
 /** Letter frequency: each letter counted once per word containing it. */
 fun letterFrequency(words: List<Word>): Map<Char, Int> {
@@ -68,7 +77,11 @@ fun positionalLetterFrequency(words: List<Word>): List<Map<Char, Int>> {
  * maximum information (1 bit per letter); deviation is penalized.
  * Duplicate letters in the guess are wasteful and counted once.
  */
-fun scoreWordByFrequency(word: Word, freq: Map<Char, Int>, nWords: Int): Double {
+fun scoreWordByFrequency(
+    word: Word,
+    freq: Map<Char, Int>,
+    nWords: Int,
+): Double {
     var score = 0.0
     val seen = HashSet<Char>()
     for (ch in word.value) {
@@ -132,7 +145,7 @@ fun rankOpeningWords(
                 expectedInformation(word, answers),
                 expectedRemaining(word, answers),
                 worstCaseRemaining(word, answers),
-            )
+            ),
         )
     }
     results.sortByDescending { it.info }

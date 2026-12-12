@@ -22,13 +22,18 @@ fun surfaceOrder(
     openSlots: List<Int>,
     chant: String,
 ): List<String> {
-    val rank = chant.lowercase().withIndex()
-        .associate { (i, ch) -> ch to i }
+    val rank =
+        chant
+            .lowercase()
+            .withIndex()
+            .associate { (i, ch) -> ch to i }
     return words.sortedWith { a, b ->
         var result = 0
         for (slot in openSlots) {
-            result = rank.getValue(a[slot])
-                .compareTo(rank.getValue(b[slot]))
+            result =
+                rank
+                    .getValue(a[slot])
+                    .compareTo(rank.getValue(b[slot]))
             if (result != 0) break
         }
         result
@@ -50,25 +55,34 @@ fun primarySeating(
     played: List<String>,
     completions: List<String>,
 ): Map<Int, Char>? {
-    val floating = floatingLetters(
-        state.greens, state.minCounts, state.yellowForbidden
-    )
+    val floating =
+        floatingLetters(
+            state.greens,
+            state.minCounts,
+            state.yellowForbidden,
+        )
     if (floating.isEmpty()) return emptyMap()
     val seenOrder = played.joinToString("")
-    val letters = floating.keys.sortedWith(
-        compareBy(
-            { floating.getValue(it).size },
-            { seenOrder.indexOf(it) },
+    val letters =
+        floating.keys.sortedWith(
+            compareBy(
+                { floating.getValue(it).size },
+                { seenOrder.indexOf(it) },
+            ),
         )
-    )
     val units = mutableListOf<Char>()
     for (ch in letters) {
-        val unpinned = state.minCounts.getValue(ch) -
-            state.greens.values.count { it == ch }
+        val unpinned =
+            state.minCounts.getValue(ch) -
+                state.greens.values.count { it == ch }
         repeat(unpinned) { units += ch }
     }
-    fun matches(word: String, placed: Map<Int, Char>): Boolean =
-        placed.all { (slot, ch) -> word[slot] == ch }
+
+    fun matches(
+        word: String,
+        placed: Map<Int, Char>,
+    ): Boolean = placed.all { (slot, ch) -> word[slot] == ch }
+
     fun dfs(
         unit: Int,
         used: Set<Int>,
@@ -102,13 +116,17 @@ fun primarySeating(
  * resolve.
  */
 fun forcedSeating(state: KnowledgeState): Map<Int, Char> {
-    val floating = floatingLetters(
-        state.greens, state.minCounts, state.yellowForbidden
-    )
+    val floating =
+        floatingLetters(
+            state.greens,
+            state.minCounts,
+            state.yellowForbidden,
+        )
     val forced = mutableMapOf<Int, Char>()
     for ((ch, slots) in floating) {
-        val need = state.minCounts.getValue(ch) -
-            state.greens.values.count { it == ch }
+        val need =
+            state.minCounts.getValue(ch) -
+                state.greens.values.count { it == ch }
         if (slots.size == need) {
             for (s in slots) {
                 if (s !in forced && s !in state.greens) {
@@ -122,10 +140,15 @@ fun forcedSeating(state: KnowledgeState): Map<Int, Char> {
 
 /** The frame a seating makes: greens and seated letters
  * in place, "_" elsewhere, uppercase. */
-fun frameOf(state: KnowledgeState, seating: Map<Int, Char>): String =
-    (0..4).map { slot ->
-        seating[slot] ?: state.greens[slot] ?: '_'
-    }.joinToString("").uppercase()
+fun frameOf(
+    state: KnowledgeState,
+    seating: Map<Int, Char>,
+): String =
+    (0..4)
+        .map { slot ->
+            seating[slot] ?: state.greens[slot] ?: '_'
+        }.joinToString("")
+        .uppercase()
 
 /** A Step 3 scan hit: the window it fired on, the
  * triple that completed a word, and the play. */
@@ -155,17 +178,21 @@ fun step3ScanPlay(
     // The scan is core.step3TripleScan, shared with
     // the simulator (review F1); this wrapper only
     // adapts the deck's shapes to it.
-    val rank = chant.lowercase().withIndex()
-        .associate { (index, ch) -> ch to index }
-    val hit = step3TripleScan(
-        candidates = candidates,
-        seating = seating,
-        openSlots = openSlots,
-        absent = absent,
-        chantRank = rank,
-        openings = Player.TRIPLES_OPENINGS,
-        endings = Player.TRIPLES_ENDINGS,
-    ).hit ?: return null
+    val rank =
+        chant
+            .lowercase()
+            .withIndex()
+            .associate { (index, ch) -> ch to index }
+    val hit =
+        step3TripleScan(
+            candidates = candidates,
+            seating = seating,
+            openSlots = openSlots,
+            absent = absent,
+            chantRank = rank,
+            openings = Player.TRIPLES_OPENINGS,
+            endings = Player.TRIPLES_ENDINGS,
+        ).hit ?: return null
     return Step3Scan(hit.window, hit.triple, hit.word)
 }
 
@@ -186,7 +213,11 @@ fun step3FillOnly(
     val order = chant.lowercase()
     val fresh = order.filter { it !in tested }
     val loopOrder = fresh + order.filter { it in tested }
-    fun walk(slotIndex: Int, cands: List<String>): String? {
+
+    fun walk(
+        slotIndex: Int,
+        cands: List<String>,
+    ): String? {
         if (slotIndex == openSlots.size) return cands.firstOrNull()
         val slot = openSlots[slotIndex]
         for (ch in loopOrder) {
@@ -219,8 +250,14 @@ fun step3Fill(
 
 /** How a Step 4 evaluation produced its word. */
 enum class Step4Via {
-    MIDDLE_DOUBLE, TRIPLE_SCAN, MIDDLE_TRIPLE_SEARCH,
-    PAIR_SCAN, PAIR_SCAN_Y, ONE_GAP, CHANT_TAIL, NONE,
+    MIDDLE_DOUBLE,
+    TRIPLE_SCAN,
+    MIDDLE_TRIPLE_SEARCH,
+    PAIR_SCAN,
+    PAIR_SCAN_Y,
+    ONE_GAP,
+    CHANT_TAIL,
+    NONE,
 }
 
 data class Step4Outcome(
@@ -253,27 +290,38 @@ fun evaluateStep4(
     chant: String,
 ): Step4Outcome {
     val frame = frameOf(state, seating)
-    fun matches(word: String): Boolean =
-        seating.all { (slot, ch) -> word[slot] == ch }
+
+    fun matches(word: String): Boolean = seating.all { (slot, ch) -> word[slot] == ch }
     var scans = pool.filter { matches(it) }
     val escaped = scans.isEmpty()
     if (escaped) {
-        scans = allGuesses.filter { legal(it, state) && matches(it) }
-            .sorted()
+        scans =
+            allGuesses
+                .filter { legal(it, state) && matches(it) }
+                .sorted()
     }
     val fixed = state.greens + seating
     var open = (0..4).filter { it !in fixed }
-    fun none() = Step4Outcome(
-        Step4Via.NONE, null, null, null, null, frame, escaped
-    )
+
+    fun none() =
+        Step4Outcome(
+            Step4Via.NONE,
+            null,
+            null,
+            null,
+            null,
+            frame,
+            escaped,
+        )
     if (scans.isEmpty()) return none()
     // Middle doubles first.
     for ((a, b) in listOf(1 to 2, 2 to 3)) {
-        val pinnedSlot = when {
-            state.greens[a] in Player.MIDDLE_DOUBLE_LETTERS && b in open -> a
-            state.greens[b] in Player.MIDDLE_DOUBLE_LETTERS && a in open -> b
-            else -> null
-        }
+        val pinnedSlot =
+            when {
+                state.greens[a] in Player.MIDDLE_DOUBLE_LETTERS && b in open -> a
+                state.greens[b] in Player.MIDDLE_DOUBLE_LETTERS && a in open -> b
+                else -> null
+            }
         if (pinnedSlot != null) {
             val letter = state.greens.getValue(pinnedSlot)
             val openSlot = if (pinnedSlot == a) b else a
@@ -282,7 +330,11 @@ fun evaluateStep4(
                 return Step4Outcome(
                     Step4Via.MIDDLE_DOUBLE,
                     surfaceOrder(hits, open, chant).first(),
-                    null, null, null, frame, escaped,
+                    null,
+                    null,
+                    null,
+                    frame,
+                    escaped,
                 )
             }
         }
@@ -290,9 +342,10 @@ fun evaluateStep4(
     // The Y cue on sight.
     if (4 in open) {
         val vowelAt4 = state.greens[3] in Player.VOWELS
-        val icy = state.greens[2] in Player.VOWELS &&
-            state.greens[3] != null &&
-            state.greens[3] !in Player.VOWELS
+        val icy =
+            state.greens[2] in Player.VOWELS &&
+                state.greens[3] != null &&
+                state.greens[3] !in Player.VOWELS
         if ((vowelAt4 || icy) && scans.any { it[4] == 'y' }) {
             scans = scans.filter { it[4] == 'y' }
             open = open - 4
@@ -307,9 +360,11 @@ fun evaluateStep4(
             runs += listOf(slot)
         }
     }
-    val run = runs.maxWithOrNull(
-        compareBy({ it.size }, { -it.first() })
-    ) ?: return none()
+    val run =
+        runs.maxWithOrNull(
+            compareBy({ it.size }, { -it.first() }),
+        ) ?: return none()
+
     fun out(
         via: Step4Via,
         word: String,
@@ -325,16 +380,18 @@ fun evaluateStep4(
                     surfaceOrder(scans, run, chant).first(),
                 )
             }
-            val triples = if (run.first() == 0) {
-                Player.TRIPLES_OPENINGS
-            } else {
-                Player.TRIPLES_ENDINGS
-            }
+            val triples =
+                if (run.first() == 0) {
+                    Player.TRIPLES_OPENINGS
+                } else {
+                    Player.TRIPLES_ENDINGS
+                }
             for (triple in triples) {
                 if (triple.any { it in state.absent }) continue
-                val hits = scans.filter { w ->
-                    run.indices.all { i -> w[run[i]] == triple[i] }
-                }
+                val hits =
+                    scans.filter { w ->
+                        run.indices.all { i -> w[run[i]] == triple[i] }
+                    }
                 if (hits.isNotEmpty()) {
                     return out(
                         Step4Via.TRIPLE_SCAN,
@@ -344,17 +401,23 @@ fun evaluateStep4(
                 }
             }
         }
+
         2 -> {
             val (first, second) = run[0] to run[1]
-            fun pairScan(words: List<String>, at: Pair<Int, Int>): Pair<String, String>? {
+
+            fun pairScan(
+                words: List<String>,
+                at: Pair<Int, Int>,
+            ): Pair<String, String>? {
                 for (head in chant.lowercase()) {
                     val seconds = Player.PAIR_TABLE[head] ?: continue
                     if (head in state.absent) continue
                     for (sec in seconds) {
                         if (sec in state.absent) continue
-                        val hits = words.filter {
-                            it[at.first] == head && it[at.second] == sec
-                        }
+                        val hits =
+                            words.filter {
+                                it[at.first] == head && it[at.second] == sec
+                            }
                         if (hits.isNotEmpty()) {
                             return "$head$sec" to
                                 surfaceOrder(hits, open, chant).first()
@@ -372,11 +435,14 @@ fun evaluateStep4(
                 val yHit = pairScan(yScans, 2 to 3)
                 if (yHit != null) {
                     return out(
-                        Step4Via.PAIR_SCAN_Y, yHit.second, pair = yHit.first
+                        Step4Via.PAIR_SCAN_Y,
+                        yHit.second,
+                        pair = yHit.first,
                     )
                 }
             }
         }
+
         1 -> {
             val slot = run.single()
             for (ch in chant.lowercase()) {

@@ -12,23 +12,30 @@ import java.nio.file.Path
  * share. Each card family is a builder function on this class
  * in its own file; [DeckGenerator] orchestrates them.
  */
-internal class DeckBuild(val repoRoot: Path) {
+internal class DeckBuild(
+    val repoRoot: Path,
+) {
     val notes = mutableListOf<DeckNote>()
 
-    fun add(role: String, front: String, back: String) {
+    fun add(
+        role: String,
+        front: String,
+        back: String,
+    ) {
         notes.add(DeckNote(role, front, back))
     }
 
     val answers: Set<String> by lazy {
         val loaded =
-            Files.readAllLines(repoRoot.resolve("answers.txt"))
+            Files
+                .readAllLines(repoRoot.resolve("answers.txt"))
                 .map { it.trim() }
                 .filter { it.length == 5 }
                 .toSet()
         if (loaded.isEmpty()) {
             fail(
                 "error: answers.txt contains no five-letter words " +
-                    "-- run this from the wordle-human-solve repo root"
+                    "-- run this from the wordle-human-solve repo root",
             )
         }
         loaded
@@ -50,20 +57,21 @@ internal class DeckBuild(val repoRoot: Path) {
         loadAllGuesses(repoRoot).map { it.value }.toSet()
     }
 
-    val tableRows = listOf(
-        Triple("00000", "cloth", "C, L, O, T, H"),
-        Triple("00001", "olden", "O, L, D, N"),
-        Triple("00100", "pilot", "P, L, O, T"),
-        Triple("10000", "court", "C, O, U, T"),
-        Triple("10001", "deter", "D, T"),
-        Triple("01000", "float", "F, L, O, T"),
-        Triple("02000", "tangy", "T, N, G, Y"),
-        Triple("00010", "stunk", "T, U, N, K"),
-        Triple("11000", "adorn", "D, O, N"),
-        Triple("01001", "cleat", "C, L, T"),
-        Triple("00002", "lunge", "L, U, N, G"),
-        Triple("00200", "glint", "G, L, N, T"),
-    )
+    val tableRows =
+        listOf(
+            Triple("00000", "cloth", "C, L, O, T, H"),
+            Triple("00001", "olden", "O, L, D, N"),
+            Triple("00100", "pilot", "P, L, O, T"),
+            Triple("10000", "court", "C, O, U, T"),
+            Triple("10001", "deter", "D, T"),
+            Triple("01000", "float", "F, L, O, T"),
+            Triple("02000", "tangy", "T, N, G, Y"),
+            Triple("00010", "stunk", "T, U, N, K"),
+            Triple("11000", "adorn", "D, O, N"),
+            Triple("01001", "cleat", "C, L, T"),
+            Triple("00002", "lunge", "L, U, N, G"),
+            Triple("00200", "glint", "G, L, N, T"),
+        )
 
     val table: Map<String, String> =
         tableRows.associate { (pattern, word, _) -> pattern to word }
@@ -85,7 +93,7 @@ internal class DeckBuild(val repoRoot: Path) {
         if (chantText != chantChunks.joinToString(SEPARATOR)) {
             fail(
                 "error: chant text '$chantText' does not match its " +
-                    "chunks $chantChunks"
+                    "chunks $chantChunks",
             )
         }
         // The chant is all 26 letters, each exactly once
@@ -101,7 +109,7 @@ internal class DeckBuild(val repoRoot: Path) {
         ) {
             fail(
                 "error: the chant must be all 26 letters " +
-                    "exactly once, got '$joined'"
+                    "exactly once, got '$joined'",
             )
         }
     }
@@ -135,12 +143,10 @@ internal class DeckBuild(val repoRoot: Path) {
 
     /** Step 2's count: letters of the word not yet seen
      * green or yellow — 5 minus the known copies. */
-    fun unknownCount(state: KnowledgeState): Int =
-        5 - state.minCounts.values.sum()
+    fun unknownCount(state: KnowledgeState): Int = 5 - state.minCounts.values.sum()
 
     /** The pool words that fit a board state, sorted. */
-    fun poolFits(state: KnowledgeState): List<String> =
-        pool.filter { legal(it, state) }.sorted()
+    fun poolFits(state: KnowledgeState): List<String> = pool.filter { legal(it, state) }.sorted()
 
     /**
      * One ladder rung for a chunked text (the chant, the pair
@@ -155,11 +161,12 @@ internal class DeckBuild(val repoRoot: Path) {
         question: String,
         backSuffix: String = "",
     ): Pair<String, String> {
-        val front = wrap(
-            bodyDiv(
-                (chunks.take(k) + BLANK).joinToString(SEPARATOR)
-            ) + bodyDiv(question)
-        )
+        val front =
+            wrap(
+                bodyDiv(
+                    (chunks.take(k) + BLANK).joinToString(SEPARATOR),
+                ) + bodyDiv(question),
+            )
         val back = wrap(bodyDiv("<b>${chunks[k]}</b>") + backSuffix)
         return front to back
     }
@@ -185,7 +192,7 @@ internal class DeckBuild(val repoRoot: Path) {
             if (i > 0 && !legal(g, knowledge(answer, guesses.take(i)))) {
                 fail(
                     "error: $role: guess ${i + 1} (${g.uppercase()}) " +
-                        "is not a legal hard-mode guess on this board"
+                        "is not a legal hard-mode guess on this board",
                 )
             }
         }
