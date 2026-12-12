@@ -1,0 +1,199 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:Refresh.kt$word == null || word.length != 5 || !word.all { it.isLetter() } || word != word.lowercase()</ID>
+    <ID>ComplexCondition:SimulateCommand.kt$SimulateCommand$result.won != playedWon || ( playedWon &amp;&amp; playedGuesses != null &amp;&amp; result.line.size != playedGuesses )</ID>
+    <ID>CyclomaticComplexMethod:EndgameDeck.kt$internal fun DeckBuild.buildY()</ID>
+    <ID>CyclomaticComplexMethod:Knowledge.kt$fun legal( word: String, state: KnowledgeState, ): Boolean</ID>
+    <ID>CyclomaticComplexMethod:KnowledgeDeck.kt$internal fun DeckBuild.buildKnowledge()</ID>
+    <ID>CyclomaticComplexMethod:Player.kt$Player$private fun step4( state: KnowledgeState, seating: Map&lt;Int, Char&gt;, openSlots: List&lt;Int&gt;, seatedGuessFits: List&lt;Word&gt;, ): Word?</ID>
+    <ID>CyclomaticComplexMethod:PrefixState.kt$fun prefixState( guesses: List&lt;Word&gt;, rows: List&lt;List&lt;Tile&gt;&gt;, upTo: Int, ): PrefixState</ID>
+    <ID>CyclomaticComplexMethod:Procedures.kt$fun evaluateStep4( state: KnowledgeState, seating: Map&lt;Int, Char&gt;, pool: List&lt;String&gt;, allGuesses: Set&lt;String&gt;, chant: String, ): Step4Outcome</ID>
+    <ID>CyclomaticComplexMethod:Refresh.kt$suspend fun refreshGuesses(repoRoot: Path): GuessesSummary</ID>
+    <ID>CyclomaticComplexMethod:ScanDecks.kt$internal fun DeckBuild.buildMiddleDoubles()</ID>
+    <ID>CyclomaticComplexMethod:ScanDecks.kt$internal fun DeckBuild.buildOneGap()</ID>
+    <ID>CyclomaticComplexMethod:TripleDrillsDeck.kt$internal fun DeckBuild.buildTripleDrills()</ID>
+    <ID>LongMethod:AnalysisCommand.kt$AnalysisCommand$override suspend fun run()</ID>
+    <ID>LongMethod:ApkgWriter.kt$fun writeApkg( notes: List&lt;DeckNote&gt;, outFile: Path, )</ID>
+    <ID>LongMethod:ApkgWriter.kt$private fun modelJson(timestampSec: Long): JObj</ID>
+    <ID>LongMethod:BoardCommand.kt$BoardCommand$override suspend fun run()</ID>
+    <ID>LongMethod:EndgameDeck.kt$internal fun DeckBuild.buildCompletions()</ID>
+    <ID>LongMethod:EndgameDeck.kt$internal fun DeckBuild.buildY()</ID>
+    <ID>LongMethod:KnowledgeDeck.kt$internal fun DeckBuild.buildKnowledge()</ID>
+    <ID>LongMethod:Player.kt$Player$private fun step4( state: KnowledgeState, seating: Map&lt;Int, Char&gt;, openSlots: List&lt;Int&gt;, seatedGuessFits: List&lt;Word&gt;, ): Word?</ID>
+    <ID>LongMethod:PreScanDeck.kt$internal fun DeckBuild.buildPreScan()</ID>
+    <ID>LongMethod:Procedures.kt$fun evaluateStep4( state: KnowledgeState, seating: Map&lt;Int, Char&gt;, pool: List&lt;String&gt;, allGuesses: Set&lt;String&gt;, chant: String, ): Step4Outcome</ID>
+    <ID>LongMethod:Refresh.kt$suspend fun refreshAnswers(repoRoot: Path): AnswersSummary</ID>
+    <ID>LongMethod:Refresh.kt$suspend fun refreshGuesses(repoRoot: Path): GuessesSummary</ID>
+    <ID>LongMethod:ScanDecks.kt$internal fun DeckBuild.buildMiddleDoubles()</ID>
+    <ID>LongMethod:ScanDecks.kt$internal fun DeckBuild.buildOneGap()</ID>
+    <ID>LongMethod:ScanDecks.kt$internal fun DeckBuild.buildPairDrills()</ID>
+    <ID>LongMethod:SeatingDeck.kt$internal fun DeckBuild.buildFill()</ID>
+    <ID>LongMethod:SeatingDeck.kt$internal fun DeckBuild.buildSeating()</ID>
+    <ID>LongMethod:SimulateCommand.kt$SimulateCommand$private fun replayGames( repoRoot: Path, p: Player, )</ID>
+    <ID>LongMethod:TripleDrillsDeck.kt$internal fun DeckBuild.buildTripleDrills()</ID>
+    <ID>LoopWithTooManyJumpStatements:Player.kt$Player$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Procedures.kt$for</ID>
+    <ID>MagicNumber:Analysis.kt$4</ID>
+    <ID>MagicNumber:Analysis.kt$5</ID>
+    <ID>MagicNumber:Analysis.kt$500</ID>
+    <ID>MagicNumber:AnalysisCommand.kt$AnalysisCommand$0.5</ID>
+    <ID>MagicNumber:AnalysisCommand.kt$AnalysisCommand$10</ID>
+    <ID>MagicNumber:AnalysisCommand.kt$AnalysisCommand$100</ID>
+    <ID>MagicNumber:AnalysisCommand.kt$AnalysisCommand$243.0</ID>
+    <ID>MagicNumber:AnalysisCommand.kt$AnalysisCommand$4</ID>
+    <ID>MagicNumber:AnalysisCommand.kt$AnalysisCommand$5</ID>
+    <ID>MagicNumber:ApkgWriter.kt$0xFF</ID>
+    <ID>MagicNumber:ApkgWriter.kt$10</ID>
+    <ID>MagicNumber:ApkgWriter.kt$1000</ID>
+    <ID>MagicNumber:ApkgWriter.kt$11</ID>
+    <ID>MagicNumber:ApkgWriter.kt$12</ID>
+    <ID>MagicNumber:ApkgWriter.kt$13</ID>
+    <ID>MagicNumber:ApkgWriter.kt$14</ID>
+    <ID>MagicNumber:ApkgWriter.kt$1425278051</ID>
+    <ID>MagicNumber:ApkgWriter.kt$1425279151</ID>
+    <ID>MagicNumber:ApkgWriter.kt$15</ID>
+    <ID>MagicNumber:ApkgWriter.kt$16</ID>
+    <ID>MagicNumber:ApkgWriter.kt$163</ID>
+    <ID>MagicNumber:ApkgWriter.kt$17</ID>
+    <ID>MagicNumber:ApkgWriter.kt$18</ID>
+    <ID>MagicNumber:ApkgWriter.kt$20</ID>
+    <ID>MagicNumber:ApkgWriter.kt$23598</ID>
+    <ID>MagicNumber:ApkgWriter.kt$3</ID>
+    <ID>MagicNumber:ApkgWriter.kt$4</ID>
+    <ID>MagicNumber:ApkgWriter.kt$5</ID>
+    <ID>MagicNumber:ApkgWriter.kt$50</ID>
+    <ID>MagicNumber:ApkgWriter.kt$6</ID>
+    <ID>MagicNumber:ApkgWriter.kt$7</ID>
+    <ID>MagicNumber:ApkgWriter.kt$8</ID>
+    <ID>MagicNumber:ApkgWriter.kt$9</ID>
+    <ID>MagicNumber:BoardCommand.kt$BoardCommand$12</ID>
+    <ID>MagicNumber:BoardReader.kt$0.22</ID>
+    <ID>MagicNumber:BoardReader.kt$0.4</ID>
+    <ID>MagicNumber:BoardReader.kt$0.78</ID>
+    <ID>MagicNumber:BoardReader.kt$0.9</ID>
+    <ID>MagicNumber:BoardReader.kt$0xFF</ID>
+    <ID>MagicNumber:BoardReader.kt$102.0</ID>
+    <ID>MagicNumber:BoardReader.kt$104.0</ID>
+    <ID>MagicNumber:BoardReader.kt$119.0</ID>
+    <ID>MagicNumber:BoardReader.kt$120.0</ID>
+    <ID>MagicNumber:BoardReader.kt$124.0</ID>
+    <ID>MagicNumber:BoardReader.kt$127.0</ID>
+    <ID>MagicNumber:BoardReader.kt$16</ID>
+    <ID>MagicNumber:BoardReader.kt$170.0</ID>
+    <ID>MagicNumber:BoardReader.kt$181.0</ID>
+    <ID>MagicNumber:BoardReader.kt$198.0</ID>
+    <ID>MagicNumber:BoardReader.kt$240.0</ID>
+    <ID>MagicNumber:BoardReader.kt$3.0</ID>
+    <ID>MagicNumber:BoardReader.kt$5</ID>
+    <ID>MagicNumber:BoardReader.kt$6</ID>
+    <ID>MagicNumber:BoardReader.kt$8</ID>
+    <ID>MagicNumber:DeckBuild.kt$DeckBuild$26</ID>
+    <ID>MagicNumber:DeckBuild.kt$DeckBuild$5</ID>
+    <ID>MagicNumber:EndgameDeck.kt$3</ID>
+    <ID>MagicNumber:EndgameDeck.kt$4</ID>
+    <ID>MagicNumber:Feedback.kt$26</ID>
+    <ID>MagicNumber:Feedback.kt$4</ID>
+    <ID>MagicNumber:Feedback.kt$5</ID>
+    <ID>MagicNumber:Feedback.kt$Feedback$242</ID>
+    <ID>MagicNumber:Feedback.kt$Feedback$3</ID>
+    <ID>MagicNumber:Feedback.kt$Feedback$4</ID>
+    <ID>MagicNumber:Feedback.kt$Feedback$5</ID>
+    <ID>MagicNumber:Feedback.kt$Feedback.Companion$3</ID>
+    <ID>MagicNumber:Feedback.kt$Feedback.Companion$5</ID>
+    <ID>MagicNumber:FetchCommand.kt$FetchCommand$10</ID>
+    <ID>MagicNumber:FetchCommand.kt$FetchCommand$20</ID>
+    <ID>MagicNumber:Freshness.kt$Freshness$24.0</ID>
+    <ID>MagicNumber:Freshness.kt$Freshness$3600.0</ID>
+    <ID>MagicNumber:Knowledge.kt$4</ID>
+    <ID>MagicNumber:KnowledgeDeck.kt$3</ID>
+    <ID>MagicNumber:PairMemoryDeck.kt$16</ID>
+    <ID>MagicNumber:PairMemoryDeck.kt$5</ID>
+    <ID>MagicNumber:Patterns.kt$3</ID>
+    <ID>MagicNumber:Patterns.kt$PositionalPattern$5</ID>
+    <ID>MagicNumber:PatternsCommand.kt$PatternsCommand$100</ID>
+    <ID>MagicNumber:PatternsCommand.kt$PatternsCommand$3</ID>
+    <ID>MagicNumber:Player.kt$Player$3</ID>
+    <ID>MagicNumber:Player.kt$Player$4</ID>
+    <ID>MagicNumber:Player.kt$Player$5</ID>
+    <ID>MagicNumber:Player.kt$Player$6</ID>
+    <ID>MagicNumber:PreScanDeck.kt$3</ID>
+    <ID>MagicNumber:PreScanDeck.kt$4</ID>
+    <ID>MagicNumber:PrefixState.kt$4</ID>
+    <ID>MagicNumber:PrefixState.kt$PrefixState$4</ID>
+    <ID>MagicNumber:Procedures.kt$3</ID>
+    <ID>MagicNumber:Procedures.kt$4</ID>
+    <ID>MagicNumber:Refresh.kt$20</ID>
+    <ID>MagicNumber:Refresh.kt$200</ID>
+    <ID>MagicNumber:Refresh.kt$404</ID>
+    <ID>MagicNumber:Refresh.kt$5</ID>
+    <ID>MagicNumber:ScanDecks.kt$3</ID>
+    <ID>MagicNumber:ScanDecks.kt$4</ID>
+    <ID>MagicNumber:ScanDecks.kt$5</ID>
+    <ID>MagicNumber:SeatingDeck.kt$3</ID>
+    <ID>MagicNumber:SeatingDeck.kt$4</ID>
+    <ID>MagicNumber:SeatingDeck.kt$5</ID>
+    <ID>MagicNumber:SimulateCommand.kt$SimulateCommand$100.0</ID>
+    <ID>MagicNumber:SimulateCommand.kt$SimulateCommand$3</ID>
+    <ID>MagicNumber:SimulateCommand.kt$SimulateCommand$4</ID>
+    <ID>MagicNumber:SimulateCommand.kt$SimulateCommand$6</ID>
+    <ID>MagicNumber:SimulateCommand.kt$SimulateCommand$7</ID>
+    <ID>MagicNumber:TripleDrillsDeck.kt$3</ID>
+    <ID>MagicNumber:TripleDrillsDeck.kt$4</ID>
+    <ID>MagicNumber:TripleScan.kt$3</ID>
+    <ID>MagicNumber:TripleScan.kt$4</ID>
+    <ID>MagicNumber:Word.kt$Word$5</ID>
+    <ID>MatchingDeclarationName:Main.kt$WordleCommand : SuspendingCliktCommand</ID>
+    <ID>MatchingDeclarationName:Patterns.kt$PositionalPattern</ID>
+    <ID>MatchingDeclarationName:SeatingDeck.kt$BoardCard</ID>
+    <ID>MaxLineLength:FetchCommand.kt$FetchCommand$" valid answers: %,d words (+%d newly observed, %d days checked)".format(Locale.US, a.count, a.added.size, a.checked)</ID>
+    <ID>MaxLineLength:FetchCommand.kt$FetchCommand$" valid guesses: %,d words (+%d added, -%d removed)".format(Locale.US, g.count, g.added.size, g.removed.size)</ID>
+    <ID>MaxLineLength:FetchCommand.kt$FetchCommand$override fun help(context: Context): String</ID>
+    <ID>MaxLineLength:KnowledgeDeck.kt$"AA and UU appear in no answer; II only in RADII. A doubled A, I or U sits split, one copy each side of other letters."</ID>
+    <ID>MaxLineLength:KnowledgeDeck.kt$promptDiv("Otherwise doubles are always in play &amp;mdash; a letter already on the board can still be the gap's letter.")</ID>
+    <ID>MaxLineLength:Main.kt$.</ID>
+    <ID>MaxLineLength:Render.kt$"""&lt;span style="display: inline-block; width: ${width}px; height: 30px; line-height: 30px; text-align: center; background: $background; color: $color; font-weight: bold; font-size: 13px; margin: 1px; border-radius: 3px;"&gt;$label&lt;/span&gt;"""</ID>
+    <ID>MaxLineLength:Render.kt$"""&lt;span style="display: inline-block; width: 32px; height: 32px; line-height: 32px; text-align: center; background: ${TILE_COLORS[v]}; color: #ffffff; font-weight: bold; font-size: 19px; margin: 1px; border-radius: 3px;"&gt;${ch.uppercaseChar()}&lt;/span&gt;"""</ID>
+    <ID>MayBeConst:ApkgWriter.kt$// genanki's fixed col row (apkg_col.py), verbatim; the models // and decks columns start as '{}' and the placeholder deck, and // are replaced by the updates below, exactly as genanki does. private val APKG_COL = """ INSERT INTO col VALUES( null, 1411124400, 1425279151694, 1425279151690, 11, 0, 0, 0, '{ "activeDecks": [ 1 ], "addToCur": true, "collapseTime": 1200, "curDeck": 1, "curModel": "1425279151691", "dueCounts": true, "estTimes": true, "newBury": true, "newSpread": 0, "nextPos": 1, "sortBackwards": false, "sortType": "noteFld", "timeLim": 0 }', '{}', '{ "1": { "collapsed": false, "conf": 1, "desc": "", "dyn": 0, "extendNew": 10, "extendRev": 50, "id": 1, "lrnToday": [ 0, 0 ], "mod": 1425279151, "name": "Default", "newToday": [ 0, 0 ], "revToday": [ 0, 0 ], "timeToday": [ 0, 0 ], "usn": 0 } }', '{ "1": { "autoplay": true, "id": 1, "lapse": { "delays": [ 10 ], "leechAction": 0, "leechFails": 8, "minInt": 1, "mult": 0 }, "maxTaken": 60, "mod": 0, "name": "Default", "new": { "bury": true, "delays": [ 1, 10 ], "initialFactor": 2500, "ints": [ 1, 4, 7 ], "order": 1, "perDay": 20, "separate": true }, "replayq": true, "rev": { "bury": true, "ease4": 1.3, "fuzz": 0.05, "ivlFct": 1, "maxIvl": 36500, "minSpace": 1, "perDay": 100 }, "timer": 0, "usn": 0 } }', '{}' ); """</ID>
+    <ID>MayBeConst:ApkgWriter.kt$// genanki's fixed collection schema (apkg_schema.py), verbatim. private val APKG_SCHEMA = """ CREATE TABLE col ( id integer primary key, crt integer not null, mod integer not null, scm integer not null, ver integer not null, dty integer not null, usn integer not null, ls integer not null, conf text not null, models text not null, decks text not null, dconf text not null, tags text not null ); CREATE TABLE notes ( id integer primary key, guid text not null, mid integer not null, mod integer not null, usn integer not null, tags text not null, flds text not null, sfld integer not null, csum integer not null, flags integer not null, data text not null ); CREATE TABLE cards ( id integer primary key, nid integer not null, did integer not null, ord integer not null, mod integer not null, usn integer not null, type integer not null, queue integer not null, due integer not null, ivl integer not null, factor integer not null, reps integer not null, lapses integer not null, left integer not null, odue integer not null, odid integer not null, flags integer not null, data text not null ); CREATE TABLE revlog ( id integer primary key, cid integer not null, usn integer not null, ease integer not null, ivl integer not null, lastIvl integer not null, factor integer not null, time integer not null, type integer not null ); CREATE TABLE graves ( usn integer not null, oid integer not null, type integer not null ); CREATE INDEX ix_notes_usn on notes (usn); CREATE INDEX ix_cards_usn on cards (usn); CREATE INDEX ix_revlog_usn on revlog (usn); CREATE INDEX ix_cards_nid on cards (nid); CREATE INDEX ix_cards_sched on cards (did, queue, due); CREATE INDEX ix_revlog_cid on revlog (cid); CREATE INDEX ix_notes_csum on notes (csum); """</ID>
+    <ID>NestedBlockDepth:ApkgWriter.kt$fun writeApkg( notes: List&lt;DeckNote&gt;, outFile: Path, )</ID>
+    <ID>NestedBlockDepth:Procedures.kt$fun evaluateStep4( state: KnowledgeState, seating: Map&lt;Int, Char&gt;, pool: List&lt;String&gt;, allGuesses: Set&lt;String&gt;, chant: String, ): Step4Outcome</ID>
+    <ID>NestedBlockDepth:Procedures.kt$fun forcedSeating(state: KnowledgeState): Map&lt;Int, Char&gt;</ID>
+    <ID>RedundantSuspendModifier:Main.kt$suspend</ID>
+    <ID>RedundantSuspendModifier:Refresh.kt$suspend</ID>
+    <ID>ReturnCount:Freshness.kt$Freshness$suspend fun ensureFresh(repoRoot: Path)</ID>
+    <ID>ReturnCount:Knowledge.kt$fun legal( word: String, state: KnowledgeState, ): Boolean</ID>
+    <ID>ReturnCount:Player.kt$Player$fun dfs( unit: Int, used: Set&lt;Int&gt;, placed: Map&lt;Int, Char&gt;, ): Map&lt;Int, Char&gt;?</ID>
+    <ID>ReturnCount:Player.kt$Player$fun play(answer: Word): Result</ID>
+    <ID>ReturnCount:Player.kt$Player$fun walk( slotIndex: Int, cands: List&lt;Word&gt;, prefix: String, ): Word?</ID>
+    <ID>ReturnCount:Player.kt$Player$private fun chooseGuess( state: KnowledgeState, played: List&lt;Word&gt;, ): Word?</ID>
+    <ID>ReturnCount:Player.kt$Player$private fun pairScanWithY( state: KnowledgeState, run: List&lt;Int&gt;, scans: List&lt;Word&gt;, open: List&lt;Int&gt;, ): Word?</ID>
+    <ID>ReturnCount:Player.kt$Player$private fun step4( state: KnowledgeState, seating: Map&lt;Int, Char&gt;, openSlots: List&lt;Int&gt;, seatedGuessFits: List&lt;Word&gt;, ): Word?</ID>
+    <ID>ReturnCount:Player.kt$Player$private fun tripleScan( state: KnowledgeState, run: List&lt;Int&gt;, scans: List&lt;Word&gt;, open: List&lt;Int&gt;, label: String = "Step 4", ): Word?</ID>
+    <ID>ReturnCount:Procedures.kt$fun dfs( unit: Int, used: Set&lt;Int&gt;, placed: Map&lt;Int, Char&gt;, ): Map&lt;Int, Char&gt;?</ID>
+    <ID>ReturnCount:Procedures.kt$fun evaluateStep4( state: KnowledgeState, seating: Map&lt;Int, Char&gt;, pool: List&lt;String&gt;, allGuesses: Set&lt;String&gt;, chant: String, ): Step4Outcome</ID>
+    <ID>ReturnCount:Procedures.kt$fun walk( slotIndex: Int, cands: List&lt;String&gt;, ): String?</ID>
+    <ID>SleepInsteadOfDelay:Refresh.kt$sleep(POLITE_DELAY_MS)</ID>
+    <ID>SwallowedException:Refresh.kt$e: IOException</ID>
+    <ID>ThrowsCount:Refresh.kt$suspend fun refreshGuesses(repoRoot: Path): GuessesSummary</ID>
+    <ID>TooGenericExceptionCaught:Refresh.kt$e: Exception</ID>
+    <ID>TooManyFunctions:Player.kt$Player</ID>
+    <ID>TooManyFunctions:Refresh.kt$com.franklinharper.wordle.fetch.Refresh.kt</ID>
+    <ID>UnreachableCode:EndgameDeck.kt$add( role, boardFront( card.answer, card.line, "Two completions are pictured. A probe could split them &amp;mdash; what's the play?", ), wrap( bodyDiv( "Play one of the pictured: " + fits.joinToString(", ") { it.uppercase() }, ) + promptDiv( "${probe.uppercase()} is legal and " + "would split them &amp;mdash; and is " + "never the play. A probe that " + "cannot be the answer spends the " + "guess; a pictured completion " + "might end the game.", ), ), )</ID>
+    <ID>UnreachableCode:EndgameDeck.kt$val probe = allGuesses .filter { legal(it, state) &amp;&amp; it !in fits &amp;&amp; feedbackString(it, fits[0]) != feedbackString(it, fits[1]) }.sorted() .firstOrNull() ?: fail( "error: $role: no legal splitting " + "non-fit probe exists", )</ID>
+    <ID>UnreachableCode:Procedures.kt$all { i -&gt; w[run[i]] == triple[i] }</ID>
+    <ID>UnreachableCode:Procedures.kt$for (slot in open) { for (ch in chant.lowercase()) { if (ch in state.absent) continue val hits = scans.filter { it[slot] == ch } if (hits.isNotEmpty()) { return out( Step4Via.CHANT_TAIL, surfaceOrder(hits, open, chant).first(), ) } } }</ID>
+    <ID>UnreachableCode:Procedures.kt$fun out( via: Step4Via, word: String, pair: String? = null, triple: String? = null, gap: Char? = null, )</ID>
+    <ID>UnreachableCode:Procedures.kt$indices</ID>
+    <ID>UnreachableCode:Procedures.kt$return none()</ID>
+    <ID>UnreachableCode:Procedures.kt$val run = runs.maxWithOrNull( compareBy({ it.size }, { -it.first() }), ) ?: return none()</ID>
+    <ID>UnreachableCode:Procedures.kt$w[run[i]] == triple[i]</ID>
+    <ID>UnreachableCode:Procedures.kt$when (run.size) { 3 -&gt; { if (run.first() == 1) { return out( Step4Via.MIDDLE_TRIPLE_SEARCH, surfaceOrder(scans, run, chant).first(), ) } val triples = if (run.first() == 0) { Player.TRIPLES_OPENINGS } else { Player.TRIPLES_ENDINGS } for (triple in triples) { if (triple.any { it in state.absent }) continue val hits = scans.filter { w -&gt; run.indices.all { i -&gt; w[run[i]] == triple[i] } } if (hits.isNotEmpty()) { return out( Step4Via.TRIPLE_SCAN, surfaceOrder(hits, open, chant).first(), triple = triple, ) } } } 2 -&gt; { val (first, second) = run[0] to run[1] fun pairScan( words: List&lt;String&gt;, at: Pair&lt;Int, Int&gt;, ): Pair&lt;String, String&gt;? { for (head in chant.lowercase()) { val seconds = Player.PAIR_TABLE[head] ?: continue if (head in state.absent) continue for (sec in seconds) { if (sec in state.absent) continue val hits = words.filter { it[at.first] == head &amp;&amp; it[at.second] == sec } if (hits.isNotEmpty()) { return "$head$sec" to surfaceOrder(hits, open, chant).first() } } } return null } val hit = pairScan(scans, first to second) if (hit != null) { return out(Step4Via.PAIR_SCAN, hit.second, pair = hit.first) } if (run == listOf(3, 4) &amp;&amp; scans.any { it[4] == 'y' }) { val yScans = scans.filter { it[4] == 'y' } val yHit = pairScan(yScans, 2 to 3) if (yHit != null) { return out( Step4Via.PAIR_SCAN_Y, yHit.second, pair = yHit.first, ) } } } 1 -&gt; { val slot = run.single() for (ch in chant.lowercase()) { if (ch in state.absent) continue val hits = scans.filter { it[slot] == ch } if (hits.isNotEmpty()) { return out( Step4Via.ONE_GAP, surfaceOrder(hits, open, chant).first(), gap = ch, ) } } } }</ID>
+    <ID>UnsafeCallOnNullableType:EndgameDeck.kt$outcome.pair!!</ID>
+    <ID>UnsafeCallOnNullableType:EndgameDeck.kt$outcome.word!!</ID>
+    <ID>UnsafeCallOnNullableType:ScanDecks.kt$outcome.pair!!</ID>
+    <ID>UnsafeCallOnNullableType:ScanDecks.kt$outcome.word!!</ID>
+    <ID>UnusedParameter:Player.kt$Player$played: List&lt;Word&gt;</ID>
+  </CurrentIssues>
+</SmellBaseline>

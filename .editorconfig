@@ -1,0 +1,14 @@
+# ktlint configuration (house standard). Spotless/ktlint read this
+# file from the project root; detekt does not. Projects scaffolded
+# or adopted from the template copy it verbatim, like
+# config/detekt/detekt.yml.
+root = true
+
+[*.{kt,kts}]
+# File-overview KDocs (a /** */ header describing the file, not a
+# declaration) and a // note directly under a KDoc are house style
+# in these repos. ktlint's kdoc rule calls the first dangling and
+# its no-consecutive-comments rule forbids the second, so both
+# rules are off. Everything else stays at ktlint's defaults.
+ktlint_standard_kdoc = disabled
+ktlint_standard_no-consecutive-comments = disabled

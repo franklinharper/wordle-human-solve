@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.spotless)
     application
 }
 
@@ -32,4 +34,45 @@ tasks.test {
     // the Gradle project directory — make that explicit rather than
     // inheriting whatever directory the test JVM happens to start in.
     workingDir = rootProject.projectDir
+}
+
+// --- House lint setup (vps-kotlin-template standard) ----------------
+// Compiler warnings are errors; detekt runs with type resolution in
+// `check` against the shared config (config/detekt/detekt.yml — a
+// delta over detekt's defaults, changed in the template, never per
+// project); Spotless/ktlint own formatting only.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        allWarningsAsErrors.set(true)
+    }
+}
+
+detekt {
+    toolVersion = libs.versions.detekt.get()
+    config.setFrom("config/detekt/detekt.yml")
+    buildUponDefaultConfig = true
+    baseline = file("config/detekt/baseline.xml")
+    parallel = true
+}
+
+tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+    jvmTarget = "21"
+}
+
+// The plugin's plain `detekt` task analyses without type resolution
+// and consults a different baseline file than the typed tasks; the
+// typed tasks are the standard, so the plain one is disabled.
+tasks.named("detekt") {
+    enabled = false
+}
+
+tasks.named("check") {
+    dependsOn("detektMain", "detektTest")
+}
+
+spotless {
+    kotlin {
+        target("src/**/*.kt")
+        ktlint(libs.versions.ktlint.get())
+    }
 }

@@ -1,0 +1,70 @@
+# Shared detekt configuration for Kotlin projects (house standard).
+#
+# This file is a DELTA over detekt's built-in defaults: the build sets
+# buildUponDefaultConfig = true, so anything not listed here keeps
+# detekt's default. Only the deviations, and the activations the house
+# rules depend on, are pinned here.
+#
+# Origin: the 2026-12-11 sweep of the Kotlin review history (~292
+# review findings) and the detekt pilot that followed it. The tuning
+# below is what the pilot's sampling justified; change it here, in the
+# template, and roll projects forward individually — never fork the
+# config per project.
+
+style:
+  # The AGENTS.md magic-values rule (v48) made mechanical: a value
+  # with a domain name is a named constant from its first use, so a
+  # bare literal in an expression is flagged at the door. Constant
+  # declarations themselves are exempt (that is where the values are
+  # supposed to live).
+  MagicNumber:
+    active: true
+    ignoreNumbers: ['-1', '0', '1', '2']
+    ignoreConstantDeclaration: true
+    ignorePropertyDeclaration: false
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreEnums: true
+  # Line length is not policed in test sources (long assertion lines
+  # are normal there; the pilot's test-source hits were all this rule).
+  MaxLineLength:
+    active: true
+    maxLineLength: 120
+    excludes: ['**/test/**']
+
+naming:
+  # PascalCase composables are idiomatic Compose, not a naming
+  # violation (all 15 pilot hits in the widget were composables).
+  FunctionNaming:
+    active: true
+    ignoreAnnotated: ['Composable']
+
+exceptions:
+  # The silent-failure class was the largest in the review history.
+  # A broad catch at a declared boundary (documented, logging) is
+  # suppressed at its site with its reason; everywhere else these bite.
+  TooGenericExceptionCaught:
+    active: true
+  SwallowedException:
+    active: true
+
+empty-blocks:
+  EmptyCatchBlock:
+    active: true
+
+complexity:
+  # The pilot showed the default threshold (6) mostly flags Compose
+  # render functions; 8 keeps the data-clump cases the reviews
+  # actually found. Composables are exempt outright.
+  LongParameterList:
+    active: true
+    functionThreshold: 8
+    constructorThreshold: 8
+    ignoreAnnotated: ['Composable']
+  # LongMethod, CyclomaticComplexMethod and ReturnCount stay at
+  # detekt's defaults. Adopting projects baseline their existing hits
+  # rather than refactoring to satisfy a counter; new code is held to
+  # the defaults from adoption day.
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: true

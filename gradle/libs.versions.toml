@@ -2,6 +2,9 @@
 # Versions live-checked against Maven Central / gradle.org at scaffold
 # time (2026-11-09): every entry was the latest stable that day.
 kotlin = "2.4.21"
+detekt = "1.23.8"
+spotless = "8.12.0"
+ktlint = "1.8.0"
 serialization = "1.12.0"
 ktor = "3.6.1"
 clikt = "5.1.0"
@@ -26,3 +29,5 @@ junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", vers
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
