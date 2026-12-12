@@ -85,7 +85,6 @@ spotless {
                 "ktlint_standard_kdoc" to "disabled",
                 "ktlint_standard_no-consecutive-comments" to "disabled",
                 "ktlint_standard_filename" to "disabled",
-                "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
                 "max_line_length" to "off",
             )
         )
