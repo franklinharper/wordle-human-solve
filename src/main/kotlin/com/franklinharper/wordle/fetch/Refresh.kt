@@ -128,14 +128,13 @@ data class RefreshSummary(
     val changed: Boolean,
 )
 
-private fun newClient(): HttpClient =
-    HttpClient(CIO) {
-        install(HttpTimeout) {
-            requestTimeoutMillis = REQUEST_TIMEOUT_MS
-            connectTimeoutMillis = REQUEST_TIMEOUT_MS
-            socketTimeoutMillis = REQUEST_TIMEOUT_MS
-        }
+private fun newClient(): HttpClient = HttpClient(CIO) {
+    install(HttpTimeout) {
+        requestTimeoutMillis = REQUEST_TIMEOUT_MS
+        connectTimeoutMillis = REQUEST_TIMEOUT_MS
+        socketTimeoutMillis = REQUEST_TIMEOUT_MS
     }
+}
 
 /**
  * GET [url] for [what]. Transport problems are logged with
@@ -148,18 +147,17 @@ private suspend fun fetchOrThrow(
     client: HttpClient,
     url: String,
     what: String,
-): HttpResponse =
-    try {
-        client.get(url) { header("User-Agent", USER_AGENT) }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: IOException) {
-        System.err.println(
-            "  (fetch of $what failed: " +
-                "${e::class.simpleName}: ${e.message})",
-        )
-        throw NetworkError("could not fetch $what: ${e.message}")
-    }
+): HttpResponse = try {
+    client.get(url) { header("User-Agent", USER_AGENT) }
+} catch (e: CancellationException) {
+    throw e
+} catch (e: IOException) {
+    System.err.println(
+        "  (fetch of $what failed: " +
+            "${e::class.simpleName}: ${e.message})",
+    )
+    throw NetworkError("could not fetch $what: ${e.message}")
+}
 
 private data class Solution(
     val word: String?,
@@ -517,19 +515,18 @@ sealed interface RefreshOutcome {
  * before the caller fails. Cancellation is never classified —
  * it propagates.
  */
-suspend fun attemptRefresh(repoRoot: Path): RefreshOutcome =
-    try {
-        RefreshOutcome.Ok(refreshAll(repoRoot))
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: WordleRefreshError) {
-        System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}")
-        RefreshOutcome.Failed(e.label(), e.message, e.hint)
-    } catch (e: Exception) {
-        System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}")
-        RefreshOutcome.Failed(
-            "unexpected error",
-            "${e::class.simpleName}: ${e.message}",
-            "set WORDLE_STALE_OK=1 to proceed on stale data anyway.",
-        )
-    }
+suspend fun attemptRefresh(repoRoot: Path): RefreshOutcome = try {
+    RefreshOutcome.Ok(refreshAll(repoRoot))
+} catch (e: CancellationException) {
+    throw e
+} catch (e: WordleRefreshError) {
+    System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}")
+    RefreshOutcome.Failed(e.label(), e.message, e.hint)
+} catch (e: Exception) {
+    System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}")
+    RefreshOutcome.Failed(
+        "unexpected error",
+        "${e::class.simpleName}: ${e.message}",
+        "set WORDLE_STALE_OK=1 to proceed on stale data anyway.",
+    )
+}

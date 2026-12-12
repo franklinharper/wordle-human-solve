@@ -17,13 +17,12 @@ class SimulateTest {
     private val pool =
         (lists.answers + listOf(Word("dreck"), Word("parch"))).distinct()
 
-    private fun player() =
-        Player(
-            pool = pool,
-            guesses = lists.guesses,
-            table = build.table,
-            chant = build.chant,
-        )
+    private fun player() = Player(
+        pool = pool,
+        guesses = lists.guesses,
+        table = build.table,
+        chant = build.chant,
+    )
 
     @Test
     fun sauceLineIsThePinnedAcceptanceLine() {

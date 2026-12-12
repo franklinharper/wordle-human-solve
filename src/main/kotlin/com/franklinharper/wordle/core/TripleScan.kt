@@ -26,10 +26,9 @@ package com.franklinharper.wordle.core
 fun seatedFits(
     candidates: List<String>,
     seating: Map<Int, Char>,
-): List<String> =
-    candidates.filter { word ->
-        seating.all { (slot, ch) -> word[slot] == ch }
-    }
+): List<String> = candidates.filter { word ->
+    seating.all { (slot, ch) -> word[slot] == ch }
+}
 
 /** A scan hit: the window and triple that fired,
  * and the play. */

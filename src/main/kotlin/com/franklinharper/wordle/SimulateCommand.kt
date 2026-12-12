@@ -27,9 +27,8 @@ import java.nio.file.Path
  *    games.csv (a report, not a gate).
  */
 class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
-    override fun help(context: Context): String =
-        "Play the strategy in code: trace one answer, " +
-            "measure the whole corpus, or replay logged games."
+    override fun help(context: Context): String = "Play the strategy in code: trace one answer, " +
+        "measure the whole corpus, or replay logged games."
 
     private val answerArg by argument(
         "ANSWER",
@@ -53,14 +52,13 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         val build = DeckBuild(repoRoot)
         val pool = (lists.answers + listOf(Word("dreck"), Word("parch"))).distinct()
 
-        fun makePlayer(trace: (String) -> Unit = {}) =
-            Player(
-                pool = pool,
-                guesses = lists.guesses,
-                table = build.table,
-                chant = build.chant,
-                trace = trace,
-            )
+        fun makePlayer(trace: (String) -> Unit = {}) = Player(
+            pool = pool,
+            guesses = lists.guesses,
+            table = build.table,
+            chant = build.chant,
+            trace = trace,
+        )
         when {
             all -> {
                 corpus(lists.answers) { makePlayer() }
@@ -248,7 +246,7 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
                     (
                         playedWon && playedGuesses != null &&
                             result.line.size != playedGuesses
-                    )
+                        )
                 ) {
                     divergent++
                     println(

@@ -19,9 +19,8 @@ import java.util.Locale
  * examples over both the answer list and the valid-guess list.
  */
 class PatternsCommand : SuspendingCliktCommand(name = "patterns") {
-    override fun help(context: Context): String =
-        "Count answers/guesses matching positional patterns " +
-            "(5 chars, '_' = wildcard), or --top-bigrams."
+    override fun help(context: Context): String = "Count answers/guesses matching positional patterns " +
+        "(5 chars, '_' = wildcard), or --top-bigrams."
 
     private val patterns by argument(
         "PATTERN",

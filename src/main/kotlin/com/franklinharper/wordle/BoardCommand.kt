@@ -26,9 +26,8 @@ import javax.imageio.ImageIO
  * optional timer line), no on-screen keyboard.
  */
 class BoardCommand : SuspendingCliktCommand(name = "board") {
-    override fun help(context: Context): String =
-        "Read a board screenshot: sample every tile's " +
-            "color and check the board is consistent."
+    override fun help(context: Context): String = "Read a board screenshot: sample every tile's " +
+        "color and check the board is consistent."
 
     private val imagePath by argument(
         "IMAGE",
@@ -37,16 +36,16 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
     private val guessesArg by argument(
         "GUESSES",
         help =
-            "The board's guesses, comma-separated, " +
-                "top to bottom, e.g. RAISE,COURT,MOTOR",
+        "The board's guesses, comma-separated, " +
+            "top to bottom, e.g. RAISE,COURT,MOTOR",
     )
     private val prefixes by option(
         "--prefixes",
         help =
-            "Also print, for every guess, the " +
-                "knowledge state built only from the rows " +
-                "above it — the sheet a from-the-seat " +
-                "analysis is written from",
+        "Also print, for every guess, the " +
+            "knowledge state built only from the rows " +
+            "above it — the sheet a from-the-seat " +
+            "analysis is written from",
     ).flag()
 
     override suspend fun run() {
@@ -154,24 +153,23 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
         }
     }
 
-    private fun slotLine(state: PrefixState): String =
-        state
-            .slotFates()
-            .mapIndexed { i, fate ->
-                when (fate) {
-                    is SlotFate.Green -> {
-                        "${i + 1} green ${fate.letter.uppercase()}"
-                    }
-
-                    is SlotFate.Forced -> {
-                        "${i + 1} forced ${fate.letter.uppercase()}"
-                    }
-
-                    SlotFate.Open -> {
-                        "${i + 1} open"
-                    }
+    private fun slotLine(state: PrefixState): String = state
+        .slotFates()
+        .mapIndexed { i, fate ->
+            when (fate) {
+                is SlotFate.Green -> {
+                    "${i + 1} green ${fate.letter.uppercase()}"
                 }
-            }.joinToString(" · ")
+
+                is SlotFate.Forced -> {
+                    "${i + 1} forced ${fate.letter.uppercase()}"
+                }
+
+                SlotFate.Open -> {
+                    "${i + 1} open"
+                }
+            }
+        }.joinToString(" · ")
 
     private fun printState(
         title: String,

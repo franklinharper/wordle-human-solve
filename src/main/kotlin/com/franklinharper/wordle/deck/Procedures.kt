@@ -143,12 +143,11 @@ fun forcedSeating(state: KnowledgeState): Map<Int, Char> {
 fun frameOf(
     state: KnowledgeState,
     seating: Map<Int, Char>,
-): String =
-    (0..4)
-        .map { slot ->
-            seating[slot] ?: state.greens[slot] ?: '_'
-        }.joinToString("")
-        .uppercase()
+): String = (0..4)
+    .map { slot ->
+        seating[slot] ?: state.greens[slot] ?: '_'
+    }.joinToString("")
+    .uppercase()
 
 /** A Step 3 scan hit: the window it fired on, the
  * triple that completed a word, and the play. */
@@ -243,10 +242,9 @@ fun step3Fill(
     candidates: List<String>,
     chant: String,
     absent: Set<Char>,
-): String? =
-    step3ScanPlay(seating, openSlots, candidates, chant, absent)
-        ?.word
-        ?: step3FillOnly(seating, openSlots, played, candidates, chant)
+): String? = step3ScanPlay(seating, openSlots, candidates, chant, absent)
+    ?.word
+    ?: step3FillOnly(seating, openSlots, played, candidates, chant)
 
 /** How a Step 4 evaluation produced its word. */
 enum class Step4Via {
@@ -303,16 +301,15 @@ fun evaluateStep4(
     val fixed = state.greens + seating
     var open = (0..4).filter { it !in fixed }
 
-    fun none() =
-        Step4Outcome(
-            Step4Via.NONE,
-            null,
-            null,
-            null,
-            null,
-            frame,
-            escaped,
-        )
+    fun none() = Step4Outcome(
+        Step4Via.NONE,
+        null,
+        null,
+        null,
+        null,
+        frame,
+        escaped,
+    )
     if (scans.isEmpty()) return none()
     // Middle doubles first.
     for ((a, b) in listOf(1 to 2, 2 to 3)) {

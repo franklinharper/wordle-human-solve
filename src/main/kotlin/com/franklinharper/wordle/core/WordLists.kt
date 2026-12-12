@@ -27,12 +27,11 @@ object RepoRoot {
     }
 }
 
-fun loadAnswers(repoRoot: Path): List<Word> =
-    Files
-        .readAllLines(repoRoot.resolve("answers.txt"))
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
-        .map { Word(it) }
+fun loadAnswers(repoRoot: Path): List<Word> = Files
+    .readAllLines(repoRoot.resolve("answers.txt"))
+    .map { it.trim() }
+    .filter { it.isNotEmpty() }
+    .map { Word(it) }
 
 fun loadAllGuesses(repoRoot: Path): List<Word> {
     val text = Files.readString(repoRoot.resolve("wordle_valid_guesses.json"))

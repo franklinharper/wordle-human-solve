@@ -23,12 +23,11 @@ value class PositionalPattern(
 fun matchPattern(
     words: List<Word>,
     pattern: PositionalPattern,
-): List<Word> =
-    words.filter { word ->
-        pattern.value.indices.all { i ->
-            pattern.value[i] == '_' || word[i] == pattern.value[i]
-        }
+): List<Word> = words.filter { word ->
+    pattern.value.indices.all { i ->
+        pattern.value[i] == '_' || word[i] == pattern.value[i]
     }
+}
 
 /**
  * Count every 2-letter combo at each adjacent position pair.

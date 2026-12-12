@@ -178,10 +178,10 @@ class PrefixStateTest {
                 minCounts = mapOf('x' to 1, 'y' to 1),
                 caps = emptyMap(),
                 yellowForbidden =
-                    mapOf(
-                        'x' to setOf(1),
-                        'y' to setOf(1, 3),
-                    ),
+                mapOf(
+                    'x' to setOf(1),
+                    'y' to setOf(1, 3),
+                ),
             )
         assertEquals(
             listOf(

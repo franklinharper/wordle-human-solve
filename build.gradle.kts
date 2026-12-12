@@ -73,6 +73,17 @@ tasks.named("check") {
 spotless {
     kotlin {
         target("src/**/*.kt")
-        ktlint(libs.versions.ktlint.get())
+        // The overrides are the house comment/line-length policy:
+        // file-overview KDocs and a // note under a KDoc are house
+        // style (ktlint's kdoc and no-consecutive-comments rules
+        // outlaw both), and line length is detekt's rule, not
+        // ktlint's — one enforcer, one number.
+        ktlint(libs.versions.ktlint.get()).editorConfigOverride(
+            mapOf(
+                "ktlint_standard_kdoc" to "disabled",
+                "ktlint_standard_no-consecutive-comments" to "disabled",
+                "max_line_length" to "off",
+            )
+        )
     }
 }

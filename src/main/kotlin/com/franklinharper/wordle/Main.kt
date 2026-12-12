@@ -7,9 +7,8 @@ import com.github.ajalt.clikt.core.subcommands
 
 /** Root command: `wordle <subcommand>`. */
 class WordleCommand : SuspendingCliktCommand(name = "wordle") {
-    override fun help(context: Context): String =
-        "Wordle analysis tools: pattern queries, word-list refresh, " +
-            "letter/opening analysis, and the Anki deck generator."
+    override fun help(context: Context): String = "Wordle analysis tools: pattern queries, word-list refresh, " +
+        "letter/opening analysis, and the Anki deck generator."
 
     override suspend fun run() = Unit
 }

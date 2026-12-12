@@ -25,8 +25,8 @@ class DeckCommand : SuspendingCliktCommand(name = "deck") {
     private val html by option(
         "--html",
         help =
-            "Also write wordle-deck.html, every card rendered " +
-                "exactly as Anki shows it, numbered for review.",
+        "Also write wordle-deck.html, every card rendered " +
+            "exactly as Anki shows it, numbered for review.",
     ).flag()
 
     override suspend fun run() {

@@ -73,12 +73,11 @@ internal fun DeckBuild.buildTripleMemory() {
     ) {
         val chunkText = chunks.map { it.joinToString(" ") }
 
-        fun familyLine(k: Int): String =
-            if (families.isNotEmpty()) {
-                promptDiv(families[k])
-            } else {
-                ""
-            }
+        fun familyLine(k: Int): String = if (families.isNotEmpty()) {
+            promptDiv(families[k])
+        } else {
+            ""
+        }
         add(
             "$roleBase:first",
             wrap(

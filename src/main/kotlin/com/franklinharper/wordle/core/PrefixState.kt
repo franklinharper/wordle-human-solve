@@ -134,11 +134,10 @@ fun legalSlots(
     greens: Map<Int, Char>,
     yellowForbidden: Map<Char, Set<Int>>,
     letter: Char,
-): List<Int> =
-    (0..4).filter { slot ->
-        greens[slot] == null &&
-            slot !in (yellowForbidden[letter] ?: emptySet())
-    }
+): List<Int> = (0..4).filter { slot ->
+    greens[slot] == null &&
+        slot !in (yellowForbidden[letter] ?: emptySet())
+}
 
 /**
  * Letters known present with at least one copy not

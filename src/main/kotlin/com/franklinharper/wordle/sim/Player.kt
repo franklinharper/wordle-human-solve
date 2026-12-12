@@ -100,17 +100,16 @@ class Player(
     ): List<Int> = slots.map { chantRank.getValue(word[it]) }
 
     /** Surface order over [slots]: lexicographic by chant rank. */
-    private fun surfaceComparator(slots: List<Int>): Comparator<Word> =
-        Comparator { a, b ->
-            val ka = surfaceKey(a, slots)
-            val kb = surfaceKey(b, slots)
-            var result = 0
-            for (i in ka.indices) {
-                result = ka[i].compareTo(kb[i])
-                if (result != 0) break
-            }
-            result
+    private fun surfaceComparator(slots: List<Int>): Comparator<Word> = Comparator { a, b ->
+        val ka = surfaceKey(a, slots)
+        val kb = surfaceKey(b, slots)
+        var result = 0
+        for (i in ka.indices) {
+            result = ka[i].compareTo(kb[i])
+            if (result != 0) break
         }
+        result
+    }
 
     private fun surfaceFirst(
         words: List<Word>,
@@ -260,12 +259,11 @@ class Player(
     private fun frame(
         state: KnowledgeState,
         fixed: Map<Int, Char>,
-    ): String =
-        (0..4)
-            .map { slot ->
-                fixed[slot] ?: state.greens[slot] ?: '_'
-            }.joinToString("")
-            .uppercase()
+    ): String = (0..4)
+        .map { slot ->
+            fixed[slot] ?: state.greens[slot] ?: '_'
+        }.joinToString("")
+        .uppercase()
 
     /**
      * Letters of the word not yet seen green or yellow:

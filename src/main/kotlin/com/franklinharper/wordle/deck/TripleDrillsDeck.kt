@@ -130,8 +130,8 @@ internal fun DeckBuild.buildTripleDrills() {
                             state.greens[2] in Player.VOWELS &&
                                 state.greens[3] != null &&
                                 state.greens[3] !in Player.VOWELS
-                        )
-                ) &&
+                            )
+                    ) &&
                 fits.any { it[4] == 'y' }
         if (cueFires) {
             fail("error: $role: the Y cue fires on this board")
@@ -153,10 +153,9 @@ internal fun DeckBuild.buildTripleDrills() {
             fail("error: $role: frame $frame disagrees with $triple")
         }
 
-        fun sounds(t: String): List<String> =
-            fits.filter { w ->
-                window.indices.all { i -> w[window[i]] == t[i] }
-            }
+        fun sounds(t: String): List<String> = fits.filter { w ->
+            window.indices.all { i -> w[window[i]] == t[i] }
+        }
         val hits = sounds(triple)
         if (hits.isEmpty()) {
             fail("error: $role: no fit carries $triple at the window")

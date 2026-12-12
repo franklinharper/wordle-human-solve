@@ -41,14 +41,13 @@ value class Feedback(
             return String(chars)
         }
 
-    fun emoji(): String =
-        tiles.joinToString("") {
-            when (it) {
-                Tile.GRAY -> "⬛"
-                Tile.YELLOW -> "🟨"
-                Tile.GREEN -> "🟩"
-            }
+    fun emoji(): String = tiles.joinToString("") {
+        when (it) {
+            Tile.GRAY -> "⬛"
+            Tile.YELLOW -> "🟨"
+            Tile.GREEN -> "🟩"
         }
+    }
 
     override fun toString(): String = digits
 

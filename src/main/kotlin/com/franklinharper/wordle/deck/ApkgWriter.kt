@@ -392,111 +392,108 @@ private const val DECK_DESCRIPTION =
         "and drills), and placement drills for boards with three " +
         "floating yellows."
 
-private fun modelJson(timestampSec: Long): JObj =
-    JObj(
-        listOf(
-            "css" to JStr(MODEL_CSS),
-            "did" to JNum(DECK_ID),
-            "flds" to
-                JArr(
-                    listOf("Front", "Back").mapIndexed { ord, name ->
-                        JObj(
-                            listOf(
-                                "name" to JStr(name),
-                                "ord" to JNum(ord.toLong()),
-                                "font" to JStr("Liberation Sans"),
-                                "media" to JArr(emptyList()),
-                                "rtl" to JBool(false),
-                                "size" to JNum(20),
-                                "sticky" to JBool(false),
-                            ),
-                        )
-                    },
-                ),
-            "id" to JStr(MODEL_ID.toString()),
-            "latexPost" to JStr(LATEX_POST),
-            "latexPre" to JStr(LATEX_PRE),
-            "latexsvg" to JBool(false),
-            "mod" to JNum(timestampSec),
-            "name" to JStr(MODEL_NAME),
-            "req" to
-                JArr(
-                    listOf(
-                        JArr(
-                            listOf(
-                                JNum(0),
-                                JStr("all"),
-                                JArr(listOf(JNum(0))),
-                            ),
+private fun modelJson(timestampSec: Long): JObj = JObj(
+    listOf(
+        "css" to JStr(MODEL_CSS),
+        "did" to JNum(DECK_ID),
+        "flds" to
+            JArr(
+                listOf("Front", "Back").mapIndexed { ord, name ->
+                    JObj(
+                        listOf(
+                            "name" to JStr(name),
+                            "ord" to JNum(ord.toLong()),
+                            "font" to JStr("Liberation Sans"),
+                            "media" to JArr(emptyList()),
+                            "rtl" to JBool(false),
+                            "size" to JNum(20),
+                            "sticky" to JBool(false),
+                        ),
+                    )
+                },
+            ),
+        "id" to JStr(MODEL_ID.toString()),
+        "latexPost" to JStr(LATEX_POST),
+        "latexPre" to JStr(LATEX_PRE),
+        "latexsvg" to JBool(false),
+        "mod" to JNum(timestampSec),
+        "name" to JStr(MODEL_NAME),
+        "req" to
+            JArr(
+                listOf(
+                    JArr(
+                        listOf(
+                            JNum(0),
+                            JStr("all"),
+                            JArr(listOf(JNum(0))),
                         ),
                     ),
                 ),
-            "sortf" to JNum(0),
-            "tags" to JArr(emptyList()),
-            "tmpls" to
-                JArr(
-                    listOf(
-                        JObj(
-                            listOf(
-                                "name" to JStr("Card 1"),
-                                "qfmt" to JStr("{{Front}}"),
-                                "afmt" to
-                                    JStr("{{FrontSide}}<hr id=\"answer\">{{Back}}"),
-                                "ord" to JNum(0),
-                                "bafmt" to JStr(""),
-                                "bqfmt" to JStr(""),
-                                "bfont" to JStr(""),
-                                "bsize" to JNum(0),
-                                "did" to JNull,
-                            ),
+            ),
+        "sortf" to JNum(0),
+        "tags" to JArr(emptyList()),
+        "tmpls" to
+            JArr(
+                listOf(
+                    JObj(
+                        listOf(
+                            "name" to JStr("Card 1"),
+                            "qfmt" to JStr("{{Front}}"),
+                            "afmt" to
+                                JStr("{{FrontSide}}<hr id=\"answer\">{{Back}}"),
+                            "ord" to JNum(0),
+                            "bafmt" to JStr(""),
+                            "bqfmt" to JStr(""),
+                            "bfont" to JStr(""),
+                            "bsize" to JNum(0),
+                            "did" to JNull,
                         ),
                     ),
                 ),
-            "type" to JNum(0),
-            "usn" to JNum(-1),
-            "vers" to JArr(emptyList()),
-        ),
-    )
+            ),
+        "type" to JNum(0),
+        "usn" to JNum(-1),
+        "vers" to JArr(emptyList()),
+    ),
+)
 
-private fun defaultDeckJson(): JObj =
-    JObj(
-        listOf(
-            "collapsed" to JBool(false),
-            "conf" to JNum(1),
-            "desc" to JStr(""),
-            "dyn" to JNum(0),
-            "extendNew" to JNum(10),
-            "extendRev" to JNum(50),
-            "id" to JNum(1),
-            "lrnToday" to JArr(listOf(JNum(0), JNum(0))),
-            "mod" to JNum(1425279151),
-            "name" to JStr("Default"),
-            "newToday" to JArr(listOf(JNum(0), JNum(0))),
-            "revToday" to JArr(listOf(JNum(0), JNum(0))),
-            "timeToday" to JArr(listOf(JNum(0), JNum(0))),
-            "usn" to JNum(0),
-        ),
-    )
+private fun defaultDeckJson(): JObj = JObj(
+    listOf(
+        "collapsed" to JBool(false),
+        "conf" to JNum(1),
+        "desc" to JStr(""),
+        "dyn" to JNum(0),
+        "extendNew" to JNum(10),
+        "extendRev" to JNum(50),
+        "id" to JNum(1),
+        "lrnToday" to JArr(listOf(JNum(0), JNum(0))),
+        "mod" to JNum(1425279151),
+        "name" to JStr("Default"),
+        "newToday" to JArr(listOf(JNum(0), JNum(0))),
+        "revToday" to JArr(listOf(JNum(0), JNum(0))),
+        "timeToday" to JArr(listOf(JNum(0), JNum(0))),
+        "usn" to JNum(0),
+    ),
+)
 
-private fun deckJson(): JObj =
-    JObj(
-        listOf(
-            "collapsed" to JBool(false),
-            "conf" to JNum(1),
-            "desc" to JStr(DECK_DESCRIPTION),
-            "dyn" to JNum(0),
-            "extendNew" to JNum(0),
-            "extendRev" to JNum(50),
-            "id" to JNum(DECK_ID),
-            "lrnToday" to JArr(listOf(JNum(163), JNum(2))),
-            "mod" to JNum(1425278051),
-            "name" to JStr(DECK_NAME),
-            "newToday" to JArr(listOf(JNum(163), JNum(2))),
-            "revToday" to JArr(listOf(JNum(163), JNum(0))),
-            "timeToday" to JArr(listOf(JNum(163), JNum(23598))),
-            "usn" to JNum(-1),
-        ),
-    )
+private fun deckJson(): JObj = JObj(
+    listOf(
+        "collapsed" to JBool(false),
+        "conf" to JNum(1),
+        "desc" to JStr(DECK_DESCRIPTION),
+        "dyn" to JNum(0),
+        "extendNew" to JNum(0),
+        "extendRev" to JNum(50),
+        "id" to JNum(DECK_ID),
+        "lrnToday" to JArr(listOf(JNum(163), JNum(2))),
+        "mod" to JNum(1425278051),
+        "name" to JStr(DECK_NAME),
+        "newToday" to JArr(listOf(JNum(163), JNum(2))),
+        "revToday" to JArr(listOf(JNum(163), JNum(0))),
+        "timeToday" to JArr(listOf(JNum(163), JNum(23598))),
+        "usn" to JNum(-1),
+    ),
+)
 
 /** One note to write: its role (GUID seed), front and back HTML. */
 data class DeckNote(

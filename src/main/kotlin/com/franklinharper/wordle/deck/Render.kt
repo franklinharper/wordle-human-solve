@@ -75,8 +75,7 @@ private fun keySpan(
     background: String,
     color: String,
     width: Int,
-): String =
-    """<span style="display: inline-block; width: ${width}px; height: 30px; line-height: 30px; text-align: center; background: $background; color: $color; font-weight: bold; font-size: 13px; margin: 1px; border-radius: 3px;">$label</span>"""
+): String = """<span style="display: inline-block; width: ${width}px; height: 30px; line-height: 30px; text-align: center; background: $background; color: $color; font-weight: bold; font-size: 13px; margin: 1px; border-radius: 3px;">$label</span>"""
 
 fun keyboard(
     answer: String,
@@ -115,8 +114,7 @@ fun boardFront(
     answer: String,
     guesses: List<String>,
     question: String,
-): String =
-    // No front in the deck carries a header (Frank's rule, settled
+): String = // No front in the deck carries a header (Frank's rule, settled
     // 2026-11-06/07): a header either gives away what the card
     // tests or duplicates the question, and anything worth saying
     // belongs in the question itself.
