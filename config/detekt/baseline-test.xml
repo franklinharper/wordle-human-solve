@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>TestLiteralTripwire:CoreTest.kt$FeedbackTest$assertEquals( "00212", computeFeedback(Word("flare"), Word("prate")).digits, )</ID>
+    <ID>TestLiteralTripwire:CoreTest.kt$FeedbackTest$assertEquals( "00222", computeFeedback(Word("sassy"), Word("messy")).digits, )</ID>
+    <ID>TestLiteralTripwire:CoreTest.kt$FeedbackTest$assertEquals( "01000", computeFeedback(Word("raise"), Word("loamy")).digits, )</ID>
+    <ID>TestLiteralTripwire:CoreTest.kt$FeedbackTest$assertEquals( "10120", computeFeedback(Word("raise"), Word("first")).digits, )</ID>
+    <ID>TestLiteralTripwire:CoreTest.kt$FeedbackTest$assertEquals( "11002", computeFeedback(Word("raise"), Word("prate")).digits, )</ID>
+    <ID>TestLiteralTripwire:CoreTest.kt$FeedbackTest$assertEquals( "21000", computeFeedback(Word("eerie"), Word("expel")).digits, )</ID>
+    <ID>TestLiteralTripwire:CoreTest.kt$FeedbackTest$assertEquals("🟩🟨⬛🟩⬛", Feedback.parse("21020").emoji())</ID>
+    <ID>TestLiteralTripwire:DeckTest.kt$GuidTest$assertEquals("B0{y&lt;&gt;Ao?", guidFor("wordle:placement:loamy"))</ID>
+    <ID>TestLiteralTripwire:DeckTest.kt$GuidTest$assertEquals("NH23#kXToz", guidFor("wordle:mnemonic:ladder:1"))</ID>
+    <ID>TestLiteralTripwire:DeckTest.kt$GuidTest$assertEquals("gqPp~IY7)H", guidFor("wordle:chant:full"))</ID>
+    <ID>TestLiteralTripwire:DeckTest.kt$GuidTest$assertEquals("l~;[1G75mz", guidFor("wordle:pairs:seconds:n"))</ID>
+    <ID>TestLiteralTripwire:TripleScanTest.kt$TripleScanTest$assertEquals("nch", result.hit?.triple)</ID>
+    <ID>TestLiteralTripwire:TripleScanTest.kt$TripleScanTest$assertEquals("ranch", result.hit?.word)</ID>
+  </CurrentIssues>
+</SmellBaseline>

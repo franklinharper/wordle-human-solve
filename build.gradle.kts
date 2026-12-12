@@ -19,6 +19,7 @@ dependencies {
     implementation(libs.sqlite.jdbc)
     // Ktor logs via SLF4J; nop binding silences its "no provider" stderr noise.
     runtimeOnly(libs.slf4j.nop)
+    detektPlugins(project(":detekt-rules"))
     testImplementation(libs.kotlin.test.junit5)
     testImplementation(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)

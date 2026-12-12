@@ -68,3 +68,26 @@ complexity:
 potential-bugs:
   UnsafeCallOnNullableType:
     active: true
+
+# The house ruleset (detekt-rules module, step 4 of the lint
+# programme). loggingCallPatterns is the house definition of "the
+# failure was surfaced": a logger-shaped call, the error sink, or
+# the alert path. println and printStackTrace do NOT count (Frank,
+# 2026-12-11): on Android println goes nowhere an operator looks,
+# and a stack trace to stderr is not the app's logging path.
+# CatchLogsOrRethrows accepts a catch that makes any of these calls
+# (or rethrows).
+house:
+  CancellationRethrow:
+    active: true
+  CatchLogsOrRethrows:
+    active: true
+    loggingCallPatterns:
+      - '.*[Ll]og.*'
+      - '.*[Ee]rrorSink.*'
+      - '.*sendToFrank.*'
+  TestLiteralTripwire:
+    active: true
+    exemptFileNamePatterns: []
+  NoNonNullAssertion:
+    active: true

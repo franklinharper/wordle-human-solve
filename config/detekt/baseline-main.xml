@@ -2,6 +2,14 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>CancellationRethrow:Refresh.kt$catch (e: Exception) { System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}") RefreshOutcome.Failed( "unexpected error", "${e::class.simpleName}: ${e.message}", "set WORDLE_STALE_OK=1 to proceed on stale data anyway.", ) }</ID>
+    <ID>CatchLogsOrRethrows:Freshness.kt$Freshness$catch (e: DateTimeParseException) { unreadableMeta(e) }</ID>
+    <ID>CatchLogsOrRethrows:Freshness.kt$Freshness$catch (e: IOException) { unreadableMeta(e) // unreadable meta -&gt; treat as stale }</ID>
+    <ID>CatchLogsOrRethrows:Freshness.kt$Freshness$catch (e: NoSuchElementException) { unreadableMeta(e) }</ID>
+    <ID>CatchLogsOrRethrows:Freshness.kt$Freshness$catch (e: SerializationException) { unreadableMeta(e) }</ID>
+    <ID>CatchLogsOrRethrows:Refresh.kt$catch (e: Exception) { System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}") RefreshOutcome.Failed( "unexpected error", "${e::class.simpleName}: ${e.message}", "set WORDLE_STALE_OK=1 to proceed on stale data anyway.", ) }</ID>
+    <ID>CatchLogsOrRethrows:Refresh.kt$catch (e: IOException) { System.err.println( " (skipping script $url, read failed: " + "${e::class.simpleName}: ${e.message})", ) continue }</ID>
+    <ID>CatchLogsOrRethrows:Refresh.kt$catch (e: WordleRefreshError) { System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}") RefreshOutcome.Failed(e.label(), e.message, e.hint) }</ID>
     <ID>ComplexCondition:Refresh.kt$word == null || word.length != 5 || !word.all { it.isLetter() } || word != word.lowercase()</ID>
     <ID>ComplexCondition:SimulateCommand.kt$SimulateCommand$result.won != playedWon || ( playedWon &amp;&amp; playedGuesses != null &amp;&amp; result.line.size != playedGuesses )</ID>
     <ID>CyclomaticComplexMethod:EndgameDeck.kt$internal fun DeckBuild.buildY()</ID>
@@ -160,6 +168,16 @@
     <ID>NestedBlockDepth:ApkgWriter.kt$fun writeApkg( notes: List&lt;DeckNote&gt;, outFile: Path, )</ID>
     <ID>NestedBlockDepth:Procedures.kt$fun evaluateStep4( state: KnowledgeState, seating: Map&lt;Int, Char&gt;, pool: List&lt;String&gt;, allGuesses: Set&lt;String&gt;, chant: String, ): Step4Outcome</ID>
     <ID>NestedBlockDepth:Procedures.kt$fun forcedSeating(state: KnowledgeState): Map&lt;Int, Char&gt;</ID>
+    <ID>NoNonNullAssertion:BoardReader.kt$tileColors.minByOrNull { sample.distanceTo(it.second) }!!</ID>
+    <ID>NoNonNullAssertion:EndgameDeck.kt$outcome.pair!!</ID>
+    <ID>NoNonNullAssertion:EndgameDeck.kt$outcome.word!!</ID>
+    <ID>NoNonNullAssertion:Player.kt$Player$words.minWithOrNull(surfaceComparator(slots))!!</ID>
+    <ID>NoNonNullAssertion:Refresh.kt$candidates.maxByOrNull { it.size }!!</ID>
+    <ID>NoNonNullAssertion:Refresh.kt$observed.values.maxOrNull()!!</ID>
+    <ID>NoNonNullAssertion:ScanDecks.kt$outcome.pair!!</ID>
+    <ID>NoNonNullAssertion:ScanDecks.kt$outcome.word!!</ID>
+    <ID>NoNonNullAssertion:SimulateCommand.kt$SimulateCommand$answerArg!!</ID>
+    <ID>NoNonNullAssertion:TripleScan.kt$hits.minWithOrNull { a, b -&gt; var result = 0 for (slot in openSlots) { result = chantRank .getValue(a[slot]) .compareTo(chantRank.getValue(b[slot])) if (result != 0) break } result }!!</ID>
     <ID>RedundantSuspendModifier:Main.kt$suspend</ID>
     <ID>RedundantSuspendModifier:Refresh.kt$suspend</ID>
     <ID>ReturnCount:Freshness.kt$Freshness$suspend fun ensureFresh(repoRoot: Path)</ID>
