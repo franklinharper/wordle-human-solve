@@ -53,7 +53,6 @@ detekt {
     toolVersion = libs.versions.detekt.get()
     config.setFrom("config/detekt/detekt.yml")
     buildUponDefaultConfig = true
-    baseline = file("config/detekt/baseline.xml")
     parallel = true
 }
 
@@ -61,9 +60,20 @@ tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
     jvmTarget = "21"
 }
 
-// The plugin's plain `detekt` task analyses without type resolution
-// and consults a different baseline file than the typed tasks; the
-// typed tasks are the standard, so the plain one is disabled.
+// Per-task baselines, set explicitly on the typed tasks (the detekt
+// extension's single `baseline` setting is only a path template from
+// which the plugin derives these names — the file it names is never
+// read). detektMain reads baseline-main.xml, detektTest baseline-test.xml.
+tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detektMain") {
+    baseline.set(file("config/detekt/baseline-main.xml"))
+}
+
+tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detektTest") {
+    baseline.set(file("config/detekt/baseline-test.xml"))
+}
+
+// The plugin's plain `detekt` task analyses without type resolution;
+// the typed tasks are the standard, so the plain one is disabled.
 tasks.named("detekt") {
     enabled = false
 }
