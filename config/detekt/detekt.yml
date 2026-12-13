@@ -32,11 +32,10 @@ style:
     excludes: ['**/test/**']
 
 naming:
-  # PascalCase composables are idiomatic Compose, not a naming
-  # violation (all 15 pilot hits in the widget were composables).
+  # No Compose in this project, so no Composable exemption
+  # (Frank, 2026-12-13); the template's copy keeps it.
   FunctionNaming:
     active: true
-    ignoreAnnotated: ['Composable']
 
 exceptions:
   # The silent-failure class was the largest in the review history.
@@ -54,12 +53,11 @@ empty-blocks:
 complexity:
   # The pilot showed the default threshold (6) mostly flags Compose
   # render functions; 8 keeps the data-clump cases the reviews
-  # actually found. Composables are exempt outright.
+  # actually found.
   LongParameterList:
     active: true
     functionThreshold: 8
     constructorThreshold: 8
-    ignoreAnnotated: ['Composable']
   # LongMethod, CyclomaticComplexMethod and ReturnCount stay at
   # detekt's defaults. Adopting projects baseline their existing hits
   # rather than refactoring to satisfy a counter; new code is held to
