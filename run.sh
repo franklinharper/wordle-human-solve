@@ -14,6 +14,15 @@
 #        ./run.sh board <screenshot> RAISE,... [--prefixes]
 #        ./run.sh simulate SAUCE | ./run.sh simulate --all |
 #        ./run.sh simulate --replay
+#
+# After every run, however it ends, the script names any untracked
+# files in the working tree (the stray check, Frank, 2026-12-13):
+# a generated snapshot (strategy.html, 2026-12-07) sat untracked in
+# this tree for six days, invisible, and was then swept into a
+# commit by git add -A. A warning, not a failure — new source files
+# are legitimately untracked until staged — but a stray's lifetime
+# is now one run instead of a week, and it surfaces at the delivery
+# moment, while the commit is being assembled.
 set -uo pipefail
 cd "$(dirname "$0")"
 
@@ -141,4 +150,18 @@ if "$needs_build"; then
     fi
 fi
 
-exec "$APP_BIN" "$@"
+"$APP_BIN" "$@"
+status=$?
+
+# The stray check (see the header): name every untracked file in
+# the tree, then leave with the app's own exit status.
+untracked="$(git status --porcelain --untracked-files=all |
+    sed -n 's/^?? //p')"
+if [ -n "$untracked" ]; then
+    echo "run.sh: WARNING — untracked files in the working tree:" >&2
+    echo "$untracked" | sed 's/^/  /' >&2
+    echo "run.sh: a repo tree holds tracked content and ignored" \
+        "build output only — move generated or scratch files" \
+        "out, or stage the ones that belong." >&2
+fi
+exit $status
