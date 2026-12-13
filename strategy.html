@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hard-Mode Wordle Strategy</title>
+<style>
+body { font-family: sans-serif; margin: 0; background: #f4f4f4; color: #1a1a1a; }
+main { max-width: 640px; margin: 0 auto; padding: 20px 18px 40px; background: #ffffff; }
+h1 { font-size: 24px; margin: 8px 0 14px; }
+h2 { font-size: 19px; margin: 26px 0 8px; }
+h3 { font-size: 16px; margin: 22px 0 6px; }
+p, li { font-size: 15px; line-height: 1.5; }
+ul { margin: 6px 0 12px; padding-left: 22px; }
+li { margin: 5px 0; }
+li.n { list-style-type: circle; margin-left: 14px; }
+blockquote { margin: 10px 0; padding: 8px 14px; background: #f0ead6; border-left: 4px solid #c9a227; }
+blockquote p { margin: 4px 0; font-size: 16px; }
+code { background: #eeeeee; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style></head>
+<body><main>
+<h1>Hard-Mode Wordle Strategy</h1>
+<p>Solve in hard mode as fast as possible. An algorithm to run in your head. (The reasoning behind it lives in <code>strategy-why.md</code>.)</p>
+<h2>Guess 1</h2>
+<ul>
+<li class="">Play <b>RAISE</b>.</li>
+</ul>
+<h2>Guess 2</h2>
+<ul>
+<li class="">Recite the sentences:</li>
+</ul>
+<blockquote>
+<p>The tangy olden cloth stunk.</p>
+<p>The court pilot&#x27;s cleats glint and float.</p>
+<p>Adorn it, deter it, lunge!</p>
+</blockquote>
+<ul>
+<li class="">The content words are the twelve guess-2 words. Play the one your RAISE pattern calls for.</li>
+<li class="">Pattern not one of the twelve → go to the Guesses 3–6 procedure, starting at guess 2.</li>
+</ul>
+<h2>Guesses 3–6</h2>
+<p>For each guess, in order:</p>
+<ul>
+<li class=""><b>Step 1 — Seat the floaters.</b> Anchor the most constrained yellow first: seat it in its first available position, fit the others around it, pronounce the skeleton. No word surfaces → try its next available position, and so on.</li>
+<li class="n">Check: every yellow present; no yellow in a slot where it already showed yellow.</li>
+<li class=""><b>Step 2 — Pick the phase.</b> Count the unknown letters: the letters of the word not yet seen green or yellow. (Known copies are the greens and the floaters; the rest of the five are unknown.)</li>
+<li class="n">3 or more unknown → Step 3.</li>
+<li class="n">Exactly 2 unknown → Step 4.</li>
+<li class="n">1 or none unknown → completions pictured → Step 5.</li>
+<li class="n">No rule counts or ranks the words that match. The steps enumerate; the first word that surfaces and matches is the play.</li>
+</ul>
+<ul>
+<li class=""><b>Step 3 — Test fresh letters.</b></li>
+<li class="n">A whole window open — slots 1–3 or slots 3–5, nothing pinned or seated in it — run the triple scan first: the first triple that completes a word is the play. (A run of three at slots 2–4 has no scan; the fill below covers it.)</li>
+<li class="n">Build the guess from the chant, skipping tested letters: <b>EARO – TILS – NUCY – HDPM – GBF – KWV – ZXQJ</b>.</li>
+<li class="n">Seat the floaters in the construction.</li>
+<li class="n">The fill runs over the completions — the words that fit the frame — so every Step 3 play is itself a possible answer; the fresh letters it tests are the ones the fill reaches.</li>
+<li class="n">Fill the open positions left to right, each position in chant order: fresh letters first, and where no completion carries a fresh letter, tested letters follow in chant order (a completion may need a letter already on the board). Play the first word the fill completes.</li>
+</ul>
+<ul>
+<li class=""><b>Step 4 — Generate the word.</b></li>
+<li class="n">Middle doubles first: E or O pinned at one slot of a middle pair (slots 2–3 or 3–4), the other slot open → try the double.</li>
+<li class="n">Otherwise run the scan for the largest adjacent open run:</li>
+</ul>
+<p>- Run of 3 → <b>triple scan</b>.</p>
+<p>- Run of 2 → <b>pair scan</b>.</p>
+<p>- Run of 1 → <b>one-gap scan</b>.</p>
+<ul>
+<li class="n">A scan produces a word → play it.</li>
+<li class="n">No scan produces a word → chant, slot by slot.</li>
+</ul>
+<ul>
+<li class=""><b>Step 5 — Completions pictured.</b></li>
+<li class="n">Play the first completion that surfaces.</li>
+<li class="n">Exactly two pictured: play one of them. Never spend the guess on a probe that cannot itself be the answer.</li>
+</ul>
+<h3>Triple scan</h3>
+<ul>
+<li class="">Endings (slots 3–5) and openings (slots 1–3): the triple inventories live in the code (<code>Player</code>&#x27;s TRIPLES_ENDINGS and TRIPLES_OPENINGS) — the single source; this document does not copy them.</li>
+<li class="">Skip any triple containing a dead letter.</li>
+<li class="">Middle triples (slots 2–4): search, don&#x27;t scan.</li>
+</ul>
+<h3>Pair scan</h3>
+<ul>
+<li class="">Any adjacent two-open window: slots 1–2, 2–3, 3–4 or 4–5.</li>
+<li class="">Heads in chant order; each head&#x27;s seconds in frequency order. The pair inventory — every pair appearing in at least five answers — lives in the code (<code>Player</code>&#x27;s PAIR_TABLE), the single source; this document does not copy it.</li>
+<li class="">Slot each pair into the window, pronounce the whole skeleton. First pair that sounds like a word is the candidate.</li>
+<li class="">Skip any pair containing a dead letter.</li>
+<li class="">One slot of the window already pinned → not a pair window; drop to the one-gap scan for that slot.</li>
+</ul>
+<h3>One-gap scan</h3>
+<ul>
+<li class="">Slot letters through the gap in chant order — the whole chant, skipping only dead letters.</li>
+<li class="">Pronounce each skeleton. First skeleton that sounds like a word is the candidate.</li>
+<li class="">Never skip a letter for already being on the board: the gap may be its double.</li>
+</ul>
+<h3>Words ending in Y</h3>
+<ul>
+<li class="">Y cue on sight: slot 5 open, and a vowel pinned at 4, or a vowel pinned at 3 with a consonant pinned at 4 (the _ICY shape) → audition Y at 5. If a Y-ending word fits the frame, the scans run over Y-ending words only, with slot 5 treated as filled; if none fits, play continues uncensored. The cue is unconditional — no test of live partners first.</li>
+<li class="">Otherwise, when the pair scan at slots 4–5 produces no word and a Y-ending word fits → audition Y at 5 and run the pair scan at slots 3–4 over the Y-ending words.</li>
+<li class="">Y pinned at 5 → slot 5 is simply not open; the scans run on the remaining slots.</li>
+</ul>
+<h2>Standing facts</h2>
+<ul>
+<li class="">Doubles are always in play: a green or yellow letter can appear again unless a gray copy caps its count.</li>
+<li class="">A, I and U never double side by side (AA and UU in no answers, II only in RADII). When they double, they split.</li>
+<li class="">E and O are the only vowels that double side by side across the middle.</li>
+<li class="">ST, SH and SS endings: RAISE pins S green at slot 4 and no guess-2 word carries S there — probe with an S-word instead (STASH, AMASS, BLAST).</li>
+<li class="">The keyboard shows which letters are alive. It is never the scan order.</li>
+</ul>
+<h2>The simulator and the prefix sheets</h2>
+<ul>
+<li class=""><code>./run.sh simulate &lt;answer&gt;</code> executes this document and prints every step. <code>--all</code> plays every answer in <code>answers.txt</code> and reports the corpus statistics (a loss counts 7 guesses). <code>--replay</code> prints the simulator&#x27;s line beside the played line for every logged game in <code>games.csv</code>.</li>
+<li class="">Recognition: the <b>pool</b> is <code>answers.txt</code> plus DRECK and PARCH. Constructions, seating feasibility, completions and the Step 4 scans all recognise the pool. When no pool word fits a board, the guess list stands in for the pool for that guess and the trace flags the escape.</li>
+<li class="">Step 2&#x27;s gate is the unknown-letter count defined there — a count taken from the board itself, never from a word list.</li>
+<li class=""><code>./run.sh board &lt;screenshot&gt; &lt;guesses&gt; --prefixes</code> prints, for every guess, the state built only from the rows above it: greens; floaters with their legal slots; exact counts and caps; dead letters; the fresh letters that guess tests; and each slot&#x27;s fate — determined (green, or forced: every legal seating of the floaters puts the same letter there) or open, a slot only a search can fill. The answer is never an input.</li>
+</ul>
+</main></body></html>

@@ -7,6 +7,7 @@ import com.franklinharper.wordle.core.Tile
 import com.franklinharper.wordle.core.Word
 import com.franklinharper.wordle.core.boardFits
 import com.franklinharper.wordle.core.loadWordLists
+import com.franklinharper.wordle.core.shapeCensus
 import com.franklinharper.wordle.core.prefixState
 import com.franklinharper.wordle.core.readBoard
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
@@ -16,6 +17,17 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import java.io.File
 import javax.imageio.ImageIO
+
+/** A prefix's fits print as a word list only up to this
+ *  many; past it the count alone prints, so an early
+ *  prefix cannot flood the sheet. */
+private const val MAX_PREFIX_FIT_WORDS = 40
+
+/** A prefix's shape census prints only up to this many
+ *  fits; past it (the empty prefix fits the whole guess
+ *  list) the census is the global one and serves no
+ *  per-prefix analysis. */
+private const val MAX_PREFIX_CENSUS_FITS = 1_000
 
 /**
  * Board reader: classifies every tile of a board
@@ -127,6 +139,13 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
                         "(${guesses[i].value.uppercase()}):",
                     state,
                 )
+                printFits(
+                    boardFits(
+                        guesses.take(i),
+                        rows.take(i),
+                        lists.guesses,
+                    ),
+                )
                 val seen =
                     guesses
                         .take(i)
@@ -150,6 +169,45 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
                 "After guess ${guesses.size}:",
                 prefixState(guesses, rows, guesses.size),
             )
+            printFits(boardFits(guesses, rows, lists.guesses))
+        }
+    }
+
+    /**
+     * The fits of one prefix, printed under that prefix's
+     * own state (Frank, 2026-12-13): every count an
+     * analysis quotes is printed by the tool under the
+     * prefix that produced it, so a set computed for one
+     * prefix can no longer be quoted as another prefix's
+     * board — the #2003 RENAL error, where the fits of
+     * RAISE alone were quoted as the shape distribution
+     * of the board RENAL created.
+     */
+    private fun printFits(fits: List<Word>) {
+        val header = "  Fits (dictionary check): ${fits.size}"
+        if (fits.size <= MAX_PREFIX_FIT_WORDS) {
+            val words =
+                fits.joinToString(", ") {
+                    it.value.uppercase()
+                }
+            println(
+                if (words.isEmpty()) {
+                    header
+                } else {
+                    "$header — $words"
+                },
+            )
+        } else {
+            println(header)
+        }
+        if (fits.isNotEmpty() &&
+            fits.size <= MAX_PREFIX_CENSUS_FITS
+        ) {
+            val census =
+                shapeCensus(fits).joinToString(" · ") {
+                    (shape, count) -> "$shape $count"
+                }
+            println("  Shapes (dictionary check): $census")
         }
     }
 

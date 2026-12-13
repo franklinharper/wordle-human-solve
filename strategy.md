@@ -172,5 +172,10 @@ For each guess, in order:
   fresh letters that guess tests; and each slot's
   fate — determined (green, or forced: every legal
   seating of the floaters puts the same letter there)
-  or open, a slot only a search can fill. The answer
-  is never an input.
+  or open, a slot only a search can fill. Each state
+  also prints its dictionary-check fits — the
+  guess-list words consistent with the rows above it,
+  with their shape census (vowels V, a final Y its
+  own class) — so every count an analysis quotes is
+  printed under the prefix that produced it. The
+  answer is never an input.
