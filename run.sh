@@ -30,6 +30,28 @@ cd "$(dirname "$0")"
 APP_ID="wordle"   # must match build/install/<name>
 APP_BIN="build/install/$APP_ID/bin/$APP_ID"
 
+# The stray check, installed as an EXIT trap so it runs on every
+# exit path — a normal run, the app's own failure, and each early
+# exit 1 below (proxy parse, git pull, build): the build-failure
+# path is precisely a delivery moment where a stray must not slip
+# past unnamed (review F1, 2026-12-14; the check originally sat
+# after the app call only, so the header's "however it ends"
+# overstated its coverage). A warning only — the trap never calls
+# exit, so the run's own exit status is preserved.
+report_strays() {
+    local untracked
+    untracked="$(git status --porcelain --untracked-files=all 2>/dev/null |
+        sed -n 's/^?? //p')"
+    if [ -n "$untracked" ]; then
+        echo "run.sh: WARNING — untracked files in the working tree:" >&2
+        echo "$untracked" | sed 's/^/  /' >&2
+        echo "run.sh: a repo tree holds tracked content and ignored" \
+            "build output only — move generated or scratch files" \
+            "out, or stage the ones that belong." >&2
+    fi
+}
+trap report_strays EXIT
+
 # JVM-cluster Gradle home (Frank, 2026-11-17; see TOOLS.md "Gradle
 # cluster homes"): in the sandbox, builds run in the JVM cluster's own
 # Gradle home, so this repo never contends on another cluster's
@@ -139,11 +161,10 @@ if "$needs_build"; then
     # serialized per Gradle home by flock: a concurrent build in this
     # home queues here instead of timing out on the journal lock.
     # The full check gates the install: installDist never runs if
-    # tests, detekt or spotless fail. This run.sh is a development
-    # tool, not a deploy timer — the runner is the developer, so
-    # its build gate is the development gate (template standard's
-    # entry-point distinction, Frank, 2026-12-13; a test-only gate
-    # let red detekt + spotless ship on new files in fda31e7).
+    # tests, detekt or spotless fail — the uniform gate, timers
+    # included (Frank, 2026-12-13: a gate that skips the checks
+    # swallows their errors; a test-only gate let red detekt +
+    # spotless ship on new files in fda31e7).
     GRADLE_CMD=(./gradlew check installDist)
     if command -v flock >/dev/null 2>&1 &&
         [ -n "${GRADLE_USER_HOME:-}" ]; then
@@ -156,18 +177,7 @@ if "$needs_build"; then
     fi
 fi
 
+# The app is the last command: the script leaves with its exit
+# status, and the EXIT trap above runs the stray check on the
+# way out.
 "$APP_BIN" "$@"
-status=$?
-
-# The stray check (see the header): name every untracked file in
-# the tree, then leave with the app's own exit status.
-untracked="$(git status --porcelain --untracked-files=all |
-    sed -n 's/^?? //p')"
-if [ -n "$untracked" ]; then
-    echo "run.sh: WARNING — untracked files in the working tree:" >&2
-    echo "$untracked" | sed 's/^/  /' >&2
-    echo "run.sh: a repo tree holds tracked content and ignored" \
-        "build output only — move generated or scratch files" \
-        "out, or stage the ones that belong." >&2
-fi
-exit $status
