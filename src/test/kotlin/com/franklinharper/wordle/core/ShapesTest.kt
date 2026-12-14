@@ -3,6 +3,8 @@ package com.franklinharper.wordle.core
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
+// house-allow: literal-assertions (a word's shape string is a
+// data format — the shape alphabet itself — asserted exactly)
 class ShapesTest {
     private fun shape(word: String): String = shapeOf(Word(word))
 

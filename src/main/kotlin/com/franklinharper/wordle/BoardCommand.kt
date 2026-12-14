@@ -7,9 +7,9 @@ import com.franklinharper.wordle.core.Tile
 import com.franklinharper.wordle.core.Word
 import com.franklinharper.wordle.core.boardFits
 import com.franklinharper.wordle.core.loadWordLists
-import com.franklinharper.wordle.core.shapeCensus
 import com.franklinharper.wordle.core.prefixState
 import com.franklinharper.wordle.core.readBoard
+import com.franklinharper.wordle.core.shapeCensus
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.arguments.argument
@@ -204,8 +204,8 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
             fits.size <= MAX_PREFIX_CENSUS_FITS
         ) {
             val census =
-                shapeCensus(fits).joinToString(" · ") {
-                    (shape, count) -> "$shape $count"
+                shapeCensus(fits).joinToString(" · ") { (shape, count) ->
+                    "$shape $count"
                 }
             println("  Shapes (dictionary check): $census")
         }

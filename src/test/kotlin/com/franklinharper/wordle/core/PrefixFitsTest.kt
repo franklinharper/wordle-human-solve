@@ -71,8 +71,14 @@ class PrefixFitsTest {
     fun `after RETAG eight fits remain`() {
         assertEquals(
             listOf(
-                "rebab", "rebar", "recap", "reeaf",
-                "rehab", "remap", "repay", "rewax",
+                "rebab",
+                "rebar",
+                "recap",
+                "reeaf",
+                "rehab",
+                "remap",
+                "repay",
+                "rewax",
             ),
             fitsAt(3),
         )
