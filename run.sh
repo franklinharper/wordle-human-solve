@@ -4,7 +4,8 @@
 #
 # Steady state (no source changes): git pull, skip the build entirely
 # via the mtime guard, run the installed app. On source changes:
-# rebuild with tests, then run. A failing build stops the run —
+# rebuild through the full check gate, then run. A failing build
+# stops the run —
 # there is no fallback to the previous install (Frank's
 # no-fallbacks rule, 2026-12-02: a stale binary reporting as the
 # new code is worse than no run at all).
@@ -137,12 +138,17 @@ if "$needs_build"; then
     # Builds run on the JVM cluster's shared daemon (no --no-daemon),
     # serialized per Gradle home by flock: a concurrent build in this
     # home queues here instead of timing out on the journal lock.
-    # test gates the deploy: installDist never runs if tests fail.
-    GRADLE_CMD=(./gradlew test installDist)
+    # The full check gates the install: installDist never runs if
+    # tests, detekt or spotless fail. This run.sh is a development
+    # tool, not a deploy timer — the runner is the developer, so
+    # its build gate is the development gate (template standard's
+    # entry-point distinction, Frank, 2026-12-13; a test-only gate
+    # let red detekt + spotless ship on new files in fda31e7).
+    GRADLE_CMD=(./gradlew check installDist)
     if command -v flock >/dev/null 2>&1 &&
         [ -n "${GRADLE_USER_HOME:-}" ]; then
         GRADLE_CMD=(flock -w 1800 "$GRADLE_USER_HOME/build.lock"
-            ./gradlew test installDist)
+            ./gradlew check installDist)
     fi
     if ! "${GRADLE_CMD[@]}"; then
         echo "$(date -u +%FT%TZ) build failed — not running the previous install" >&2
