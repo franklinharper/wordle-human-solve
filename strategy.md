@@ -179,3 +179,9 @@ For each guess, in order:
   own class) — so every count an analysis quotes is
   printed under the prefix that produced it. The
   answer is never an input.
+- `./run.sh shape <word>…` prints a word's shape in
+  the same alphabet. A shape quoted in an analysis
+  comes from the sheet's census or this command,
+  never from a hand derivation: VISTA is CVCCV, and
+  hand-classifying it as CVCVC is the error the
+  command exists to remove (game #2004, 2026-12-14).

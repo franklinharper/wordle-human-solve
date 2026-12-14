@@ -25,6 +25,6 @@ suspend fun main(args: Array<String>) {
         ),
     )
     return WordleCommand()
-        .subcommands(PatternsCommand(), AnalysisCommand(), FetchCommand(), DeckCommand(), BoardCommand(), SimulateCommand())
+        .subcommands(PatternsCommand(), AnalysisCommand(), FetchCommand(), DeckCommand(), BoardCommand(), SimulateCommand(), ShapeCommand())
         .main(args)
 }
