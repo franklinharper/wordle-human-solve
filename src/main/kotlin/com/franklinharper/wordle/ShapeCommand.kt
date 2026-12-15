@@ -20,7 +20,7 @@ class ShapeCommand : SuspendingCliktCommand(name = "shape") {
     private val words by argument(
         "WORD",
         help = "Words to classify, e.g. VISTA.",
-    ).multiple()
+    ).multiple(required = true)
 
     override suspend fun run() {
         for (line in shapeLines(words)) println(line)

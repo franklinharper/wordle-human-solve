@@ -14,7 +14,8 @@
 #        ./run.sh fetch | ./run.sh deck |
 #        ./run.sh board <screenshot> RAISE,... [--prefixes]
 #        ./run.sh simulate SAUCE | ./run.sh simulate --all |
-#        ./run.sh simulate --replay
+#        ./run.sh simulate --replay |
+#        ./run.sh shape <word>...
 #
 # After every run, however it ends, the script names any untracked
 # files in the working tree (the stray check, Frank, 2026-12-13):
