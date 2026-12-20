@@ -147,6 +147,21 @@ if ! git pull --ff-only -q 2>/dev/null; then
     exit 1
 fi
 
+# Sync the shared-files clone the build consumes (the detekt
+# config and the house rules) to the newest release. A moved
+# release is a build input the mtime guard below cannot see, so
+# it forces a rebuild. A failed sync fails the run, like the pull
+# above; the one exception is the shared-files offline rule
+# (fetch failed → build against the clone as it stands, logged
+# loudly by the sync itself).
+sf_before="$(git -C shared-files rev-parse HEAD 2>/dev/null || echo none)"
+source scripts/shared-files.sh
+if ! shared_files_sync; then
+    echo "$(date -u +%FT%TZ) shared-files sync failed" >&2
+    exit 1
+fi
+sf_after="$(git -C shared-files rev-parse HEAD 2>/dev/null || echo none)"
+
 # Rebuild only when build inputs are newer than the installed app.
 needs_build=false
 if [ ! -x "$APP_BIN" ]; then
@@ -155,6 +170,7 @@ else
     while IFS= read -r f; do
         if [ "$f" -nt "$APP_BIN" ]; then needs_build=true; break; fi
     done < <(find src build.gradle.kts settings.gradle.kts gradle.properties gradle/libs.versions.toml -type f 2>/dev/null)
+    if [ "$sf_before" != "$sf_after" ]; then needs_build=true; fi
 fi
 if "$needs_build"; then
     echo "$(date -u +%FT%TZ) sources changed, rebuilding"

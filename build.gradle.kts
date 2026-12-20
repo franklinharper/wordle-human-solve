@@ -40,9 +40,11 @@ tasks.test {
 
 // --- House lint setup (vps-kotlin-template standard) ----------------
 // Compiler warnings are errors; detekt runs with type resolution in
-// `check` against the shared config (config/detekt/detekt.yml — a
-// delta over detekt's defaults, changed in the template, never per
-// project); Spotless/ktlint own formatting only.
+// `check` against the shared config (the shared-files clone's
+// config/detekt/detekt.yml — a delta over detekt's defaults,
+// changed in shared-files and released, never per project);
+// Spotless/ktlint own formatting only. The per-task baselines stay
+// in this repo, under config/detekt/.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {
         allWarningsAsErrors.set(true)
@@ -51,7 +53,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 
 detekt {
     toolVersion = libs.versions.detekt.get()
-    config.setFrom("config/detekt/detekt.yml")
+    config.setFrom("shared-files/config/detekt/detekt.yml")
     buildUponDefaultConfig = true
     parallel = true
 }

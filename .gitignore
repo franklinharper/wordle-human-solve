@@ -1,2 +1,6 @@
 .gradle/
 build/
+
+# The shared-files clone (build inputs consumed by reference;
+# synced by scripts/build.sh and run.sh, never committed).
+/shared-files/

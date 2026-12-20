@@ -1,0 +1,9 @@
+# Consumed shared-files items and the release last built against.
+# items: and gate: are maintained by hand — the declaration of what
+# this project consumes and how its full gate is run.
+# resolved-* is written by scripts/build.sh after a successful
+# full-gate build and rides the next commit.
+items: detekt-config, detekt-rules
+gate: scripts/build.sh check
+resolved-tag: v2
+resolved-commit: 1c4c54461efde1c0cbe9acb4dd591fd85f469abf
