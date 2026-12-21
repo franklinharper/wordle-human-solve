@@ -35,7 +35,7 @@ class DeckCommand : SuspendingCliktCommand(name = "deck") {
             try {
                 DeckGenerator.build(repoRoot)
             } catch (e: DeckError) {
-                System.err.println(e.message)
+                log(e.message.toString())
                 throw ProgramResult(1)
             }
         writeApkg(notes, repoRoot.resolve("wordle.apkg"))

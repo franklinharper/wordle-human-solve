@@ -1,5 +1,6 @@
 package com.franklinharper.wordle.fetch
 
+import com.franklinharper.wordle.log
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
@@ -152,7 +153,7 @@ private suspend fun fetchOrThrow(
 } catch (e: CancellationException) {
     throw e
 } catch (e: IOException) {
-    System.err.println(
+    log(
         "  (fetch of $what failed: " +
             "${e::class.simpleName}: ${e.message})",
     )
@@ -341,7 +342,7 @@ suspend fun refreshGuesses(repoRoot: Path): GuessesSummary {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: IOException) {
-                    System.err.println(
+                    log(
                         "  (skipping script $url, read failed: " +
                             "${e::class.simpleName}: ${e.message})",
                     )
@@ -416,7 +417,7 @@ suspend fun refreshAnswers(repoRoot: Path): AnswersSummary {
             val dateIso = date.toString()
             val solution = fetchSolution(client, dateIso)
             if (solution == null) {
-                System.err.println("  (no solution published yet for $dateIso; skipping)")
+                log("  (no solution published yet for $dateIso; skipping)")
                 date = date.plusDays(1)
                 continue
             }
@@ -520,10 +521,10 @@ suspend fun attemptRefresh(repoRoot: Path): RefreshOutcome = try {
 } catch (e: CancellationException) {
     throw e
 } catch (e: WordleRefreshError) {
-    System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}")
+    log("refresh failed: ${e::class.simpleName}: ${e.message}")
     RefreshOutcome.Failed(e.label(), e.message, e.hint)
 } catch (e: Exception) {
-    System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}")
+    log("refresh failed: ${e::class.simpleName}: ${e.message}")
     RefreshOutcome.Failed(
         "unexpected error",
         "${e::class.simpleName}: ${e.message}",

@@ -6,4 +6,5 @@
 # dependent.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+scripts/check-logging.sh
 scripts/build.sh check

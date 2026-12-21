@@ -30,11 +30,9 @@ object Freshness {
 
     private fun maxStaleHours(): Double = System.getenv("WORDLE_MAX_STALE_HOURS")?.toDoubleOrNull() ?: 24.0
 
-    private fun err(msg: String) = System.err.println(msg)
-
     /** An unreadable meta file means stale — say why, with the cause. */
     private fun unreadableMeta(e: Exception) {
-        err(
+        log(
             "wordlists.meta.json unreadable " +
                 "(${e::class.simpleName}: ${e.message}) -- " +
                 "treating the word lists as stale.",
@@ -46,9 +44,9 @@ object Freshness {
         detail: String?,
         hint: String,
     ): Nothing {
-        err("ERROR: Wordle word-list refresh failed ($label): $detail")
-        err("  The local word lists may be stale; refusing to run analysis on them.")
-        err("  Hint: $hint")
+        log("ERROR: Wordle word-list refresh failed ($label): $detail")
+        log("  The local word lists may be stale; refusing to run analysis on them.")
+        log("  Hint: $hint")
         throw ProgramResult(1)
     }
 
@@ -84,7 +82,7 @@ object Freshness {
         if (!stale) return
 
         if (staleOk()) {
-            err(
+            log(
                 "WARNING: WORDLE_STALE_OK=1 -- skipping word-list refresh; " +
                     "analysis is running on possibly-stale data.",
             )
@@ -94,7 +92,7 @@ object Freshness {
         // The refresh hits the network and can take ~20s (NYT page +
         // JS bundles + daily-solution endpoint). Say so on stderr --
         // otherwise a simple patterns query looks hung while it works.
-        err(
+        log(
             "word lists are stale (>%.0fh old) -- ".format(maxStaleHours()) +
                 "refreshing from NYT (takes ~20s)...",
         )
@@ -109,9 +107,9 @@ object Freshness {
                 }
             }
         if (summary.changed) {
-            err("word lists updated -- consider committing.")
+            log("word lists updated -- consider committing.")
         } else {
-            err("word lists refreshed -- no changes.")
+            log("word lists refreshed -- no changes.")
         }
     }
 }

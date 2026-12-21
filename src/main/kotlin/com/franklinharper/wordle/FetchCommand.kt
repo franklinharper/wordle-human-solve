@@ -68,8 +68,8 @@ class FetchCommand : SuspendingCliktCommand(name = "fetch") {
     }
 
     private fun fail(msg: String): Nothing {
-        System.err.println("  ERROR: $msg")
-        System.err.println("  Keeping existing word lists unchanged.")
+        log("  ERROR: $msg")
+        log("  Keeping existing word lists unchanged.")
         throw ProgramResult(1)
     }
 }

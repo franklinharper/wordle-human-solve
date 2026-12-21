@@ -31,6 +31,21 @@ cd "$(dirname "$0")"
 APP_ID="wordle"   # must match build/install/<name>
 APP_BIN="build/install/$APP_ID/bin/$APP_ID"
 
+# --- logging -------------------------------------------------------------
+# The house logging entry point for shell: every diagnostic line
+# carries its own UTC timestamp in the declared format — ISO-8601,
+# second precision, Z suffix — a space, then the message. log() is
+# stream-neutral: the call site chooses the stream (>&2 for
+# errors, stdout for progress records). Every line of a multi-line
+# message is stamped, all from the one instant captured at entry.
+log() {
+    local ts line
+    ts="$(date -u +%FT%TZ)"
+    while IFS= read -r line; do
+        printf '%s %s\n' "$ts" "$line"
+    done <<< "$*"
+}
+
 # The stray check, installed as an EXIT trap so it runs on every
 # exit path — a normal run, the app's own failure, and each early
 # exit 1 below (proxy parse, git pull, build): the build-failure
@@ -44,11 +59,9 @@ report_strays() {
     untracked="$(git status --porcelain --untracked-files=all 2>/dev/null |
         sed -n 's/^?? //p')"
     if [ -n "$untracked" ]; then
-        echo "run.sh: WARNING — untracked files in the working tree:" >&2
-        echo "$untracked" | sed 's/^/  /' >&2
-        echo "run.sh: a repo tree holds tracked content and ignored" \
-            "build output only — move generated or scratch files" \
-            "out, or stage the ones that belong." >&2
+        log "run.sh: WARNING — untracked files in the working tree:" >&2
+        log "$(printf '%s\n' "$untracked" | sed 's/^/  /')" >&2
+        log "run.sh: a repo tree holds tracked content and ignored build output only — move generated or scratch files out, or stage the ones that belong." >&2
     fi
 }
 trap report_strays EXIT
@@ -112,7 +125,7 @@ if [ -d "$HOME/.gradle-jvm" ]; then
                 ;;
         esac
         if [ -z "$_user" ] && [ -n "$_pass" ]; then
-            echo "$(date -u +%FT%TZ) run.sh: proxy URL has a password but no user" >&2
+            log "run.sh: proxy URL has a password but no user" >&2
             exit 1
         fi
         _host="${_hostport%%:*}"
@@ -122,7 +135,7 @@ if [ -d "$HOME/.gradle-jvm" ]; then
                 _port="${_hostport##*:}"
                 case "$_port" in
                     ''|*[!0-9]*)
-                        echo "$(date -u +%FT%TZ) run.sh: proxy port '$_port' is not numeric" >&2
+                        log "run.sh: proxy port '$_port' is not numeric" >&2
                         exit 1
                         ;;
                 esac
@@ -143,7 +156,7 @@ fi
 # update had succeeded would hide a broken repo or network. (No
 # fallbacks unless explicitly authorized — Frank, 2026-12-02.)
 if ! git pull --ff-only -q 2>/dev/null; then
-    echo "$(date -u +%FT%TZ) git pull failed" >&2
+    log "git pull failed" >&2
     exit 1
 fi
 
@@ -157,7 +170,7 @@ fi
 sf_before="$(git -C shared-files rev-parse HEAD 2>/dev/null || echo none)"
 source scripts/shared-files.sh
 if ! shared_files_sync; then
-    echo "$(date -u +%FT%TZ) shared-files sync failed" >&2
+    log "shared-files sync failed" >&2
     exit 1
 fi
 sf_after="$(git -C shared-files rev-parse HEAD 2>/dev/null || echo none)"
@@ -173,7 +186,7 @@ else
     if [ "$sf_before" != "$sf_after" ]; then needs_build=true; fi
 fi
 if "$needs_build"; then
-    echo "$(date -u +%FT%TZ) sources changed, rebuilding"
+    log "sources changed, rebuilding"
     # Builds run on the JVM cluster's shared daemon (no --no-daemon),
     # serialized per Gradle home by flock: a concurrent build in this
     # home queues here instead of timing out on the journal lock.
@@ -189,7 +202,7 @@ if "$needs_build"; then
             ./gradlew check installDist)
     fi
     if ! "${GRADLE_CMD[@]}"; then
-        echo "$(date -u +%FT%TZ) build failed — not running the previous install" >&2
+        log "build failed — not running the previous install" >&2
         exit 1
     fi
 fi

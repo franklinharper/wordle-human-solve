@@ -25,6 +25,23 @@ SHARED_FILES_ORIGIN="https://github.com/franklinharper/shared-files.git"
 SHARED_FILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/shared-files"
 SHARED_LOCK_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/shared.lock"
 
+# Diagnostics go through log() (AGENTS.md "Logging": every
+# diagnostic line carries its own UTC timestamp in the declared
+# format). A caller's log() wins when this file is sourced by a
+# script that defines one (run.sh does); standalone, or sourced by
+# a script without one, this fallback supplies the same format.
+# The stdout notices (synced / pinned / recorded) and the
+# parseable resolved-* output are not diagnostics and stay plain.
+if ! declare -F log >/dev/null 2>&1; then
+  log() {
+    local ts line
+    ts="$(date -u +%FT%TZ)"
+    while IFS= read -r line; do
+      printf '%s %s\n' "$ts" "$line"
+    done <<< "$*"
+  }
+fi
+
 _shared_files_fetch() {
   if command -v timeout >/dev/null 2>&1; then
     timeout 20 git -C "$SHARED_FILES_DIR" fetch --quiet --tags origin
@@ -42,27 +59,29 @@ shared_files_sync() {
   if [ -n "${SHARED_FILES_PIN:-}" ]; then
     if [ ! -d "$SHARED_FILES_DIR/.git" ]; then
       git clone --quiet "$SHARED_FILES_ORIGIN" "$SHARED_FILES_DIR" || {
-        echo "shared-files: cannot clone $SHARED_FILES_ORIGIN for the pinned gate build" >&2
+        log "shared-files: cannot clone $SHARED_FILES_ORIGIN for the pinned gate build" >&2
         return 1
       }
     fi
     git -C "$SHARED_FILES_DIR" fetch --quiet --tags origin || {
-      echo "shared-files: cannot fetch origin for the pinned gate build" >&2
+      log "shared-files: cannot fetch origin for the pinned gate build" >&2
       return 1
     }
     git -C "$SHARED_FILES_DIR" checkout --quiet "$SHARED_FILES_PIN" || {
-      echo "shared-files: cannot check out pinned commit $SHARED_FILES_PIN" >&2
+      log "shared-files: cannot check out pinned commit $SHARED_FILES_PIN" >&2
       return 1
     }
+    # log-allow: stdout progress notice, not a diagnostic line.
     echo "shared-files: pinned at $SHARED_FILES_PIN (gate build; not recorded in shared.lock)"
     return 0
   fi
 
   if [ ! -d "$SHARED_FILES_DIR/.git" ]; then
+    # log-allow: stdout progress notice, not a diagnostic line.
     echo "shared-files: cloning $SHARED_FILES_ORIGIN into shared-files/"
     git clone --quiet "$SHARED_FILES_ORIGIN" "$SHARED_FILES_DIR" || {
-      echo "shared-files: clone failed. Clone it manually:" >&2
-      echo "  git clone $SHARED_FILES_ORIGIN shared-files" >&2
+      log "shared-files: clone failed. Clone it manually:
+  git clone $SHARED_FILES_ORIGIN shared-files" >&2
       return 1
     }
   fi
@@ -71,32 +90,36 @@ shared_files_sync() {
     local tag
     tag=$(git -C "$SHARED_FILES_DIR" tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)
     if [ -z "$tag" ]; then
-      echo "shared-files: the clone has no release tags — cannot sync" >&2
+      log "shared-files: the clone has no release tags — cannot sync" >&2
       return 1
     fi
     git -C "$SHARED_FILES_DIR" checkout --quiet "$tag"
+    # log-allow: stdout progress notice, not a diagnostic line.
     echo "shared-files: synced to $tag ($(git -C "$SHARED_FILES_DIR" rev-parse --short HEAD))"
   else
-    echo "shared-files: WARNING: fetch failed (offline?) — building against the clone" >&2
-    echo "shared-files: as it stands: $(_shared_files_describe). This version may be stale." >&2
+    log "shared-files: WARNING: fetch failed (offline?) — building against the clone
+shared-files: as it stands: $(_shared_files_describe). This version may be stale." >&2
   fi
 }
 
 shared_files_lock_write() {
   if [ ! -f "$SHARED_LOCK_FILE" ]; then
-    echo "shared-files: $SHARED_LOCK_FILE is missing — the lock is a tracked" >&2
-    echo "declaration file; restore it before building." >&2
+    log "shared-files: $SHARED_LOCK_FILE is missing — the lock is a tracked
+declaration file; restore it before building." >&2
     return 1
   fi
   local tag sha
   tag=$(git -C "$SHARED_FILES_DIR" describe --tags --exact-match 2>/dev/null || echo "none")
   sha=$(git -C "$SHARED_FILES_DIR" rev-parse HEAD)
+  # log-allow: the resolved-* lines are the lock file's content,
+  # written to that file — parseable output, not log lines.
   {
     grep -v -E '^resolved-(tag|commit):' "$SHARED_LOCK_FILE" || true
     echo "resolved-tag: $tag"
     echo "resolved-commit: $sha"
   } > "$SHARED_LOCK_FILE.tmp"
   mv "$SHARED_LOCK_FILE.tmp" "$SHARED_LOCK_FILE"
+  # log-allow: stdout progress notice, not a diagnostic line.
   echo "shared-files: shared.lock now records $tag ($sha)"
 }
 
@@ -105,6 +128,6 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   case "${1:-}" in
     sync) shared_files_sync ;;
     lock) shared_files_lock_write ;;
-    *) echo "usage: $0 sync|lock" >&2; exit 2 ;;
+    *) log "usage: $0 sync|lock" >&2; exit 2 ;;
   esac
 fi

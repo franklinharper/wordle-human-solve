@@ -2,14 +2,14 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CancellationRethrow:Refresh.kt$catch (e: Exception) { System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}") RefreshOutcome.Failed( "unexpected error", "${e::class.simpleName}: ${e.message}", "set WORDLE_STALE_OK=1 to proceed on stale data anyway.", ) }</ID>
+    <ID>CancellationRethrow:Refresh.kt$catch (e: Exception) { log("refresh failed: ${e::class.simpleName}: ${e.message}") RefreshOutcome.Failed( "unexpected error", "${e::class.simpleName}: ${e.message}", "set WORDLE_STALE_OK=1 to proceed on stale data anyway.", ) }</ID>
     <ID>CatchLogsOrRethrows:Freshness.kt$Freshness$catch (e: DateTimeParseException) { unreadableMeta(e) }</ID>
     <ID>CatchLogsOrRethrows:Freshness.kt$Freshness$catch (e: IOException) { unreadableMeta(e) // unreadable meta -&gt; treat as stale }</ID>
     <ID>CatchLogsOrRethrows:Freshness.kt$Freshness$catch (e: NoSuchElementException) { unreadableMeta(e) }</ID>
     <ID>CatchLogsOrRethrows:Freshness.kt$Freshness$catch (e: SerializationException) { unreadableMeta(e) }</ID>
-    <ID>CatchLogsOrRethrows:Refresh.kt$catch (e: Exception) { System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}") RefreshOutcome.Failed( "unexpected error", "${e::class.simpleName}: ${e.message}", "set WORDLE_STALE_OK=1 to proceed on stale data anyway.", ) }</ID>
-    <ID>CatchLogsOrRethrows:Refresh.kt$catch (e: IOException) { System.err.println( " (skipping script $url, read failed: " + "${e::class.simpleName}: ${e.message})", ) continue }</ID>
-    <ID>CatchLogsOrRethrows:Refresh.kt$catch (e: WordleRefreshError) { System.err.println("refresh failed: ${e::class.simpleName}: ${e.message}") RefreshOutcome.Failed(e.label(), e.message, e.hint) }</ID>
+    <ID>CatchLogsOrRethrows:Refresh.kt$catch (e: Exception) { log("refresh failed: ${e::class.simpleName}: ${e.message}") RefreshOutcome.Failed( "unexpected error", "${e::class.simpleName}: ${e.message}", "set WORDLE_STALE_OK=1 to proceed on stale data anyway.", ) }</ID>
+    <ID>CatchLogsOrRethrows:Refresh.kt$catch (e: IOException) { log( " (skipping script $url, read failed: " + "${e::class.simpleName}: ${e.message})", ) continue }</ID>
+    <ID>CatchLogsOrRethrows:Refresh.kt$catch (e: WordleRefreshError) { log("refresh failed: ${e::class.simpleName}: ${e.message}") RefreshOutcome.Failed(e.label(), e.message, e.hint) }</ID>
     <ID>ComplexCondition:Refresh.kt$word == null || word.length != 5 || !word.all { it.isLetter() } || word != word.lowercase()</ID>
     <ID>ComplexCondition:SimulateCommand.kt$SimulateCommand$result.won != playedWon || ( playedWon &amp;&amp; playedGuesses != null &amp;&amp; result.line.size != playedGuesses )</ID>
     <ID>CyclomaticComplexMethod:EndgameDeck.kt$internal fun DeckBuild.buildY()</ID>
