@@ -21,7 +21,7 @@
 # ../shared.lock (the resolved-tag / resolved-commit lines only;
 # the items: and gate: declarations are maintained by hand).
 
-SHARED_FILES_ORIGIN="https://github.com/franklinharper/shared-files.git"
+SHARED_FILES_ORIGIN="git@github.com:franklinharper/shared-files.git"
 SHARED_FILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/shared-files"
 SHARED_LOCK_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/shared.lock"
 
