@@ -41,7 +41,16 @@ val sharedFilesRelease =
         // not a gate.
         "unknown"
     }
-println("shared-files: $sharedFilesRelease")
+// The settings script cannot call the app's log() (Log.kt is
+// not loaded at settings time), so the line is stamped here
+// with the same format: a UTC ISO-8601 instant at second
+// precision (see AGENTS.md "Log lines carry their own
+// timestamp").
+val sharedFilesStamp =
+    java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")
+        .withZone(java.time.ZoneOffset.UTC)
+        .format(java.time.Instant.now())
+println("$sharedFilesStamp shared-files: $sharedFilesRelease")
 
 // The house detekt rules live in the shared-files clone; the
 // subproject is redirected there rather than carried in this repo.
