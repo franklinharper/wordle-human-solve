@@ -5,5 +5,5 @@
 # full-gate build and rides the next commit.
 items: detekt-config, detekt-rules
 gate: scripts/gate.sh
-resolved-tag: v4
-resolved-commit: ab28b46f71bd6ef100f2772d597e27a5c7f20de0
+resolved-tag: v5
+resolved-commit: e588f6fd7a6e81d1df86b3e4ba766260aad432b3
