@@ -186,15 +186,33 @@ _shared_files_build_slot() {
 # run.sh scripts perform — because a daemon's identity is its
 # JVM + flags: a caller shell missing them forks a second,
 # differently-spec'd daemon whose handshake fails on this
-# sandbox. Outside the sandbox layout (no per-project home under
-# $HOME — the VPS, the owner's Mac) this is a plain ./gradlew:
-# default home, the caller's environment, no locks.
+# sandbox. A pre-set GRADLE_USER_HOME naming one of the old
+# shared homes is superseded by the project's own home (and the
+# runner says so); any other pre-set home stands. Outside the
+# sandbox layout (no per-project home under $HOME — the VPS, the
+# owner's Mac) this is a plain ./gradlew: default home, the
+# caller's environment, no locks.
 shared_files_gradle() {
   local -a cmd=(./gradlew "$@")
+  local name home
+  name="$(_shared_files_gradle_home_name)"
+  home="$HOME/.gradle-$name"
+  # A pre-set GRADLE_USER_HOME naming one of the old shared homes
+  # (the cluster homes, the pre-cluster home) is a habit, not a
+  # choice: this project's own home supersedes it, and says so.
+  # Any other pre-set home is a deliberate choice (a seeded
+  # alternate, the owner's own setup) and stands.
+  if [ -n "$name" ] && [ -d "$home" ] \
+    && [ -n "${GRADLE_USER_HOME:-}" ] \
+    && [ "$GRADLE_USER_HOME" != "$home" ]; then
+    case "$GRADLE_USER_HOME" in
+      "$HOME/.gradle"|"$HOME/.gradle-jvm"|"$HOME/.gradle-android"|"$HOME/.gradle-snacker")
+        log "shared-files: GRADLE_USER_HOME was $GRADLE_USER_HOME (a shared home) — using this project's own home $home" >&2
+        unset GRADLE_USER_HOME
+        ;;
+    esac
+  fi
   if [ -z "${GRADLE_USER_HOME:-}" ]; then
-    local name home
-    name="$(_shared_files_gradle_home_name)"
-    home="$HOME/.gradle-$name"
     if [ -n "$name" ] && [ -d "$home" ]; then
       export GRADLE_USER_HOME="$home"
       if [ -d "$HOME/jdk-21" ]; then
