@@ -66,13 +66,19 @@ report_strays() {
 }
 trap report_strays EXIT
 
-# JVM-cluster Gradle home (Frank, 2026-11-17; see TOOLS.md "Gradle
-# cluster homes"): in the sandbox, builds run in the JVM cluster's own
-# Gradle home, so this repo never contends on another cluster's
-# file-access journal, and its builds reuse the cluster's shared
-# daemon. Elsewhere (no cluster home present) the default applies.
-if [ -d "$HOME/.gradle-jvm" ]; then
-    export GRADLE_USER_HOME="$HOME/.gradle-jvm"
+# Per-project Gradle home (Frank, 2026-12-22; see TOOLS.md "Gradle
+# homes"): in the sandbox, builds run in this project's own Gradle
+# home, so this repo never contends on another project's
+# file-access journal, and its builds reuse its own daemon. The
+# JVM cluster home (2026-11-17) is the selection when the
+# per-project home has not been seeded. Elsewhere (neither home
+# present) the default applies.
+if [ -d "$HOME/.gradle-wordle-human-solve" ] || [ -d "$HOME/.gradle-jvm" ]; then
+    if [ -d "$HOME/.gradle-wordle-human-solve" ]; then
+        export GRADLE_USER_HOME="$HOME/.gradle-wordle-human-solve"
+    else
+        export GRADLE_USER_HOME="$HOME/.gradle-jvm"
+    fi
     # Pin the build environment inside the sandbox (same
     # derivation as android-build.sh): a Gradle daemon's identity
     # is its JVM + jvmargs, so a caller shell missing JAVA_HOME /
@@ -80,7 +86,7 @@ if [ -d "$HOME/.gradle-jvm" ]; then
     # on a new random port — a fresh approval card — and on this
     # sandbox (localhost resolves to ::1, daemons bind 127.0.0.1)
     # its handshake fails outright. Deriving the env here makes
-    # every invocation present the identical spec, so the cluster
+    # every invocation present the identical spec, so the project's
     # daemon starts once and is reused. The proxy credentials
     # rotate per boot: read them fresh from $https_proxy, never
     # persisted.
@@ -187,7 +193,7 @@ else
 fi
 if "$needs_build"; then
     log "sources changed, rebuilding"
-    # Builds run on the JVM cluster's shared daemon (no --no-daemon),
+    # Builds run on this project's own daemon (no --no-daemon),
     # serialized per Gradle home by flock: a concurrent build in this
     # home queues here instead of timing out on the journal lock.
     # The full check gates the install: installDist never runs if
