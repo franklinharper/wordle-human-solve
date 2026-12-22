@@ -17,7 +17,7 @@ cd "$(dirname "$0")/.."
 source scripts/shared-files.sh
 shared_files_sync
 
-./gradlew --console=plain "$@"
+shared_files_gradle --console=plain "$@"
 
 # Record the release when the run included the full gate or an
 # assemble. Match on each argument's task-name segment (the part
