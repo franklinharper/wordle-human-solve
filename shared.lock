@@ -3,7 +3,7 @@
 # this project consumes and how its full gate is run.
 # resolved-* is written by scripts/build.sh after a successful
 # full-gate build and rides the next commit.
-items: detekt-config, detekt-rules
+items: detekt-config, detekt-rules, push-script
 gate: scripts/gate.sh
 protected: none
 resolved-tag: v7
