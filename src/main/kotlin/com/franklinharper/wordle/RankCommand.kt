@@ -1,0 +1,135 @@
+package com.franklinharper.wordle
+
+import com.franklinharper.wordle.core.Feedback
+import com.franklinharper.wordle.core.GuessRank
+import com.franklinharper.wordle.core.RepoRoot
+import com.franklinharper.wordle.core.Word
+import com.franklinharper.wordle.core.boardFits
+import com.franklinharper.wordle.core.filterCandidates
+import com.franklinharper.wordle.core.loadAllGuesses
+import com.franklinharper.wordle.core.loadAnswers
+import com.franklinharper.wordle.core.rankGuesses
+import com.github.ajalt.clikt.command.SuspendingCliktCommand
+import com.github.ajalt.clikt.core.Context
+import com.github.ajalt.clikt.parameters.arguments.argument
+import com.github.ajalt.clikt.parameters.arguments.multiple
+import com.github.ajalt.clikt.parameters.options.default
+import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.types.int
+import java.util.Locale
+import kotlin.math.log2
+
+/**
+ * The best next guesses after a played prefix, ranked by
+ * expected information (entropy) over the words that can
+ * still be the answer — the ranking an analysis quotes
+ * as "the best words that could have been played" at a
+ * guess. One command, the repo's own feedback code, no
+ * per-analysis reimplementation.
+ */
+class RankCommand : SuspendingCliktCommand(name = "rank") {
+    override fun help(context: Context): String = "Rank the next guesses after a played prefix by expected information."
+
+    private val rows by argument(
+        "ROW",
+        help = "A played row as WORD:PATTERN, e.g. RAISE:00210. No rows = the opening position.",
+    ).multiple()
+
+    private val top by option("--top", help = "How many ranked guesses to print.").int().default(DEFAULT_TOP)
+
+    private val played by option("--played", help = "Also report where this played word ranks.")
+
+    override suspend fun run() {
+        val repoRoot = RepoRoot.resolve()
+        Freshness.ensureFresh(repoRoot)
+        val answers = loadAnswers(repoRoot)
+        // The pool, as the simulator defines it: the words
+        // that can be the answer.
+        val pool = (answers + listOf(Word("dreck"), Word("parch"))).distinct()
+        val allGuesses = loadAllGuesses(repoRoot)
+        for (line in rankLines(rows, top, played, pool, allGuesses)) println(line)
+    }
+
+    private companion object {
+        // Ten lines fit a chat reply and cover the ranks
+        // an analysis ever quotes.
+        const val DEFAULT_TOP = 10
+    }
+}
+
+/** The rank report lines for a played prefix. */
+internal fun rankLines(
+    rows: List<String>,
+    top: Int,
+    played: String?,
+    pool: List<Word>,
+    allGuesses: List<Word>,
+): List<String> {
+    require(top > 0) { "--top must be positive: $top" }
+    val parsed =
+        rows.map { row ->
+            val parts = row.split(':')
+            require(parts.size == 2) { "row must be WORD:PATTERN: '$row'" }
+            Word.parse(parts[0]) to Feedback.parse(parts[1])
+        }
+    val guesses = parsed.map { it.first }
+    val patterns = parsed.map { it.second }
+    val candidates = boardFits(guesses, patterns.map { it.tiles }, pool)
+    require(candidates.isNotEmpty()) { "no word fits this prefix — a row is wrong" }
+    val legal =
+        patterns.indices.fold(allGuesses) { rest, i ->
+            filterCandidates(rest, guesses[i], patterns[i])
+        }
+    val ranking = rankGuesses(candidates, legal, legal.size)
+
+    val lines = mutableListOf<String>()
+    val position =
+        if (parsed.isEmpty()) {
+            "Opening position"
+        } else {
+            parsed.joinToString(", ") { (word, pattern) -> "${word.value.uppercase()} ${pattern.emoji()}" }
+        }
+    val uncertainty = log2(candidates.size.toDouble())
+    lines += "$position: ${candidates.size} words can still be the answer " +
+        "(%.2f bits of uncertainty).".format(Locale.US, uncertainty)
+    lines += "  %-4s %-8s %11s %13s %11s".format("Rank", "Word", "Info (bits)", "E[remaining]", "Worst case")
+    for ((index, rank) in ranking.take(top).withIndex()) {
+        lines += rankLine(index + 1, rank)
+    }
+    if (ranking.take(top).any { it.isCandidate }) {
+        lines += "  * the word can itself be the answer"
+    }
+    if (played != null) {
+        val playedWord = Word.parse(played)
+        val index = ranking.indexOfFirst { it.word == playedWord }
+        lines +=
+            if (index < 0) {
+                "Played ${playedWord.value.uppercase()}: not a legal guess after this prefix."
+            } else {
+                "Played ${playedWord.value.uppercase()}: " +
+                    "rank ${index + 1} of ${ranking.size} — " +
+                    "%.2f bits, E[remaining] %.2f, worst case %d.".format(
+                        Locale.US,
+                        ranking[index].info,
+                        ranking[index].expectedRemaining,
+                        ranking[index].worstCase,
+                    )
+            }
+    }
+    return lines
+}
+
+private fun rankLine(
+    rank: Int,
+    guess: GuessRank,
+): String {
+    val marker = if (guess.isCandidate) " *" else ""
+    return "  %-4d %-8s %11.2f %13.2f %11d".format(
+        Locale.US,
+        rank,
+        guess.word.value.uppercase() + marker,
+        guess.info,
+        guess.expectedRemaining,
+        guess.worstCase,
+    )
+}

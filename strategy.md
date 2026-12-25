@@ -179,6 +179,13 @@ For each guess, in order:
   own class) — so every count an analysis quotes is
   printed under the prefix that produced it. The
   answer is never an input.
+- `./run.sh rank <word>:<pattern>…` ranks the legal
+  next guesses after a played prefix by expected
+  information (entropy) over the words that can still
+  be the answer, with the expected remainder and the
+  worst case alongside; `--played <word>` also
+  reports where the played word ranks. An analysis's
+  best-words list comes from this command.
 - `./run.sh shape <word>…` prints a word's shape in
   the same alphabet. A shape quoted in an analysis
   comes from the sheet's census or this command,
