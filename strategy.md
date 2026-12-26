@@ -191,9 +191,11 @@ For each guess, in order:
   next guesses after a played prefix by expected
   information (entropy) over the candidates that
   remain, with the expected remainder and the
-  worst case alongside; `--played <word>` also
-  reports where the played word ranks. An analysis's
-  best-words list comes from this command.
+  worst case alongside; `--top N` sets how many
+  ranked guesses print (default 10), and
+  `--played <word>` also reports where the played
+  word ranks. An analysis's best-words list comes
+  from this command.
 - `./run.sh shape <word>…` prints a word's shape in
   the same alphabet. A shape quoted in an analysis
   comes from the sheet's census or this command,

@@ -1,6 +1,7 @@
 package com.franklinharper.wordle.deck
 
 import com.franklinharper.wordle.core.loadAllGuesses
+import com.franklinharper.wordle.core.loadCandidates
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -41,21 +42,14 @@ internal class DeckBuild(
         loaded
     }
 
-    // The candidate pool for the drill assertions: the
-    // answer list plus extra-candidates.txt — the words
-    // beyond the fetched list that are treated as
-    // possible answers (DRECK and PARCH among them;
-    // DRECK, #1966, was deduced as its board's unique
-    // completion precisely because the list did not
-    // contain it).
+    // The candidate pool for the drill assertions, from
+    // the one candidate loader (WordLists.loadCandidates:
+    // answers.txt plus extra-candidates.txt) — the same
+    // set the simulator and the rank command use, so the
+    // deck cannot silently diverge from it. A malformed
+    // entry fails the load loudly, as it does everywhere.
     val pool: Set<String> by lazy {
-        val extras =
-            Files
-                .readAllLines(repoRoot.resolve("extra-candidates.txt"))
-                .map { it.trim() }
-                .filter { it.length == 5 }
-                .toSet()
-        answers + extras
+        loadCandidates(repoRoot).map { it.value }.toSet()
     }
 
     // Every word the game accepts as a guess, from the

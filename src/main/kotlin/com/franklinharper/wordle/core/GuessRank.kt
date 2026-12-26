@@ -18,14 +18,22 @@ data class GuessRank(
  * smaller worst case, then alphabetically — the order
  * is total, so the ranking is deterministic.
  */
+
+/** How often rankGuesses reports progress, in guesses evaluated. */
+private const val PROGRESS_INTERVAL = 500
+
 fun rankGuesses(
     candidates: List<Word>,
     guessPool: List<Word>,
     topN: Int,
+    onProgress: ((done: Int, total: Int) -> Unit)? = null,
 ): List<GuessRank> {
     val candidateSet = candidates.toSet()
     val ranked =
-        guessPool.map { word ->
+        guessPool.mapIndexed { index, word ->
+            if (onProgress != null && (index + 1) % PROGRESS_INTERVAL == 0) {
+                onProgress(index + 1, guessPool.size)
+            }
             GuessRank(
                 word = word,
                 info = expectedInformation(word, candidates),

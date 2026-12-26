@@ -5,9 +5,9 @@ import com.franklinharper.wordle.core.GuessRank
 import com.franklinharper.wordle.core.RepoRoot
 import com.franklinharper.wordle.core.Word
 import com.franklinharper.wordle.core.boardFits
-import com.franklinharper.wordle.core.filterCandidates
 import com.franklinharper.wordle.core.loadAllGuesses
 import com.franklinharper.wordle.core.loadCandidates
+import com.franklinharper.wordle.core.prefixState
 import com.franklinharper.wordle.core.rankGuesses
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.core.Context
@@ -75,10 +75,13 @@ internal fun rankLines(
     val patterns = parsed.map { it.second }
     val candidates = boardFits(guesses, patterns.map { it.tiles }, pool)
     require(candidates.isNotEmpty()) { "no word fits this prefix — a row is wrong" }
-    val legal =
-        patterns.indices.fold(allGuesses) { rest, i ->
-            filterCandidates(rest, guesses[i], patterns[i])
-        }
+    // The ranked field is every hard-mode-legal next
+    // guess (PrefixState.isLegalGuess), not only the
+    // words that could themselves be the answer: a probe
+    // that reuses a dead letter still ranks, and --played
+    // can report where it stood.
+    val state = prefixState(guesses, patterns.map { it.tiles }, guesses.size)
+    val legal = allGuesses.filter { state.isLegalGuess(it) }
     val ranking = rankGuesses(candidates, legal, legal.size)
 
     val lines = mutableListOf<String>()

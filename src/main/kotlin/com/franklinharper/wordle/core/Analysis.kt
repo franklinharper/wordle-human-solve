@@ -119,35 +119,3 @@ fun filterCandidates(
     guess: Word,
     feedback: Feedback,
 ): List<Word> = candidates.filter { computeFeedback(guess, it) == feedback }
-
-data class OpeningRank(
-    val word: Word,
-    val info: Double,
-    val expectedRemaining: Double,
-    val worstCase: Int,
-)
-
-/** Rank words by expected information gain as an opening guess. */
-fun rankOpeningWords(
-    answers: List<Word>,
-    topN: Int = 20,
-    guessPool: List<Word> = answers,
-    onProgress: ((done: Int, total: Int) -> Unit)? = null,
-): List<OpeningRank> {
-    val results = ArrayList<OpeningRank>(guessPool.size)
-    for ((i, word) in guessPool.withIndex()) {
-        if (onProgress != null && (i + 1) % 500 == 0) {
-            onProgress(i + 1, guessPool.size)
-        }
-        results.add(
-            OpeningRank(
-                word,
-                expectedInformation(word, answers),
-                expectedRemaining(word, answers),
-                worstCaseRemaining(word, answers),
-            ),
-        )
-    }
-    results.sortByDescending { it.info }
-    return results.take(topN)
-}

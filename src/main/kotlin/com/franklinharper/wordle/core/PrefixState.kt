@@ -28,6 +28,22 @@ data class PrefixState(
     val dead: Set<Char>
         get() = caps.filterValues { it == 0 }.keys
 
+    /**
+     * Whether [word] may be played next under hard mode:
+     * every green replayed in its slot, and every letter
+     * known present used at least its known minimum number
+     * of times. Nothing else is required of a guess — it
+     * may reuse a dead letter, exceed a cap, or sit a
+     * floater in a barred slot; those facts bar it from
+     * being the answer, not from being played as a probe.
+     */
+    fun isLegalGuess(word: Word): Boolean {
+        val value = word.value
+        val counts = value.groupingBy { it }.eachCount()
+        return greens.all { (slot, letter) -> value[slot] == letter } &&
+            minCounts.all { (letter, min) -> (counts[letter] ?: 0) >= min }
+    }
+
     val isEmpty: Boolean
         get() =
             greens.isEmpty() && minCounts.isEmpty() &&

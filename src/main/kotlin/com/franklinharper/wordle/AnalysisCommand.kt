@@ -5,7 +5,7 @@ import com.franklinharper.wordle.core.letterFrequency
 import com.franklinharper.wordle.core.loadAnswers
 import com.franklinharper.wordle.core.loadCandidates
 import com.franklinharper.wordle.core.positionalLetterFrequency
-import com.franklinharper.wordle.core.rankOpeningWords
+import com.franklinharper.wordle.core.rankGuesses
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.core.Context
 import java.util.Locale
@@ -71,7 +71,7 @@ class AnalysisCommand : SuspendingCliktCommand(name = "analysis") {
         println("=== TOP OPENING WORDS (by expected information over the candidate set) ===")
         println("  Computing... (evaluating all ${candidates.size} candidates)")
         val top =
-            rankOpeningWords(candidates, topN = 25) { done, total ->
+            rankGuesses(candidates, candidates, topN = 25) { done, total ->
                 println("  Evaluated $done/$total...")
             }
         println("  %-8s %11s %13s %11s".format("Word", "Info (bits)", "E[remaining]", "Worst case"))

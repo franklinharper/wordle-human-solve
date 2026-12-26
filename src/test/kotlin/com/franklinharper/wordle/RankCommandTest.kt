@@ -32,6 +32,24 @@ class RankCommandTest {
     }
 
     @Test
+    fun `a legal probe that cannot be the answer still ranks`() {
+        // After SMITH:20210 the board bars T from slot 4
+        // and kills H, so SWITH could never be the answer
+        // — but it replays both greens and the floater T,
+        // so it is a legal guess and ranks. SWISS drops
+        // the floater T entirely: not a legal guess.
+        val probe =
+            rankLines(listOf("SMITH:20210"), top = 5, played = "swith", pool, allGuesses)
+        assertTrue(probe.last().startsWith("Played SWITH: rank"))
+        val illegal =
+            rankLines(listOf("SMITH:20210"), top = 5, played = "swiss", pool, allGuesses)
+        assertEquals(
+            "Played SWISS: not a legal guess after this prefix.",
+            illegal.last(),
+        )
+    }
+
+    @Test
     fun `a prefix cuts the candidate set before ranking`() {
         // SMITH's row in game #2015 (S and I green, T
         // yellow, M and H gray) leaves SWIFT alone.
