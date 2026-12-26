@@ -3,6 +3,7 @@ package com.franklinharper.wordle
 import com.franklinharper.wordle.core.RepoRoot
 import com.franklinharper.wordle.core.letterFrequency
 import com.franklinharper.wordle.core.loadAnswers
+import com.franklinharper.wordle.core.loadCandidates
 import com.franklinharper.wordle.core.positionalLetterFrequency
 import com.franklinharper.wordle.core.rankOpeningWords
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
@@ -16,7 +17,8 @@ import kotlin.math.log2
  * principle, and the top opening words by expected information.
  */
 class AnalysisCommand : SuspendingCliktCommand(name = "analysis") {
-    override fun help(context: Context): String = "Letter-frequency report and top opening words over the answer list."
+    override fun help(context: Context): String = "Letter-frequency report over the answer list; " +
+        "top opening words over the candidate set."
 
     override suspend fun run() {
         val repoRoot = RepoRoot.resolve()
@@ -65,10 +67,11 @@ class AnalysisCommand : SuspendingCliktCommand(name = "analysis") {
         }
         println()
 
-        println("=== TOP OPENING WORDS (by expected information, answer-list only) ===")
-        println("  Computing... (evaluating all $n answer words)")
+        val candidates = loadCandidates(repoRoot)
+        println("=== TOP OPENING WORDS (by expected information over the candidate set) ===")
+        println("  Computing... (evaluating all ${candidates.size} candidates)")
         val top =
-            rankOpeningWords(answers, topN = 25) { done, total ->
+            rankOpeningWords(candidates, topN = 25) { done, total ->
                 println("  Evaluated $done/$total...")
             }
         println("  %-8s %11s %13s %11s".format("Word", "Info (bits)", "E[remaining]", "Worst case"))

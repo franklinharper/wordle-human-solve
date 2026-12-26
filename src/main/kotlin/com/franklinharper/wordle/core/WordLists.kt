@@ -33,6 +33,20 @@ fun loadAnswers(repoRoot: Path): List<Word> = Files
     .filter { it.isNotEmpty() }
     .map { Word(it) }
 
+fun loadExtraCandidates(repoRoot: Path): List<Word> = Files
+    .readAllLines(repoRoot.resolve("extra-candidates.txt"))
+    .map { it.trim() }
+    .filter { it.isNotEmpty() }
+    .map { Word(it) }
+
+/**
+ * The candidate set: every word that can be the answer —
+ * the historical list plus the extra candidates (words
+ * beyond the fetched list that are treated as possible
+ * answers; see strategy.md).
+ */
+fun loadCandidates(repoRoot: Path): List<Word> = (loadAnswers(repoRoot) + loadExtraCandidates(repoRoot)).distinct()
+
 fun loadAllGuesses(repoRoot: Path): List<Word> {
     val text = Files.readString(repoRoot.resolve("wordle_valid_guesses.json"))
     val array = Json.parseToJsonElement(text).jsonArray

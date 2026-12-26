@@ -15,7 +15,7 @@ class RankCommandTest {
     @Test
     fun `the opening report names the candidate count and the top split`() {
         val lines = rankLines(emptyList(), top = 5, played = null, pool, allGuesses)
-        assertTrue(lines[0].startsWith("Opening position: 3 words can still be the answer"))
+        assertTrue(lines[0].startsWith("Opening position: 3 candidates remain"))
         // SHIFT, SMITH, SWIFT and SWITH all split the
         // three candidates; the tie order is total, and
         // the alphabetical candidate leads it.
@@ -37,6 +37,6 @@ class RankCommandTest {
         // yellow, M and H gray) leaves SWIFT alone.
         val lines =
             rankLines(listOf("SMITH:20210"), top = 5, played = null, pool, allGuesses)
-        assertTrue(lines[0].contains("1 words can still be the answer"))
+        assertTrue(lines[0].contains("1 candidates remain"))
     }
 }

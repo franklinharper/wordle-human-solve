@@ -2,6 +2,7 @@ package com.franklinharper.wordle
 
 import com.franklinharper.wordle.core.RepoRoot
 import com.franklinharper.wordle.core.Word
+import com.franklinharper.wordle.core.loadCandidates
 import com.franklinharper.wordle.core.loadWordLists
 import com.franklinharper.wordle.deck.DeckBuild
 import com.franklinharper.wordle.sim.Player
@@ -20,8 +21,8 @@ import java.nio.file.Path
  * is generated rather than hand-derived.
  *
  *  - `simulate SAUCE` prints the full step-by-step trace.
- *  - `simulate --all` plays every answer and reports the
- *    algorithm's measured numbers.
+ *  - `simulate --all` plays every candidate and reports
+ *    the algorithm's measured numbers.
  *  - `simulate --replay` sets the sim's line beside the
  *    line Frank actually played for every logged game in
  *    games.csv (a report, not a gate).
@@ -37,7 +38,7 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
 
     private val all by option(
         "--all",
-        help = "Play every answer in answers.txt and report the statistics",
+        help = "Play every candidate answer and report the statistics",
     ).flag()
 
     private val replay by option(
@@ -50,7 +51,7 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         Freshness.ensureFresh(repoRoot)
         val lists = loadWordLists(repoRoot)
         val build = DeckBuild(repoRoot)
-        val pool = (lists.answers + listOf(Word("dreck"), Word("parch"))).distinct()
+        val pool = loadCandidates(repoRoot)
 
         fun makePlayer(trace: (String) -> Unit = {}) = Player(
             pool = pool,
@@ -61,7 +62,7 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         )
         when {
             all -> {
-                corpus(lists.answers) { makePlayer() }
+                corpus(pool) { makePlayer() }
             }
 
             replay -> {
@@ -159,7 +160,7 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         makePlayer: () -> Player,
     ) {
         val stats = runCorpus(answers) { makePlayer() }
-        println("Corpus: ${stats.total} answers")
+        println("Corpus: ${stats.total} candidates")
         println(
             "Solved: ${stats.solved} " +
                 "(${"%.1f".format(100.0 * stats.solved / stats.total)}%)",

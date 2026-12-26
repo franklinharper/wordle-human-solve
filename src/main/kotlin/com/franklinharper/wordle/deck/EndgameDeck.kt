@@ -215,7 +215,10 @@ internal fun DeckBuild.buildY() {
 internal fun DeckBuild.buildCompletions() {
     val twoFit =
         listOf(
-            BoardCard("adage", "adage", listOf("raise", "atone", "algae")),
+            // ABOVE's gray V is what keeps this board
+            // at two fits: with AGAVE a candidate, the
+            // old RAISE/ATONE/ALGAE line fits three.
+            BoardCard("adage", "adage", listOf("raise", "above", "acute", "algae")),
             BoardCard("arbor", "arbor", listOf("raise", "adorn", "arrow")),
         )
     for (card in twoFit) {
@@ -288,7 +291,7 @@ internal fun DeckBuild.buildCompletions() {
             BoardCard(
                 "erect",
                 "erect",
-                listOf("raise", "deter"),
+                listOf("raise", "berry", "cower"),
             )
         val role = "completions:erect"
         val state = stateOf(card)

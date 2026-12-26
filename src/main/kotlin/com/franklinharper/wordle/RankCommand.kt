@@ -7,7 +7,7 @@ import com.franklinharper.wordle.core.Word
 import com.franklinharper.wordle.core.boardFits
 import com.franklinharper.wordle.core.filterCandidates
 import com.franklinharper.wordle.core.loadAllGuesses
-import com.franklinharper.wordle.core.loadAnswers
+import com.franklinharper.wordle.core.loadCandidates
 import com.franklinharper.wordle.core.rankGuesses
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.core.Context
@@ -42,10 +42,9 @@ class RankCommand : SuspendingCliktCommand(name = "rank") {
     override suspend fun run() {
         val repoRoot = RepoRoot.resolve()
         Freshness.ensureFresh(repoRoot)
-        val answers = loadAnswers(repoRoot)
-        // The pool, as the simulator defines it: the words
-        // that can be the answer.
-        val pool = (answers + listOf(Word("dreck"), Word("parch"))).distinct()
+        // The candidate set, as the simulator defines it:
+        // every word that can be the answer.
+        val pool = loadCandidates(repoRoot)
         val allGuesses = loadAllGuesses(repoRoot)
         for (line in rankLines(rows, top, played, pool, allGuesses)) println(line)
     }
@@ -90,7 +89,7 @@ internal fun rankLines(
             parsed.joinToString(", ") { (word, pattern) -> "${word.value.uppercase()} ${pattern.emoji()}" }
         }
     val uncertainty = log2(candidates.size.toDouble())
-    lines += "$position: ${candidates.size} words can still be the answer " +
+    lines += "$position: ${candidates.size} candidates remain " +
         "(%.2f bits of uncertainty).".format(Locale.US, uncertainty)
     lines += "  %-4s %-8s %11s %13s %11s".format("Rank", "Word", "Info (bits)", "E[remaining]", "Worst case")
     for ((index, rank) in ranking.take(top).withIndex()) {

@@ -151,17 +151,25 @@ For each guess, in order:
 ## The simulator and the prefix sheets
 
 - `./run.sh simulate <answer>` executes this document
-  and prints every step. `--all` plays every answer in
-  `answers.txt` and reports the corpus statistics (a
+  and prints every step. `--all` plays every candidate
+  and reports the corpus statistics (a
   loss counts 7 guesses). `--replay` prints the
   simulator's line beside the played line for every
   logged game in `games.csv`.
-- Recognition: the **pool** is `answers.txt` plus
-  DRECK and PARCH. Constructions, seating feasibility,
-  completions and the Step 4 scans all recognise the
-  pool. When no pool word fits a board, the guess list
-  stands in for the pool for that guess and the trace
-  flags the escape.
+- Recognition: the **pool** — the candidate set — is
+  `answers.txt` plus `extra-candidates.txt`.
+  Constructions, seating feasibility, completions and
+  the Step 4 scans all recognise the pool. When no
+  pool word fits a board, the guess list stands in
+  for the pool for that guess and the trace flags
+  the escape.
+- The extras are the words beyond the fetched list
+  that are treated as possible answers: common words
+  (a word-frequency bar) that a dictionary attests as
+  common words — proper nouns and stem-plus-S forms
+  are never candidates — and any answer met in play
+  that the fetched list lacks, which is added to the
+  file when the game is logged.
 - Step 2's gate is the unknown-letter count defined
   there — a count taken from the board itself, never
   from a word list.
@@ -181,8 +189,8 @@ For each guess, in order:
   answer is never an input.
 - `./run.sh rank <word>:<pattern>…` ranks the legal
   next guesses after a played prefix by expected
-  information (entropy) over the words that can still
-  be the answer, with the expected remainder and the
+  information (entropy) over the candidates that
+  remain, with the expected remainder and the
   worst case alongside; `--played <word>` also
   reports where the played word ranks. An analysis's
   best-words list comes from this command.

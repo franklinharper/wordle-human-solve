@@ -67,7 +67,7 @@ internal fun DeckBuild.buildPairDrills() {
                 ),
             'd' to BoardCard("adore", "adore", listOf("raise", "argue")),
             'p' to BoardCard("amble", "amble", listOf("raise", "atone", "algae")),
-            'm' to BoardCard("amber", "amber", listOf("raise", "arena", "alter")),
+            'm' to BoardCard("foamy", "foamy", listOf("raise", "float")),
             'g' to
                 BoardCard(
                     "abate",

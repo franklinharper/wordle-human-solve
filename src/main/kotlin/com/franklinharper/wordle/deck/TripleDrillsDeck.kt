@@ -48,18 +48,17 @@ internal fun DeckBuild.buildTripleDrills() {
                 ),
             "rst" to BoardCard("burst", "burst", listOf("raise", "crush")),
             // Found by a focused DFS over answer-only
-            // lines (the general miner's caps missed it):
-            // BLUFF yellows L; HOLLY yellows H, L (capped
-            // at one) and Y. Nothing is pinned — the frame
-            // is fully open with L, Y and H floating, and
-            // MPH is the first triple to sound. (LYNCH
-            // would stage it in one guess but is not an
-            // answer, and deck lines are answers only.)
+            // lines: BLOCK yellows L and grays C — the
+            // gray C matters now that LYNCH is a
+            // candidate, since a live C lets NCH sound
+            // before MPH on this frame. PULPY pins P at
+            // slot 4 and floats L and Y, leaving the
+            // window's other two slots open.
             "mph" to
                 BoardCard(
                     "lymph",
                     "lymph",
-                    listOf("raise", "bluff", "holly"),
+                    listOf("raise", "block", "pulpy"),
                 ),
             // RSH's board is RAISE alone: A and S green, R
             // yellow is already a Step 4 state (two letters

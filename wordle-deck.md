@@ -1038,7 +1038,7 @@ Seat the floaters — what skeleton does it make?
 
 Seat: G@2, A@3
 Skeleton: **AGA_E**
-Skeleton fits: AGAPE
+Skeleton fits: AGAPE, AGAVE
 
 ### 92 · seat:aging
 
@@ -1080,7 +1080,7 @@ Seat the floaters — what skeleton does it make?
 
 Seat: E@4, R@5
 Skeleton: **A__ER**
-Skeleton fits: AFTER, ALTER, AMBER
+Skeleton fits: ADDER, AFTER, ALDER +3 more
 
 ### 95 · seat:amply
 
@@ -1608,16 +1608,15 @@ Head P: PE✗ PI✗d PA✗ PO✗d PR✗d PL✗ PU✗ PY✗ PT✗d PH✗ PP→
 
 **Front**
 
-RAISE  🟨🟨⬛⬛🟨
-ARENA  🟩🟨🟨⬛⬛
-ALTER  🟩⬛⬛🟩🟩
+RAISE  ⬛🟨⬛⬛⬛
+FLOAT  🟩⬛🟨🟨⬛
 Run the pair scan — what does it play?
 
 **Back**
 
-Frame A__ER — pair scan at slots 2–3
-Head M: MA✗ ME✗ MO✗ MI✗d MP✗ MU✗ MB→
-**AMBER**
+Frame FOA__ — pair scan at slots 4–5
+Head M: MA✗ ME✗d MO✗ MI✗d MP✗ MU✗ MB✗ MY→
+**FOAMY**
 
 ### 134 · pairdrill:g
 
@@ -1826,13 +1825,13 @@ Frame ___S_ — triple scan at slots 3–5: TCH✗d NCH✗d RCH✗d LCH✗d RTH�
 **Front**
 
 RAISE  ⬛⬛⬛⬛⬛
-BLUFF  ⬛🟨⬛⬛⬛
-HOLLY  🟨⬛🟨⬛🟨
+BLOCK  ⬛🟨⬛⬛⬛
+PULPY  ⬛⬛🟨🟩🟨
 Run the triple scan — what does it play?
 
 **Back**
 
-Frame _____ — triple scan at slots 3–5: TCH✗ NCH✗ RCH✗d LCH✗ RTH✗d NTH✗ GHT✗ RST✗d MPH→
+Frame ___P_ — triple scan at slots 3–5: TCH✗d NCH✗d RCH✗d LCH✗d RTH✗d NTH✗ GHT✗ RST✗d MPH→
 **LYMPH**
 
 ### 149 · tripledrill:rsh
@@ -2065,8 +2064,8 @@ What's the play?
 
 **Back**
 
-**HONEY**
-A vowel is pinned at 4 and slot 5 is open — audition Y at 5. A Y-ending fits, so the scans run over Y-endings only: BONEY, HONEY, MONEY
+**CONEY**
+A vowel is pinned at 4 and slot 5 is open — audition Y at 5. A Y-ending fits, so the scans run over Y-endings only: BONEY, CONEY, HONEY, MONEY
 
 ### 166 · y:bliss
 
@@ -2130,7 +2129,8 @@ Audition Y at 5: no Y-ending fits this frame, so play continues uncensored — t
 **Front**
 
 RAISE  ⬛🟨⬛⬛🟩
-ATONE  🟩⬛⬛⬛🟩
+ABOVE  🟩⬛⬛⬛🟩
+ACUTE  🟩⬛⬛⬛🟩
 ALGAE  🟩⬛🟨🟨🟩
 What's the play?
 
@@ -2171,13 +2171,14 @@ One completion fits — play it.
 **Front**
 
 RAISE  🟨⬛⬛⬛🟨
-DETER  ⬛🟨🟨🟨🟨
+BERRY  ⬛🟨🟨⬛⬛
+COWER  🟨⬛⬛🟨🟨
 Two completions are pictured. A probe could split them — what's the play?
 
 **Back**
 
-Play one of the pictured: ERECT, EXERT
-EVERT is legal and would split them — and is never the play. A probe that cannot be the answer spends the guess; a pictured completion might end the game.
+Play one of the pictured: DRECK, ERECT
+ERUCT is legal and would split them — and is never the play. A probe that cannot be the answer spends the guess; a pictured completion might end the game.
 
 ## sprobe (3)
 

@@ -41,12 +41,22 @@ internal class DeckBuild(
         loaded
     }
 
-    // The candidate pool for the drill assertions: the answer
-    // list plus the answers Frank has actually met that the
-    // fetched list still lacks (DRECK, #1966, was deduced as
-    // its board's unique completion precisely because the
-    // list did not contain it).
-    val pool: Set<String> by lazy { answers + setOf("dreck", "parch") }
+    // The candidate pool for the drill assertions: the
+    // answer list plus extra-candidates.txt — the words
+    // beyond the fetched list that are treated as
+    // possible answers (DRECK and PARCH among them;
+    // DRECK, #1966, was deduced as its board's unique
+    // completion precisely because the list did not
+    // contain it).
+    val pool: Set<String> by lazy {
+        val extras =
+            Files
+                .readAllLines(repoRoot.resolve("extra-candidates.txt"))
+                .map { it.trim() }
+                .filter { it.length == 5 }
+                .toSet()
+        answers + extras
+    }
 
     // Every word the game accepts as a guess, from the
     // fetched guess list: the list the game itself enforces
