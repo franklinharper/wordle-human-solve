@@ -79,10 +79,15 @@ internal fun rankLines(
     // guess (PrefixState.isLegalGuess), not only the
     // words that could themselves be the answer: a probe
     // that reuses a dead letter still ranks, and --played
-    // can report where it stood.
+    // can report where it stood. The one exception is
+    // Step 5's rule: with exactly two candidates
+    // standing, never spend the guess on a probe — so
+    // there the ranked field is the candidates
+    // themselves.
     val state = prefixState(guesses, patterns.map { it.tiles }, guesses.size)
     val legal = allGuesses.filter { state.isLegalGuess(it) }
-    val ranking = rankGuesses(candidates, legal, legal.size)
+    val field = if (candidates.size == 2) candidates else legal
+    val ranking = rankGuesses(candidates, field, field.size)
 
     val lines = mutableListOf<String>()
     val position =
@@ -105,7 +110,10 @@ internal fun rankLines(
         val playedWord = Word.parse(played)
         val index = ranking.indexOfFirst { it.word == playedWord }
         lines +=
-            if (index < 0) {
+            if (index < 0 && playedWord in legal) {
+                "Played ${playedWord.value.uppercase()}: legal, but not ranked — " +
+                    "with two candidates standing, only the candidates are ranked."
+            } else if (index < 0) {
                 "Played ${playedWord.value.uppercase()}: not a legal guess after this prefix."
             } else {
                 "Played ${playedWord.value.uppercase()}: " +

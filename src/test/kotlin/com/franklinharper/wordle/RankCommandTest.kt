@@ -2,6 +2,7 @@ package com.franklinharper.wordle
 
 import com.franklinharper.wordle.core.Word
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -45,6 +46,23 @@ class RankCommandTest {
             rankLines(listOf("SMITH:20210"), top = 5, played = "swiss", pool, allGuesses)
         assertTrue(illegal.last().contains("SWISS"))
         assertTrue(illegal.last().contains("not a legal guess"))
+    }
+
+    @Test
+    fun `with two candidates standing only the candidates are ranked`() {
+        // SUITS:20210 leaves SHIFT and SWIFT. Step 5's
+        // rule bars spending the guess on a probe there,
+        // so the ranked field is the pair itself — and a
+        // probe given via --played is reported as legal
+        // but unranked, not as an illegal guess.
+        val lines =
+            rankLines(listOf("SUITS:20210"), top = 5, played = "swith", pool, allGuesses)
+        assertTrue(lines[0].contains("2 candidates remain"))
+        assertTrue(lines[2].contains("SHIFT"))
+        assertTrue(lines[3].contains("SWIFT"))
+        assertEquals(1, lines.count { it.contains("SWITH") })
+        assertTrue(lines.last().contains("not ranked"))
+        assertFalse(lines.last().contains("not a legal guess"))
     }
 
     @Test
