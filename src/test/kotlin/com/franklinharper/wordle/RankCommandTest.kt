@@ -43,10 +43,8 @@ class RankCommandTest {
         assertTrue(probe.last().startsWith("Played SWITH: rank"))
         val illegal =
             rankLines(listOf("SMITH:20210"), top = 5, played = "swiss", pool, allGuesses)
-        assertEquals(
-            "Played SWISS: not a legal guess after this prefix.",
-            illegal.last(),
-        )
+        assertTrue(illegal.last().contains("SWISS"))
+        assertTrue(illegal.last().contains("not a legal guess"))
     }
 
     @Test

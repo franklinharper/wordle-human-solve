@@ -64,6 +64,19 @@ class RankGuessesTest {
     }
 
     @Test
+    fun `progress fires at the interval with the running total`() {
+        // 600 guesses cross the 500 progress interval
+        // once: the callback must report (500, 600).
+        val calls = mutableListOf<Pair<Int, Int>>()
+        rankGuesses(
+            candidates,
+            List(600) { Word("crane") },
+            topN = 1,
+        ) { done, total -> calls += done to total }
+        assertEquals(listOf(500 to 600), calls)
+    }
+
+    @Test
     fun `the ranking is deterministic`() {
         val pool = listOf("swith", "suits", "smith", "shift", "swift").map { Word(it) }
         assertEquals(
