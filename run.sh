@@ -17,6 +17,7 @@
 #        ./run.sh simulate --replay |
 #        ./run.sh shape <word>...
 #        ./run.sh rank [WORD:PATTERN ...] [--top N] [--played WORD]
+#        ./run.sh fit
 #
 # After every run, however it ends, the script names any untracked
 # files in the working tree (the stray check, Frank, 2026-12-13):

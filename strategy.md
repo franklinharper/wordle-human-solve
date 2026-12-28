@@ -189,16 +189,34 @@ For each guess, in order:
   answer is never an input.
 - `./run.sh rank <word>:<pattern>…` ranks the legal
   next guesses after a played prefix by expected
-  information (entropy) over the candidates that
-  remain, with the expected remainder and the
-  worst case alongside; `--top N` sets how many
-  ranked guesses print (default 10), and
-  `--played <word>` also reports where the played
-  word ranks. With exactly two candidates standing,
-  the ranked field is the two candidates themselves
-  (Step 5's rule: never spend the guess on a probe
-  there). An analysis's best-words list comes from
-  this command.
+  total guesses over the candidates that remain —
+  playing a guess costs one guess plus each
+  non-winning cell's price, so a word that can
+  itself be the answer is credited with its win
+  chance in the score. A cell of up to 12 candidates
+  is priced exactly (optimal play, memoized, cached
+  under `build/` in a file the candidate pool's hash
+  names); a larger cell takes the fitted price from
+  `fitted-cell-values.tsv`. The information
+  (entropy), the expected remainder and the worst
+  case print alongside as diagnostics. `--top N`
+  sets how many ranked guesses print (default 10),
+  and `--played <word>` also reports where the
+  played word ranks. At two candidates the
+  candidates top the ranking on price alone — Step
+  5's rule as a consequence of the prices, not a
+  special case. An analysis's best-words list comes
+  from this command.
+- `./run.sh fit` regenerates
+  `fitted-cell-values.tsv`: the strategy simulator's
+  games over the whole pool supply the real prefix
+  sets, sizes up to 12 are priced exactly, and an
+  entropy-greedy Monte Carlo supplies the larger
+  sizes' increments, transferred onto the exact
+  level at 12 and pooled into a non-decreasing
+  curve. Re-run it whenever the candidate pool
+  changes; the rank command fails loudly on a size
+  the table does not cover.
 - `./run.sh shape <word>…` prints a word's shape in
   the same alphabet. A shape quoted in an analysis
   comes from the sheet's census or this command,

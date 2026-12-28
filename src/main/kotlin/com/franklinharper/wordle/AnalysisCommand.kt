@@ -1,7 +1,9 @@
 package com.franklinharper.wordle
 
+import com.franklinharper.wordle.core.CellPricer
 import com.franklinharper.wordle.core.RepoRoot
 import com.franklinharper.wordle.core.letterFrequency
+import com.franklinharper.wordle.core.loadAllGuesses
 import com.franklinharper.wordle.core.loadAnswers
 import com.franklinharper.wordle.core.loadCandidates
 import com.franklinharper.wordle.core.positionalLetterFrequency
@@ -14,7 +16,7 @@ import kotlin.math.log2
 
 /**
  * The analysis.py main report: letter frequencies, the 50%
- * principle, and the top opening words by expected information.
+ * principle, and the top opening words by expected guesses.
  */
 class AnalysisCommand : SuspendingCliktCommand(name = "analysis") {
     override fun help(context: Context): String = "Letter-frequency report over the answer list; " +
@@ -68,18 +70,28 @@ class AnalysisCommand : SuspendingCliktCommand(name = "analysis") {
         println()
 
         val candidates = loadCandidates(repoRoot)
-        println("=== TOP OPENING WORDS (by expected information over the candidate set) ===")
+        val pricer = CellPricer.forRepo(repoRoot, loadAllGuesses(repoRoot))
+        println("=== TOP OPENING WORDS (by expected guesses over the candidate set) ===")
         println("  Computing... (evaluating all ${candidates.size} candidates)")
         val top =
-            rankGuesses(candidates, candidates, topN = 25) { done, total ->
+            rankGuesses(candidates, candidates, topN = 25, cellCost = pricer::cost) { done, total ->
                 println("  Evaluated $done/$total...")
             }
-        println("  %-8s %11s %13s %11s".format("Word", "Info (bits)", "E[remaining]", "Worst case"))
+        println(
+            "  %-8s %11s %13s %13s %11s".format(
+                "Word",
+                "E[guesses]",
+                "Info (bits)",
+                "E[remaining]",
+                "Worst case",
+            ),
+        )
         for (rank in top) {
             println(
-                "  %-8s %11.4f %13.2f %11d".format(
+                "  %-8s %11.2f %13.4f %13.2f %11d".format(
                     Locale.US,
                     rank.word,
+                    rank.expectedGuesses,
                     rank.info,
                     rank.expectedRemaining,
                     rank.worstCase,

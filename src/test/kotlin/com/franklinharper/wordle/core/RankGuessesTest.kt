@@ -7,17 +7,25 @@ import org.junit.jupiter.api.Test
 import kotlin.math.log2
 
 /**
- * The entropy ranking behind the rank command: the
- * "best words that could have been played" list an
- * analysis quotes. The worked set is the three answers
- * left by game #2015's second row — SHIFT, SMITH,
- * SWIFT — where a guess that splits all three carries
- * the maximum log2(3) bits.
+ * The expected-guesses ranking behind the rank
+ * command: the "best words that could have been
+ * played" list an analysis quotes. The worked set is
+ * the three answers left by game #2015's second row —
+ * SHIFT, SMITH, SWIFT — priced by hand: a member that
+ * splits all three costs 5/3 guesses in expectation
+ * (it wins a third of the time and otherwise leaves a
+ * single word), while SUITS, which merges SHIFT and
+ * SWIFT, costs 7/3.
  */
-// house-allow: literal-assertions (the entropy of a
-// named split is a computed constant, asserted exactly)
+// house-allow: literal-assertions (the entropy and the
+// expected guesses of a named split are computed
+// constants, asserted exactly)
 class RankGuessesTest {
     private val candidates = listOf("shift", "smith", "swift").map { Word(it) }
+    private val valuer =
+        ExactValuer(
+            listOf("shift", "smith", "swift", "suits", "swith").map { Word(it) },
+        )
 
     @Test
     fun `a guess splitting every candidate carries log2 of the set size`() {
@@ -26,9 +34,11 @@ class RankGuessesTest {
                 candidates,
                 listOf(Word("suits"), Word("smith")),
                 topN = 2,
+                cellCost = valuer::value,
             )
         assertEquals(Word("smith"), ranked[0].word)
         assertEquals(log2(3.0), ranked[0].info, 1e-9)
+        assertEquals(5.0 / 3.0, ranked[0].expectedGuesses, 1e-9)
         assertTrue(ranked[0].isCandidate)
     }
 
@@ -39,28 +49,35 @@ class RankGuessesTest {
                 candidates,
                 listOf(Word("suits"), Word("smith")),
                 topN = 2,
+                cellCost = valuer::value,
             )
         // SUITS gives SHIFT and SWIFT the same row, so
         // its split is {SHIFT, SWIFT} + {SMITH}.
         assertEquals(Word("suits"), ranked[1].word)
         assertEquals(0.9182958340544896, ranked[1].info, 1e-9)
+        assertEquals(7.0 / 3.0, ranked[1].expectedGuesses, 1e-9)
         assertFalse(ranked[1].isCandidate)
     }
 
     @Test
-    fun `on an information tie a possible answer outranks a probe`() {
+    fun `with equal information a possible answer beats a probe on price`() {
         val two = listOf(Word("smith"), Word("swift"))
         val ranked =
             rankGuesses(
                 two,
                 listOf(Word("swith"), Word("smith")),
                 topN = 2,
+                cellCost = valuer::value,
             )
-        // SWITH splits the pair just as SMITH does; the
-        // tie breaks toward the word that can win.
+        // SWITH splits the pair just as SMITH does —
+        // the same one bit — but SMITH can win on the
+        // spot and SWITH cannot, so SMITH prices at
+        // 1.5 guesses against SWITH's 2.0.
         assertEquals(1.0, ranked[0].info, 1e-9)
         assertEquals(Word("smith"), ranked[0].word)
+        assertEquals(1.5, ranked[0].expectedGuesses, 1e-9)
         assertEquals(Word("swith"), ranked[1].word)
+        assertEquals(2.0, ranked[1].expectedGuesses, 1e-9)
     }
 
     @Test
@@ -72,6 +89,7 @@ class RankGuessesTest {
             candidates,
             List(600) { Word("crane") },
             topN = 1,
+            cellCost = { 1.0 },
         ) { done, total -> calls += done to total }
         assertEquals(listOf(500 to 600), calls)
     }
@@ -80,8 +98,8 @@ class RankGuessesTest {
     fun `the ranking is deterministic`() {
         val pool = listOf("swith", "suits", "smith", "shift", "swift").map { Word(it) }
         assertEquals(
-            rankGuesses(candidates, pool, topN = 5),
-            rankGuesses(candidates, pool, topN = 5),
+            rankGuesses(candidates, pool, topN = 5, cellCost = valuer::value),
+            rankGuesses(candidates, pool, topN = 5, cellCost = valuer::value),
         )
     }
 }
