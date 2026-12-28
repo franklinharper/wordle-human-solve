@@ -22,8 +22,7 @@ val sharedFilesDir = java.io.File(rootDir, "shared-files")
 if (!java.io.File(sharedFilesDir, ".git").exists()) {
     throw GradleException(
         "shared-files clone missing at ${sharedFilesDir.path}: run scripts/build.sh " +
-            "(it clones and syncs), or clone https://github.com/franklinharper/shared-files.git " +
-            "into shared-files/ manually.",
+            "(it clones and syncs).",
     )
 }
 val sharedFilesRelease =
