@@ -1,9 +1,14 @@
 package com.franklinharper.wordle.deck
 
+import com.franklinharper.wordle.core.WORD_LENGTH
 import com.franklinharper.wordle.core.loadAllGuesses
 import com.franklinharper.wordle.core.loadCandidates
 import java.nio.file.Files
 import java.nio.file.Path
+
+// Letters in the alphabet the chant must cover, each
+// exactly once.
+private const val ALPHABET_SIZE = 26
 
 /**
  * The state one deck build accumulates into: the notes sink
@@ -108,7 +113,7 @@ internal class DeckBuild(
         // dropped a letter would pass that check and
         // silently break every scan built on the chant.
         val joined = chantChunks.joinToString("")
-        if (joined.length != 26 ||
+        if (joined.length != ALPHABET_SIZE ||
             joined.toSet() != ('A'..'Z').toSet()
         ) {
             fail(
@@ -147,7 +152,7 @@ internal class DeckBuild(
 
     /** Step 2's count: letters of the word not yet seen
      * green or yellow — 5 minus the known copies. */
-    fun unknownCount(state: KnowledgeState): Int = 5 - state.minCounts.values.sum()
+    fun unknownCount(state: KnowledgeState): Int = WORD_LENGTH - state.minCounts.values.sum()
 
     /** The pool words that fit a board state, sorted. */
     fun poolFits(state: KnowledgeState): List<String> = pool.filter { legal(it, state) }.sorted()

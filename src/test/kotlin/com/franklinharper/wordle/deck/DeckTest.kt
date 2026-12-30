@@ -7,6 +7,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+// house-allow: literal-assertions (the GUID strings are
+// the genanki library's own test vectors; byte-exact
+// agreement with genanki is the contract under test)
 class GuidTest {
     @Test
     fun guidForMatchesGenanki() {
@@ -30,9 +33,7 @@ class GuidTest {
             )
         // Python's json.dumps with ensure_ascii: the newline
         // renders as \n and the é as é, separators ", " / ": ".
-        val expected =
-            "{\"a\": [1, 2], \"b\": \"x\\n\\u00e9\", " +
-                "\"c\": true, \"d\": null}"
+        val expected = """{"a": [1, 2], "b": "x\n\u00e9", "c": true, "d": null}"""
         assertEquals(expected, dumpJson(value))
     }
 }
@@ -100,7 +101,7 @@ class DeckGeneratorTest {
                         .substringBefore(' ')
                         .toIntOrNull()
                 number?.takeIf {
-                    notes.any { line.endsWith(it.role) }
+                    notes.any { note -> line.endsWith(note.role) }
                 }
             }
         assertEquals(

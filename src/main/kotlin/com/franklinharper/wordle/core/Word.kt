@@ -1,5 +1,10 @@
 package com.franklinharper.wordle.core
 
+/** Letters in a word; slots are 0-based, [LAST_SLOT] is the final one. */
+const val WORD_LENGTH = 5
+
+const val LAST_SLOT = WORD_LENGTH - 1
+
 /**
  * A Wordle word: exactly five lowercase letters. The type exists so a
  * raw string can never be silently compared against a word, and a
@@ -11,7 +16,7 @@ value class Word(
     val value: String,
 ) {
     init {
-        require(value.length == 5 && value.all { it in 'a'..'z' }) {
+        require(value.length == WORD_LENGTH && value.all { it in 'a'..'z' }) {
             "not a wordle word: '$value'"
         }
     }

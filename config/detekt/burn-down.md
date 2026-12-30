@@ -15,3 +15,10 @@ magic-values rule; the fail-loudly / narrow-catch rules):
 
 Recorded 2026-12-12 on Frank's agreement to nightly-review finding F2
 (round 6d6c1a3…0c1d2fd).
+
+## Closed out 2026-12-29
+
+The detekt 2.0 migration (Kotlin 2.5.0, detekt 2.0.0-alpha.8) burned the
+baseline to zero: every remaining finding was fixed in code under Frank's
+fix-all ruling, and both baseline files were deleted. The gate now runs
+with no baseline; any new finding fails it.

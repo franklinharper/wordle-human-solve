@@ -14,6 +14,10 @@ import com.franklinharper.wordle.sim.Player
  * PAIR_TABLE at build time, so the deck and the scan
  * can never hold different lists.
  */
+
+// Ladder cards are built only for heads with at
+// least this many seconds — the long lists.
+private const val LADDER_MIN_SECONDS = 16
 internal val pairChunks: Map<Char, List<String>> =
     mapOf(
         'e' to listOf("RALN", "ETDS", "CPMV", "IYGF", "WXBK"),
@@ -78,7 +82,7 @@ internal fun DeckBuild.buildPairMemory() {
         // chunk every rung gives away is drilled cold
         // too (Frank, 2026-12-05, as on the chant and
         // the triple lists).
-        if (table.getValue(head).length >= 16) {
+        if (table.getValue(head).length >= LADDER_MIN_SECONDS) {
             add(
                 "pairfirst:$head",
                 wrap(

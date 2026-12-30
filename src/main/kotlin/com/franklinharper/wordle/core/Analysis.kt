@@ -63,7 +63,7 @@ fun letterFrequency(words: List<Word>): Map<Char, Int> {
 fun positionalLetterFrequency(words: List<Word>): List<Map<Char, Int>> {
     val positions = List(5) { LinkedHashMap<Char, Int>() }
     for (word in words) {
-        for (i in 0..4) {
+        for (i in 0..LAST_SLOT) {
             val counts = positions[i]
             counts[word[i]] = (counts[word[i]] ?: 0) + 1
         }
@@ -101,7 +101,7 @@ fun scoreWordPositional(
     nWords: Int,
 ): Double {
     var score = 0.0
-    for (i in 0..4) {
+    for (i in 0..LAST_SLOT) {
         val p = (posFreq[i][word[i]] ?: 0).toDouble() / nWords
         if (p > 0.0 && p < 1.0) {
             score += -p * log2(p) - (1 - p) * log2(1 - p)

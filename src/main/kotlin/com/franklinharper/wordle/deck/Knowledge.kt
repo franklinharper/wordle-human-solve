@@ -1,5 +1,6 @@
 package com.franklinharper.wordle.deck
 
+import com.franklinharper.wordle.core.LAST_SLOT
 import com.franklinharper.wordle.core.Word
 import com.franklinharper.wordle.core.computeFeedback
 
@@ -44,7 +45,7 @@ fun knowledge(
         val result = feedbackDigits(guess, answer)
         val guessCounts = guess.groupingBy { it }.eachCount()
         val coloredCounts = mutableMapOf<Char, Int>()
-        for (i in 0..4) {
+        for (i in 0..LAST_SLOT) {
             val ch = guess[i]
             when (result[i]) {
                 2 -> {
@@ -95,22 +96,11 @@ fun legal(
     state: KnowledgeState,
 ): Boolean {
     val wordCounts = word.groupingBy { it }.eachCount()
-    for ((pos, ch) in state.greens) {
-        if (word[pos] != ch) return false
-    }
-    for (ch in state.absent) {
-        if ((wordCounts[ch] ?: 0) > 0) return false
-    }
-    for ((ch, minimum) in state.minCounts) {
-        if ((wordCounts[ch] ?: 0) < minimum) return false
-    }
-    for ((ch, cap) in state.caps) {
-        if ((wordCounts[ch] ?: 0) > cap) return false
-    }
-    for ((ch, positions) in state.yellowForbidden) {
-        for (pos in positions) {
-            if (word[pos] == ch && state.greens[pos] != ch) return false
+    return state.greens.all { (pos, ch) -> word[pos] == ch } &&
+        state.absent.all { ch -> (wordCounts[ch] ?: 0) == 0 } &&
+        state.minCounts.all { (ch, minimum) -> (wordCounts[ch] ?: 0) >= minimum } &&
+        state.caps.all { (ch, cap) -> (wordCounts[ch] ?: 0) <= cap } &&
+        state.yellowForbidden.all { (ch, positions) ->
+            positions.all { pos -> word[pos] != ch || state.greens[pos] == ch }
         }
-    }
-    return true
 }

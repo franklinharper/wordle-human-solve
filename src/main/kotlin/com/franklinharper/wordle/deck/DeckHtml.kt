@@ -15,8 +15,8 @@ fun deckHtml(notes: List<DeckNote>): String {
     out.appendLine("<!DOCTYPE html>")
     out.appendLine("<html><head><meta charset=\"utf-8\">")
     out.appendLine(
-        "<meta name=\"viewport\" " +
-            "content=\"width=device-width, initial-scale=1\">",
+        """<meta name="viewport" """ +
+            """content="width=device-width, initial-scale=1">""",
     )
     out.appendLine("<title>Wordle deck — review</title>")
     out.appendLine(

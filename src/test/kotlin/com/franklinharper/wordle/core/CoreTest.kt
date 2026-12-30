@@ -1,11 +1,13 @@
 package com.franklinharper.wordle.core
 
-import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
+// house-allow: literal-assertions (the digit patterns
+// and the emoji string are the Feedback data formats
+// under test — recorded boards, asserted exactly)
 class FeedbackTest {
     @Test
     fun knownBoards() {

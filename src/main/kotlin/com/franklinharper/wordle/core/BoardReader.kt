@@ -30,16 +30,54 @@ private data class Rgb(
     }
 }
 
+// The reference colour of each tile face, as red,
+// green and blue components on the 0–255 scale,
+// sampled from real boards; classify matches a
+// sample by its distance to these.
+private const val GREEN_TILE_R = 119.0
+private const val GREEN_TILE_G = 170.0
+private const val GREEN_TILE_B = 104.0
+private const val YELLOW_TILE_R = 198.0
+private const val YELLOW_TILE_G = 181.0
+private const val YELLOW_TILE_B = 102.0
+private const val GRAY_TILE_R = 120.0
+private const val GRAY_TILE_G = 124.0
+private const val GRAY_TILE_B = 127.0
+
 private val tileColors: List<Pair<Tile, Rgb>> =
     listOf(
-        Tile.GREEN to Rgb(119.0, 170.0, 104.0),
-        Tile.YELLOW to Rgb(198.0, 181.0, 102.0),
-        Tile.GRAY to Rgb(120.0, 124.0, 127.0),
+        Tile.GREEN to Rgb(GREEN_TILE_R, GREEN_TILE_G, GREEN_TILE_B),
+        Tile.YELLOW to Rgb(YELLOW_TILE_R, YELLOW_TILE_G, YELLOW_TILE_B),
+        Tile.GRAY to Rgb(GRAY_TILE_R, GRAY_TILE_G, GRAY_TILE_B),
     )
 
 /** Beyond this distance from every known tile color, a
  *  sample is reported as unreadable rather than forced. */
 private const val MAX_COLOR_DISTANCE = 55.0
+
+/** A pixel counts as gap-white above this average
+ *  brightness — tile faces, the gray ones included,
+ *  stay well below it; the gaps between tiles sit
+ *  above it. */
+private const val GAP_WHITE_BRIGHTNESS = 240.0
+
+/** Tiles across the board — one per letter of the
+ *  guess. */
+private const val TILE_COLUMNS = 5
+
+/** classify samples each tile at these fractions
+ *  across it — far enough from the edges to miss the
+ *  border and the centered letter, close enough to
+ *  stay on the tile face if the band edges are a
+ *  pixel off. */
+private const val SAMPLE_INSET_NEAR = 0.22
+private const val SAMPLE_INSET_FAR = 0.78
+
+/** Shifts and mask for unpacking a packed ARGB
+ *  pixel into its colour channels. */
+private const val RED_SHIFT = 16
+private const val GREEN_SHIFT = 8
+private const val CHANNEL_MASK = 0xFF
 
 /** Maximal runs of indices whose white fraction is at or
  *  below [gapThreshold] — the tile bands between the
@@ -70,19 +108,16 @@ fun readBoard(image: BufferedImage): List<List<Tile>> {
         Array(height) { y ->
             DoubleArray(width) { x ->
                 val px = image.getRGB(x, y)
-                val r = (px shr 16) and 0xFF
-                val g = (px shr 8) and 0xFF
-                val b = px and 0xFF
+                val r = (px shr RED_SHIFT) and CHANNEL_MASK
+                val g = (px shr GREEN_SHIFT) and CHANNEL_MASK
+                val b = px and CHANNEL_MASK
                 (r + g + b) / 3.0
             }
         }
 
-    // 240.0: a pixel counts as gap-white above this average
-    // brightness — tile faces, the gray ones included, stay
-    // well below it; the gaps between tiles sit above it.
-    fun whiteFractionColumn(x: Int): Double = brightness.count { it[x] > 240.0 }.toDouble() / height
+    fun whiteFractionColumn(x: Int): Double = brightness.count { it[x] > GAP_WHITE_BRIGHTNESS }.toDouble() / height
 
-    fun whiteFractionRow(y: Int): Double = brightness[y].count { it > 240.0 }.toDouble() / width
+    fun whiteFractionRow(y: Int): Double = brightness[y].count { it > GAP_WHITE_BRIGHTNESS }.toDouble() / width
 
     // 0.9 (both bands calls): a line counts as a gap line
     // when at least 90% of it is white — tolerates stray
@@ -92,9 +127,9 @@ fun readBoard(image: BufferedImage): List<List<Tile>> {
             DoubleArray(width) { whiteFractionColumn(it) },
             0.9,
         ).sortedByDescending { it.last - it.first }
-            .take(5)
+            .take(TILE_COLUMNS)
             .sortedBy { it.first }
-    if (colBands.size != 5) {
+    if (colBands.size != TILE_COLUMNS) {
         error(
             "board reader: found ${colBands.size} tile " +
                 "columns, expected 5",
@@ -130,26 +165,29 @@ fun readBoard(image: BufferedImage): List<List<Tile>> {
         var g = 0.0
         var b = 0.0
         var n = 0
-        // 0.22 / 0.78: sample the tile's four inset points —
-        // far enough from the edges to miss the border and
-        // the centered letter, close enough to stay on the
-        // tile face if the band edges are a pixel off.
-        for (fx in listOf(0.22, 0.78)) {
-            for (fy in listOf(0.22, 0.78)) {
+        // Sample the tile's four inset points, at
+        // SAMPLE_INSET_NEAR / SAMPLE_INSET_FAR across
+        // each axis.
+        for (fx in listOf(SAMPLE_INSET_NEAR, SAMPLE_INSET_FAR)) {
+            for (fy in listOf(SAMPLE_INSET_NEAR, SAMPLE_INSET_FAR)) {
                 val x = (x0 + fx * (x1 - x0)).toInt()
                 val y = (y0 + fy * (y1 - y0)).toInt()
                 val px = image.getRGB(x, y)
-                r += (px shr 16) and 0xFF
-                g += (px shr 8) and 0xFF
-                b += px and 0xFF
+                r += (px shr RED_SHIFT) and CHANNEL_MASK
+                g += (px shr GREEN_SHIFT) and CHANNEL_MASK
+                b += px and CHANNEL_MASK
                 n++
             }
         }
         val sample = Rgb(r / n, g / n, b / n)
+        // tileColors always lists the three tile colors,
+        // so a nearest color always exists.
         val (tile, ref) =
-            tileColors.minByOrNull {
-                sample.distanceTo(it.second)
-            }!!
+            requireNotNull(
+                tileColors.minByOrNull {
+                    sample.distanceTo(it.second)
+                },
+            ) { "board reader: no reference tile colors" }
         val distance = sample.distanceTo(ref)
         if (distance > MAX_COLOR_DISTANCE) {
             error(

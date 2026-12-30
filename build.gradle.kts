@@ -52,13 +52,12 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 
 detekt {
-    toolVersion = libs.versions.detekt.get()
     config.setFrom("shared-files/config/detekt/detekt.yml")
     buildUponDefaultConfig = true
     parallel = true
 }
 
-tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     jvmTarget = "21"
 }
 
@@ -66,11 +65,11 @@ tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
 // extension's single `baseline` setting is only a path template from
 // which the plugin derives these names — the file it names is never
 // read). detektMain reads baseline-main.xml, detektTest baseline-test.xml.
-tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detektMain") {
+tasks.named<dev.detekt.gradle.Detekt>("detektMain") {
     baseline.set(file("config/detekt/baseline-main.xml"))
 }
 
-tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detektTest") {
+tasks.named<dev.detekt.gradle.Detekt>("detektTest") {
     baseline.set(file("config/detekt/baseline-test.xml"))
 }
 

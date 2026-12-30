@@ -4,7 +4,9 @@ import java.math.BigInteger
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
+import java.sql.Connection
 import java.sql.DriverManager
+import java.sql.PreparedStatement
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -22,6 +24,12 @@ private const val BASE91_TABLE =
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" +
         "!#\$%&()*+,-./:;<=>?@[]^_`{|}~"
 
+// guid_for folds the first 8 digest bytes into one integer,
+// one byte (8 bits, masked to 0xFF) at a time.
+private const val GUID_DIGEST_BYTE_COUNT = 8
+private const val BITS_PER_BYTE = 8
+private const val BYTE_MASK = 0xFFL
+
 /**
  * genanki's guid_for: SHA-256 of the values joined with "__",
  * the first 8 bytes as a big-endian integer, rendered in base91.
@@ -33,11 +41,11 @@ fun guidFor(vararg values: String): String {
             .getInstance("SHA-256")
             .digest(hashStr.toByteArray(Charsets.UTF_8))
     var hashInt = BigInteger.ZERO
-    for (i in 0..7) {
+    for (i in 0 until GUID_DIGEST_BYTE_COUNT) {
         hashInt =
             hashInt
-                .shiftLeft(8)
-                .add(BigInteger.valueOf(digest[i].toLong() and 0xFF))
+                .shiftLeft(BITS_PER_BYTE)
+                .add(BigInteger.valueOf(digest[i].toLong() and BYTE_MASK))
     }
     val base = BigInteger.valueOf(BASE91_TABLE.length.toLong())
     val reversed = StringBuilder()
@@ -50,133 +58,8 @@ fun guidFor(vararg values: String): String {
     return reversed.reverse().toString()
 }
 
-// --- A tiny ordered JSON model, dumped the way Python's
-// json.dumps dumps by default (", " and ": " separators,
-// ensure_ascii escaping) so the col row's models/decks strings
-// match genanki's byte-for-byte.
-
-sealed interface JVal
-
-data class JObj(
-    val entries: List<Pair<String, JVal>>,
-) : JVal
-
-data class JArr(
-    val items: List<JVal>,
-) : JVal
-
-data class JStr(
-    val value: String,
-) : JVal
-
-data class JNum(
-    val value: Long,
-) : JVal
-
-data class JBool(
-    val value: Boolean,
-) : JVal
-
-data object JNull : JVal
-
-fun dumpJson(value: JVal): String {
-    val out = StringBuilder()
-    writeJson(value, out)
-    return out.toString()
-}
-
-private fun writeJson(
-    value: JVal,
-    out: StringBuilder,
-) {
-    when (value) {
-        is JObj -> {
-            out.append('{')
-            value.entries.forEachIndexed { i, (key, v) ->
-                if (i > 0) out.append(", ")
-                writeJsonString(key, out)
-                out.append(": ")
-                writeJson(v, out)
-            }
-            out.append('}')
-        }
-
-        is JArr -> {
-            out.append('[')
-            value.items.forEachIndexed { i, v ->
-                if (i > 0) out.append(", ")
-                writeJson(v, out)
-            }
-            out.append(']')
-        }
-
-        is JStr -> {
-            writeJsonString(value.value, out)
-        }
-
-        is JNum -> {
-            out.append(value.value)
-        }
-
-        is JBool -> {
-            out.append(if (value.value) "true" else "false")
-        }
-
-        JNull -> {
-            out.append("null")
-        }
-    }
-}
-
-private fun writeJsonString(
-    s: String,
-    out: StringBuilder,
-) {
-    out.append('"')
-    for (ch in s) {
-        when {
-            ch == '"' -> {
-                out.append("\\\"")
-            }
-
-            ch == '\\' -> {
-                out.append("\\\\")
-            }
-
-            ch == '\n' -> {
-                out.append("\\n")
-            }
-
-            ch == '\r' -> {
-                out.append("\\r")
-            }
-
-            ch == '\t' -> {
-                out.append("\\t")
-            }
-
-            ch == '\b' -> {
-                out.append("\\b")
-            }
-
-            ch == '\u000C' -> {
-                out.append("\\f")
-            }
-
-            ch < ' ' || ch > '~' -> {
-                out.append("\\u%04x".format(ch.code))
-            }
-
-            else -> {
-                out.append(ch)
-            }
-        }
-    }
-    out.append('"')
-}
-
 // genanki's fixed collection schema (apkg_schema.py), verbatim.
-private val APKG_SCHEMA = """
+private const val APKG_SCHEMA = """
 CREATE TABLE col (
     id              integer primary key,
     crt             integer not null,
@@ -253,7 +136,7 @@ CREATE INDEX ix_notes_csum on notes (csum);
 // genanki's fixed col row (apkg_col.py), verbatim; the models
 // and decks columns start as '{}' and the placeholder deck, and
 // are replaced by the updates below, exactly as genanki does.
-private val APKG_COL = """
+private const val APKG_COL = """
 INSERT INTO col VALUES(
     null,
     1411124400,
@@ -361,146 +244,50 @@ INSERT INTO col VALUES(
 );
 """
 
-// The model/deck identities are arbitrary but permanent: changing
-// them would make Anki treat the package as new on re-import.
-const val MODEL_ID = 1473829057L
-const val DECK_ID = 2057711934L
-const val MODEL_NAME = "Wordle Card"
-const val DECK_NAME = "Wordle"
-
-// genanki's Model defaults (DEFAULT_LATEX_PRE / DEFAULT_LATEX_POST).
-private const val LATEX_PRE =
-    "\\documentclass[12pt]{article}\n" +
-        "\\special{papersize=3in,5in}\n" +
-        "\\usepackage[utf8]{inputenc}\n" +
-        "\\usepackage{amssymb,amsmath}\n" +
-        "\\pagestyle{empty}\n" +
-        "\\setlength{\\parindent}{0in}\n" +
-        "\\begin{document}\n"
-private const val LATEX_POST = "\\end{document}"
-
-private const val MODEL_CSS =
-    ".card { font-family: arial; font-size: 20px; text-align: center; " +
-        "color: black; background-color: white; }"
-
-private const val DECK_DESCRIPTION =
-    "Memorized parts of Frank's hard-mode Wordle system: the " +
-        "guess-2 mnemonic ladder, the after-RAISE chant " +
-        "(EARO - TILS - NUCY - HDPM - GBF - KWV - ZXQJ), the guess-2 table, chant drills on " +
-        "real boards, the doubled-consonant-before-Y rule, and the " +
-        "ending-pair scan over two-consonant, non-Y endings (ladder " +
-        "and drills), and placement drills for boards with three " +
-        "floating yellows."
-
-private fun modelJson(timestampSec: Long): JObj = JObj(
-    listOf(
-        "css" to JStr(MODEL_CSS),
-        "did" to JNum(DECK_ID),
-        "flds" to
-            JArr(
-                listOf("Front", "Back").mapIndexed { ord, name ->
-                    JObj(
-                        listOf(
-                            "name" to JStr(name),
-                            "ord" to JNum(ord.toLong()),
-                            "font" to JStr("Liberation Sans"),
-                            "media" to JArr(emptyList()),
-                            "rtl" to JBool(false),
-                            "size" to JNum(20),
-                            "sticky" to JBool(false),
-                        ),
-                    )
-                },
-            ),
-        "id" to JStr(MODEL_ID.toString()),
-        "latexPost" to JStr(LATEX_POST),
-        "latexPre" to JStr(LATEX_PRE),
-        "latexsvg" to JBool(false),
-        "mod" to JNum(timestampSec),
-        "name" to JStr(MODEL_NAME),
-        "req" to
-            JArr(
-                listOf(
-                    JArr(
-                        listOf(
-                            JNum(0),
-                            JStr("all"),
-                            JArr(listOf(JNum(0))),
-                        ),
-                    ),
-                ),
-            ),
-        "sortf" to JNum(0),
-        "tags" to JArr(emptyList()),
-        "tmpls" to
-            JArr(
-                listOf(
-                    JObj(
-                        listOf(
-                            "name" to JStr("Card 1"),
-                            "qfmt" to JStr("{{Front}}"),
-                            "afmt" to
-                                JStr("{{FrontSide}}<hr id=\"answer\">{{Back}}"),
-                            "ord" to JNum(0),
-                            "bafmt" to JStr(""),
-                            "bqfmt" to JStr(""),
-                            "bfont" to JStr(""),
-                            "bsize" to JNum(0),
-                            "did" to JNull,
-                        ),
-                    ),
-                ),
-            ),
-        "type" to JNum(0),
-        "usn" to JNum(-1),
-        "vers" to JArr(emptyList()),
-    ),
-)
-
-private fun defaultDeckJson(): JObj = JObj(
-    listOf(
-        "collapsed" to JBool(false),
-        "conf" to JNum(1),
-        "desc" to JStr(""),
-        "dyn" to JNum(0),
-        "extendNew" to JNum(10),
-        "extendRev" to JNum(50),
-        "id" to JNum(1),
-        "lrnToday" to JArr(listOf(JNum(0), JNum(0))),
-        "mod" to JNum(1425279151),
-        "name" to JStr("Default"),
-        "newToday" to JArr(listOf(JNum(0), JNum(0))),
-        "revToday" to JArr(listOf(JNum(0), JNum(0))),
-        "timeToday" to JArr(listOf(JNum(0), JNum(0))),
-        "usn" to JNum(0),
-    ),
-)
-
-private fun deckJson(): JObj = JObj(
-    listOf(
-        "collapsed" to JBool(false),
-        "conf" to JNum(1),
-        "desc" to JStr(DECK_DESCRIPTION),
-        "dyn" to JNum(0),
-        "extendNew" to JNum(0),
-        "extendRev" to JNum(50),
-        "id" to JNum(DECK_ID),
-        "lrnToday" to JArr(listOf(JNum(163), JNum(2))),
-        "mod" to JNum(1425278051),
-        "name" to JStr(DECK_NAME),
-        "newToday" to JArr(listOf(JNum(163), JNum(2))),
-        "revToday" to JArr(listOf(JNum(163), JNum(0))),
-        "timeToday" to JArr(listOf(JNum(163), JNum(23598))),
-        "usn" to JNum(-1),
-    ),
-)
-
 /** One note to write: its role (GUID seed), front and back HTML. */
 data class DeckNote(
     val role: String,
     val front: String,
     val back: String,
 )
+
+// Parameter positions in the notes INSERT, in the notes
+// table's column order (id, guid, mid, mod, usn, tags,
+// flds, sfld, csum, flags, data).
+private const val NOTE_PARAM_ID = 1
+private const val NOTE_PARAM_GUID = 2
+private const val NOTE_PARAM_MID = 3
+private const val NOTE_PARAM_MOD = 4
+private const val NOTE_PARAM_USN = 5
+private const val NOTE_PARAM_TAGS = 6
+private const val NOTE_PARAM_FLDS = 7
+private const val NOTE_PARAM_SFLD = 8
+private const val NOTE_PARAM_CSUM = 9
+private const val NOTE_PARAM_FLAGS = 10
+private const val NOTE_PARAM_DATA = 11
+
+// Parameter positions in the cards INSERT, in the cards
+// table's column order (id, nid, did, ord, mod, usn,
+// type, queue, due, ivl, factor, reps, lapses, left,
+// odue, odid, flags, data).
+private const val CARD_PARAM_ID = 1
+private const val CARD_PARAM_NID = 2
+private const val CARD_PARAM_DID = 3
+private const val CARD_PARAM_ORD = 4
+private const val CARD_PARAM_MOD = 5
+private const val CARD_PARAM_USN = 6
+private const val CARD_PARAM_TYPE = 7
+private const val CARD_PARAM_QUEUE = 8
+private const val CARD_PARAM_DUE = 9
+private const val CARD_PARAM_IVL = 10
+private const val CARD_PARAM_FACTOR = 11
+private const val CARD_PARAM_REPS = 12
+private const val CARD_PARAM_LAPSES = 13
+private const val CARD_PARAM_LEFT = 14
+private const val CARD_PARAM_ODUE = 15
+private const val CARD_PARAM_ODID = 16
+private const val CARD_PARAM_FLAGS = 17
+private const val CARD_PARAM_DATA = 18
 
 /** Write the notes as a genanki-identical .apkg at [outFile]. */
 fun writeApkg(
@@ -509,104 +296,149 @@ fun writeApkg(
 ) {
     val timestampMs = System.currentTimeMillis()
     val timestampSec = timestampMs / 1000
-    var nextId = timestampMs
 
     val dbFile = Files.createTempFile("wordle-deck", ".anki2")
     try {
         DriverManager
             .getConnection("jdbc:sqlite:${dbFile.toAbsolutePath()}")
             .use { conn ->
-                conn.createStatement().use { st ->
-                    // JDBC executes one statement per call (unlike
-                    // sqlite3's executescript), so run the schema's
-                    // statements one by one. The schema is pure DDL
-                    // with no semicolons inside literals.
-                    for (part in APKG_SCHEMA.split(";")) {
-                        if (part.isNotBlank()) st.execute(part)
-                    }
-                    st.execute(APKG_COL)
-                }
-                val decksJson =
-                    dumpJson(
-                        JObj(
-                            listOf(
-                                "1" to defaultDeckJson(),
-                                DECK_ID.toString() to deckJson(),
-                            ),
-                        ),
-                    )
-                val modelsJson =
-                    dumpJson(
-                        JObj(listOf(MODEL_ID.toString() to modelJson(timestampSec))),
-                    )
-                conn
-                    .prepareStatement("UPDATE col SET decks = ?")
-                    .use { ps ->
-                        ps.setString(1, decksJson)
-                        ps.executeUpdate()
-                    }
-                conn
-                    .prepareStatement("UPDATE col SET models = ?")
-                    .use { ps ->
-                        ps.setString(1, modelsJson)
-                        ps.executeUpdate()
-                    }
-                conn
-                    .prepareStatement(
-                        "INSERT INTO notes VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                    ).use { ps ->
-                        conn
-                            .prepareStatement(
-                                "INSERT INTO cards VALUES(?,?,?,?,?,?,?,?,?," +
-                                    "?,?,?,?,?,?,?,?,?)",
-                            ).use { cardPs ->
-                                for (note in notes) {
-                                    val noteId = nextId++
-                                    ps.setLong(1, noteId)
-                                    ps.setString(2, guidFor("wordle:${note.role}"))
-                                    ps.setLong(3, MODEL_ID)
-                                    ps.setLong(4, timestampSec)
-                                    ps.setLong(5, -1)
-                                    ps.setString(6, "  ")
-                                    ps.setString(7, note.front + "\u001F" + note.back)
-                                    ps.setString(8, note.front)
-                                    ps.setLong(9, 0)
-                                    ps.setLong(10, 0)
-                                    ps.setString(11, "")
-                                    ps.executeUpdate()
-
-                                    cardPs.setLong(1, nextId++)
-                                    cardPs.setLong(2, noteId)
-                                    cardPs.setLong(3, DECK_ID)
-                                    cardPs.setLong(4, 0)
-                                    cardPs.setLong(5, timestampSec)
-                                    cardPs.setLong(6, -1)
-                                    cardPs.setLong(7, 0)
-                                    cardPs.setLong(8, 0)
-                                    cardPs.setLong(9, 0)
-                                    cardPs.setLong(10, 0)
-                                    cardPs.setLong(11, 0)
-                                    cardPs.setLong(12, 0)
-                                    cardPs.setLong(13, 0)
-                                    cardPs.setLong(14, 0)
-                                    cardPs.setLong(15, 0)
-                                    cardPs.setLong(16, 0)
-                                    cardPs.setLong(17, 0)
-                                    cardPs.setString(18, "")
-                                    cardPs.executeUpdate()
-                                }
-                            }
-                    }
+                createCollectionSchema(conn)
+                updateColJson(conn, timestampSec)
+                insertNotesAndCards(conn, notes, timestampSec, timestampMs)
             }
-        ZipOutputStream(Files.newOutputStream(outFile)).use { zip ->
-            zip.putNextEntry(ZipEntry("collection.anki2"))
-            Files.copy(dbFile, zip)
-            zip.closeEntry()
-            zip.putNextEntry(ZipEntry("media"))
-            zip.write("{}".toByteArray(Charsets.UTF_8))
-            zip.closeEntry()
-        }
+        writeApkgZip(dbFile, outFile)
     } finally {
         Files.deleteIfExists(dbFile)
+    }
+}
+
+private fun createCollectionSchema(conn: Connection) {
+    conn.createStatement().use { st ->
+        // JDBC executes one statement per call (unlike
+        // sqlite3's executescript), so run the schema's
+        // statements one by one. The schema is pure DDL
+        // with no semicolons inside literals.
+        for (part in APKG_SCHEMA.split(";")) {
+            if (part.isNotBlank()) st.execute(part)
+        }
+        st.execute(APKG_COL)
+    }
+}
+
+private fun updateColJson(
+    conn: Connection,
+    timestampSec: Long,
+) {
+    val decksJson =
+        dumpJson(
+            JObj(
+                listOf(
+                    "1" to defaultDeckJson(),
+                    DECK_ID.toString() to deckJson(),
+                ),
+            ),
+        )
+    val modelsJson =
+        dumpJson(
+            JObj(listOf(MODEL_ID.toString() to modelJson(timestampSec))),
+        )
+    conn
+        .prepareStatement("UPDATE col SET decks = ?")
+        .use { ps ->
+            ps.setString(1, decksJson)
+            ps.executeUpdate()
+        }
+    conn
+        .prepareStatement("UPDATE col SET models = ?")
+        .use { ps ->
+            ps.setString(1, modelsJson)
+            ps.executeUpdate()
+        }
+}
+
+private fun insertNotesAndCards(
+    conn: Connection,
+    notes: List<DeckNote>,
+    timestampSec: Long,
+    firstId: Long,
+) {
+    var nextId = firstId
+    conn
+        .prepareStatement(
+            "INSERT INTO notes VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        ).use { ps ->
+            conn
+                .prepareStatement(
+                    "INSERT INTO cards VALUES(?,?,?,?,?,?,?,?,?," +
+                        "?,?,?,?,?,?,?,?,?)",
+                ).use { cardPs ->
+                    for (note in notes) {
+                        val noteId = nextId++
+                        val cardId = nextId++
+                        insertNote(ps, note, noteId, timestampSec)
+                        insertCard(cardPs, cardId, noteId, timestampSec)
+                    }
+                }
+        }
+}
+
+private fun insertNote(
+    ps: PreparedStatement,
+    note: DeckNote,
+    noteId: Long,
+    timestampSec: Long,
+) {
+    ps.setLong(NOTE_PARAM_ID, noteId)
+    ps.setString(NOTE_PARAM_GUID, guidFor("wordle:${note.role}"))
+    ps.setLong(NOTE_PARAM_MID, MODEL_ID)
+    ps.setLong(NOTE_PARAM_MOD, timestampSec)
+    ps.setLong(NOTE_PARAM_USN, -1)
+    ps.setString(NOTE_PARAM_TAGS, "  ")
+    ps.setString(NOTE_PARAM_FLDS, note.front + "\u001F" + note.back)
+    ps.setString(NOTE_PARAM_SFLD, note.front)
+    ps.setLong(NOTE_PARAM_CSUM, 0)
+    ps.setLong(NOTE_PARAM_FLAGS, 0)
+    ps.setString(NOTE_PARAM_DATA, "")
+    ps.executeUpdate()
+}
+
+private fun insertCard(
+    cardPs: PreparedStatement,
+    cardId: Long,
+    noteId: Long,
+    timestampSec: Long,
+) {
+    cardPs.setLong(CARD_PARAM_ID, cardId)
+    cardPs.setLong(CARD_PARAM_NID, noteId)
+    cardPs.setLong(CARD_PARAM_DID, DECK_ID)
+    cardPs.setLong(CARD_PARAM_ORD, 0)
+    cardPs.setLong(CARD_PARAM_MOD, timestampSec)
+    cardPs.setLong(CARD_PARAM_USN, -1)
+    cardPs.setLong(CARD_PARAM_TYPE, 0)
+    cardPs.setLong(CARD_PARAM_QUEUE, 0)
+    cardPs.setLong(CARD_PARAM_DUE, 0)
+    cardPs.setLong(CARD_PARAM_IVL, 0)
+    cardPs.setLong(CARD_PARAM_FACTOR, 0)
+    cardPs.setLong(CARD_PARAM_REPS, 0)
+    cardPs.setLong(CARD_PARAM_LAPSES, 0)
+    cardPs.setLong(CARD_PARAM_LEFT, 0)
+    cardPs.setLong(CARD_PARAM_ODUE, 0)
+    cardPs.setLong(CARD_PARAM_ODID, 0)
+    cardPs.setLong(CARD_PARAM_FLAGS, 0)
+    cardPs.setString(CARD_PARAM_DATA, "")
+    cardPs.executeUpdate()
+}
+
+private fun writeApkgZip(
+    dbFile: Path,
+    outFile: Path,
+) {
+    ZipOutputStream(Files.newOutputStream(outFile)).use { zip ->
+        zip.putNextEntry(ZipEntry("collection.anki2"))
+        Files.copy(dbFile, zip)
+        zip.closeEntry()
+        zip.putNextEntry(ZipEntry("media"))
+        zip.write("{}".toByteArray(Charsets.UTF_8))
+        zip.closeEntry()
     }
 }

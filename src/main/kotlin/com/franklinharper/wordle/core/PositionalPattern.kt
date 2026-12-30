@@ -7,7 +7,7 @@ value class PositionalPattern(
 ) {
     init {
         require(
-            value.length == 5 &&
+            value.length == WORD_LENGTH &&
                 value.all { it == '_' || it in 'a'..'z' },
         ) { "Pattern must be 5 chars of letters/_: '$value'" }
     }
@@ -37,7 +37,7 @@ fun matchPattern(
 fun positionalBigramCounts(words: List<Word>): Map<Pair<Int, String>, Int> {
     val counts = LinkedHashMap<Pair<Int, String>, Int>()
     for (word in words) {
-        for (i in 0..3) {
+        for (i in 0 until WORD_LENGTH - 1) {
             val key = i to word.value.substring(i, i + 2)
             counts[key] = (counts[key] ?: 0) + 1
         }

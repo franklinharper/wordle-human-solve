@@ -40,108 +40,119 @@ internal fun DeckBuild.pairWalk(
     fail("error: pair walk for head $head never sounds")
 }
 
+// One board per drilled head: (answer, line). The
+// pair scan is the live play on every board — the
+// builder re-derives it and fails if the scan's
+// first sounding pair does not carry the head.
+private val pairDrillBoards =
+    mapOf(
+        'e' to BoardCard("belie", "belie", listOf("raise", "imbue", "binge")),
+        'a' to BoardCard("baton", "baton", listOf("raise", "tangy")),
+        'r' to BoardCard("dryer", "dryer", listOf("raise", "deter")),
+        'o' to BoardCard("broth", "broth", listOf("raise", "court")),
+        't' to BoardCard("aorta", "aorta", listOf("raise", "adorn", "arrow")),
+        'i' to BoardCard("dying", "dying", listOf("raise", "glint", "owing")),
+        'l' to BoardCard("after", "after", listOf("raise", "arena")),
+        's' to BoardCard("quash", "quash", listOf("raise", "angst", "clash")),
+        'n' to BoardCard("aloha", "aloha", listOf("raise", "float")),
+        'u' to BoardCard("admit", "admit", listOf("raise", "attic")),
+        'c' to BoardCard("abate", "abate", listOf("raise", "atone")),
+        'y' to BoardCard("crypt", "crypt", listOf("raise", "court")),
+        'h' to
+            BoardCard(
+                "aloha",
+                "aloha",
+                listOf("raise", "float", "along", "aloud"),
+            ),
+        'd' to BoardCard("adore", "adore", listOf("raise", "argue")),
+        'p' to BoardCard("amble", "amble", listOf("raise", "atone", "algae")),
+        'm' to BoardCard("foamy", "foamy", listOf("raise", "float")),
+        'g' to
+            BoardCard(
+                "abate",
+                "abate",
+                listOf("raise", "atone", "acute"),
+            ),
+        'b' to BoardCard("abase", "abase", listOf("raise", "amuse")),
+        'f' to
+            BoardCard(
+                "cliff",
+                "cliff",
+                listOf("raise", "glint", "click", "climb"),
+            ),
+        'k' to BoardCard("knack", "knack", listOf("raise", "float", "aback")),
+        'w' to BoardCard("await", "await", listOf("raise", "attic", "audit")),
+        'v' to
+            BoardCard(
+                "gravy",
+                "gravy",
+                listOf("raise", "adorn", "tract", "graph"),
+            ),
+    )
+
 internal fun DeckBuild.buildPairDrills() {
-    // One board per drilled head: (answer, line). The
-    // pair scan is the live play on every board — the
-    // builder re-derives it and fails if the scan's
-    // first sounding pair does not carry the head.
-    val cards =
-        mapOf(
-            'e' to BoardCard("belie", "belie", listOf("raise", "imbue", "binge")),
-            'a' to BoardCard("baton", "baton", listOf("raise", "tangy")),
-            'r' to BoardCard("dryer", "dryer", listOf("raise", "deter")),
-            'o' to BoardCard("broth", "broth", listOf("raise", "court")),
-            't' to BoardCard("aorta", "aorta", listOf("raise", "adorn", "arrow")),
-            'i' to BoardCard("dying", "dying", listOf("raise", "glint", "owing")),
-            'l' to BoardCard("after", "after", listOf("raise", "arena")),
-            's' to BoardCard("quash", "quash", listOf("raise", "angst", "clash")),
-            'n' to BoardCard("aloha", "aloha", listOf("raise", "float")),
-            'u' to BoardCard("admit", "admit", listOf("raise", "attic")),
-            'c' to BoardCard("abate", "abate", listOf("raise", "atone")),
-            'y' to BoardCard("crypt", "crypt", listOf("raise", "court")),
-            'h' to
-                BoardCard(
-                    "aloha",
-                    "aloha",
-                    listOf("raise", "float", "along", "aloud"),
-                ),
-            'd' to BoardCard("adore", "adore", listOf("raise", "argue")),
-            'p' to BoardCard("amble", "amble", listOf("raise", "atone", "algae")),
-            'm' to BoardCard("foamy", "foamy", listOf("raise", "float")),
-            'g' to
-                BoardCard(
-                    "abate",
-                    "abate",
-                    listOf("raise", "atone", "acute"),
-                ),
-            'b' to BoardCard("abase", "abase", listOf("raise", "amuse")),
-            'f' to
-                BoardCard(
-                    "cliff",
-                    "cliff",
-                    listOf("raise", "glint", "click", "climb"),
-                ),
-            'k' to BoardCard("knack", "knack", listOf("raise", "float", "aback")),
-            'w' to BoardCard("await", "await", listOf("raise", "attic", "audit")),
-            'v' to
-                BoardCard(
-                    "gravy",
-                    "gravy",
-                    listOf("raise", "adorn", "tract", "graph"),
-                ),
-        )
-    if (cards.keys != drilledHeads().toSet()) {
+    if (pairDrillBoards.keys != drilledHeads().toSet()) {
         fail(
-            "error: pair drill boards cover ${cards.keys.sorted()}, " +
+            "error: pair drill boards cover ${pairDrillBoards.keys.sorted()}, " +
                 "expected the drilled heads ${drilledHeads().sorted()}",
         )
     }
     for (head in drilledHeads()) {
-        val card = cards.getValue(head)
-        val role = "pairdrill:$head"
-        val state = stateOf(card)
-        if (unknownCount(state) != 2) {
-            fail("error: $role: not a Step 4 board")
-        }
-        val fits = poolFits(state)
-        val seating =
-            primarySeating(state, card.line, fits)
-                ?: fail("error: $role: no seating admits a completion")
-        val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
-        if (outcome.escaped || outcome.via != Step4Via.PAIR_SCAN ||
-            outcome.pair!!.first() != head
-        ) {
-            fail(
-                "error: $role: the pair scan does not surface " +
-                    "head $head first (via=${outcome.via}, " +
-                    "pair=${outcome.pair})",
-            )
-        }
-        val fixed = state.greens + seating
-        val open = (0..4).filter { it !in fixed }
-        val window = open[0] to open[1]
-        val seated =
-            fits.filter { w ->
-                seating.all { (s, ch) -> w[s] == ch }
-            }
-        val walk = pairWalk(state, seated, window, head)
-        add(
-            role,
-            boardFront(
-                card.answer,
-                card.line,
-                "Run the pair scan &mdash; what does it play?",
-            ),
-            wrap(
-                bodyDiv(
-                    "Frame ${outcome.frame} &mdash; pair scan at " +
-                        "slots ${window.first + 1}&ndash;${window.second + 1}",
-                ) +
-                    bodyDiv("Head ${head.uppercase()}: $walk") +
-                    bodyDiv("<b>${outcome.word!!.uppercase()}</b>"),
-            ),
+        addPairDrillCard(head, pairDrillBoards.getValue(head))
+    }
+}
+
+private fun DeckBuild.addPairDrillCard(
+    head: Char,
+    card: BoardCard,
+) {
+    val role = "pairdrill:$head"
+    val state = stateOf(card)
+    if (unknownCount(state) != 2) {
+        fail("error: $role: not a Step 4 board")
+    }
+    val fits = poolFits(state)
+    val seating =
+        primarySeating(state, card.line, fits)
+            ?: fail("error: $role: no seating admits a completion")
+    val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
+    val pair = outcome.pair
+    val surfacesHeadFirst =
+        !outcome.escaped && outcome.via == Step4Via.PAIR_SCAN && pair != null && pair.first() == head
+    if (!surfacesHeadFirst) {
+        fail(
+            "error: $role: the pair scan does not surface " +
+                "head $head first (via=${outcome.via}, " +
+                "pair=${outcome.pair})",
         )
     }
+    val word =
+        outcome.word
+            ?: fail("error: $role: pair scan outcome carries no word")
+    val fixed = state.greens + seating
+    val open = (0..4).filter { it !in fixed }
+    val window = open[0] to open[1]
+    val seated =
+        fits.filter { w ->
+            seating.all { (s, ch) -> w[s] == ch }
+        }
+    val walk = pairWalk(state, seated, window, head)
+    add(
+        role,
+        boardFront(
+            card.answer,
+            card.line,
+            "Run the pair scan &mdash; what does it play?",
+        ),
+        wrap(
+            bodyDiv(
+                "Frame ${outcome.frame} &mdash; pair scan at " +
+                    "slots ${window.first + 1}&ndash;${window.second + 1}",
+            ) +
+                bodyDiv("Head ${head.uppercase()}: $walk") +
+                bodyDiv("<b>${word.uppercase()}</b>"),
+        ),
+    )
 }
 
 internal fun DeckBuild.buildMiddleDoubles() {
@@ -152,38 +163,7 @@ internal fun DeckBuild.buildMiddleDoubles() {
             BoardCard("brood", "brood", listOf("raise", "court", "droll")),
         )
     for (card in positives) {
-        val role = "middle:${card.suffix}"
-        val state = stateOf(card)
-        if (unknownCount(state) != 2) {
-            fail("error: $role: not a Step 4 board")
-        }
-        val fits = poolFits(state)
-        val seating =
-            primarySeating(state, card.line, fits)
-                ?: fail("error: $role: no seating admits a completion")
-        val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
-        if (outcome.escaped || outcome.via != Step4Via.MIDDLE_DOUBLE) {
-            fail(
-                "error: $role: the middle double is not the " +
-                    "play (via=${outcome.via})",
-            )
-        }
-        add(
-            role,
-            boardFront(
-                card.answer,
-                card.line,
-                "What's the play?",
-            ),
-            wrap(
-                bodyDiv("<b>${outcome.word!!.uppercase()}</b>") +
-                    promptDiv(
-                        "Middle doubles first: E or O pinned at " +
-                            "one slot of a middle pair, the other " +
-                            "slot open &mdash; try the double.",
-                    ),
-            ),
-        )
+        addMiddleDoublePositive(card)
     }
     // Negatives: E or O pinned at slot 1 or slot 5 —
     // pairs 1–2 and 4–5 are not middle pairs, so no
@@ -194,50 +174,92 @@ internal fun DeckBuild.buildMiddleDoubles() {
             BoardCard("abode", "abode", listOf("raise", "atone")),
         )
     for (card in negatives) {
-        val role = "middle:${card.suffix}"
-        val state = stateOf(card)
-        if (unknownCount(state) != 2) {
-            fail("error: $role: not a Step 4 board")
-        }
-        val fits = poolFits(state)
-        val seating =
-            primarySeating(state, card.line, fits)
-                ?: fail("error: $role: no seating admits a completion")
-        val frame = frameOf(state, seating)
-        val shape =
-            (frame[0] in "EO" && frame[1] == '_') ||
-                (frame[4] in "EO" && frame[3] == '_')
-        if (!shape) {
-            fail("error: $role: frame $frame is not the negative shape")
-        }
-        val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
-        if (outcome.escaped || outcome.via == Step4Via.MIDDLE_DOUBLE ||
-            outcome.word == null
-        ) {
-            fail(
-                "error: $role: expected a scan play, got " +
-                    "via=${outcome.via}",
-            )
-        }
-        val letter = if (frame[0] in "EO") frame[0] else frame[4]
-        val slot = if (frame[0] in "EO") 1 else 5
-        add(
-            role,
-            boardFront(
-                card.answer,
-                card.line,
-                "What's the play?",
-            ),
-            wrap(
-                bodyDiv("<b>${outcome.word.uppercase()}</b>") +
-                    promptDiv(
-                        "$letter is pinned at slot $slot &mdash; " +
-                            "not a middle pair, so no double is " +
-                            "tried. The scans decide.",
-                    ),
-            ),
+        addMiddleDoubleNegative(card)
+    }
+}
+
+private fun DeckBuild.addMiddleDoublePositive(card: BoardCard) {
+    val role = "middle:${card.suffix}"
+    val state = stateOf(card)
+    if (unknownCount(state) != 2) {
+        fail("error: $role: not a Step 4 board")
+    }
+    val fits = poolFits(state)
+    val seating =
+        primarySeating(state, card.line, fits)
+            ?: fail("error: $role: no seating admits a completion")
+    val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
+    if (outcome.escaped || outcome.via != Step4Via.MIDDLE_DOUBLE) {
+        fail(
+            "error: $role: the middle double is not the " +
+                "play (via=${outcome.via})",
         )
     }
+    val word =
+        outcome.word
+            ?: fail("error: $role: middle double outcome carries no word")
+    add(
+        role,
+        boardFront(
+            card.answer,
+            card.line,
+            "What's the play?",
+        ),
+        wrap(
+            bodyDiv("<b>${word.uppercase()}</b>") +
+                promptDiv(
+                    "Middle doubles first: E or O pinned at " +
+                        "one slot of a middle pair, the other " +
+                        "slot open &mdash; try the double.",
+                ),
+        ),
+    )
+}
+
+private fun DeckBuild.addMiddleDoubleNegative(card: BoardCard) {
+    val role = "middle:${card.suffix}"
+    val state = stateOf(card)
+    if (unknownCount(state) != 2) {
+        fail("error: $role: not a Step 4 board")
+    }
+    val fits = poolFits(state)
+    val seating =
+        primarySeating(state, card.line, fits)
+            ?: fail("error: $role: no seating admits a completion")
+    val frame = frameOf(state, seating)
+    val shape =
+        (frame[0] in "EO" && frame[1] == '_') ||
+            (frame[4] in "EO" && frame[3] == '_')
+    if (!shape) {
+        fail("error: $role: frame $frame is not the negative shape")
+    }
+    val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
+    if (outcome.escaped || outcome.via == Step4Via.MIDDLE_DOUBLE ||
+        outcome.word == null
+    ) {
+        fail(
+            "error: $role: expected a scan play, got " +
+                "via=${outcome.via}",
+        )
+    }
+    val letter = if (frame[0] in "EO") frame[0] else frame[4]
+    val slot = if (frame[0] in "EO") 1 else 5
+    add(
+        role,
+        boardFront(
+            card.answer,
+            card.line,
+            "What's the play?",
+        ),
+        wrap(
+            bodyDiv("<b>${outcome.word.uppercase()}</b>") +
+                promptDiv(
+                    "$letter is pinned at slot $slot &mdash; " +
+                        "not a middle pair, so no double is " +
+                        "tried. The scans decide.",
+                ),
+        ),
+    )
 }
 
 internal fun DeckBuild.buildOneGap() {
@@ -251,52 +273,7 @@ internal fun DeckBuild.buildOneGap() {
             BoardCard("about", "about", listOf("raise", "float")),
         )
     for (card in step4Cards) {
-        val role = "onegap:${card.suffix}"
-        val state = stateOf(card)
-        if (unknownCount(state) != 2) {
-            fail("error: $role: not a Step 4 board")
-        }
-        val fits = poolFits(state)
-        val seating =
-            primarySeating(state, card.line, fits)
-                ?: fail("error: $role: no seating admits a completion")
-        val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
-        if (outcome.escaped || outcome.via != Step4Via.ONE_GAP) {
-            fail(
-                "error: $role: the one-gap scan is not the " +
-                    "play (via=${outcome.via})",
-            )
-        }
-        val fixed = state.greens + seating
-        val gap = (0..4).first { it !in fixed }
-        val seated =
-            fits.filter { w ->
-                seating.all { (s, ch) -> w[s] == ch }
-            }
-        val tried = mutableListOf<String>()
-        for (ch in chantSkippingDead(state.absent)) {
-            val lower = ch.lowercaseChar()
-            if (seated.any { it[gap] == lower }) {
-                tried += "$ch→"
-                break
-            }
-            tried += "$ch✗"
-        }
-        add(
-            role,
-            boardFront(
-                card.answer,
-                card.line,
-                "Run the one-gap scan &mdash; what does it play?",
-            ),
-            wrap(
-                bodyDiv(
-                    "Frame ${outcome.frame} &mdash; one-gap scan " +
-                        "at slot ${gap + 1}: ${tried.joinToString(" ")}",
-                ) +
-                    bodyDiv("<b>${outcome.word!!.uppercase()}</b>"),
-            ),
-        )
+        addOneGapStep4Card(card)
     }
     // Single open slot: the scan as a recognition
     // procedure — slot the whole chant through the gap;
@@ -314,61 +291,120 @@ internal fun DeckBuild.buildOneGap() {
             BoardCard("botch", "botch", listOf("raise", "cloth")) to true,
         )
     for ((card, isDouble) in singleCards) {
-        val role = "onegap:${card.suffix}"
-        val state = stateOf(card)
-        if (unknownCount(state) > 1) {
-            fail("error: $role: not a single-gap board")
-        }
-        val fits = poolFits(state)
-        if (fits.size < 2) {
-            fail("error: $role: fewer than two fits")
-        }
-        val seating =
-            primarySeating(state, card.line, fits)
-                ?: fail("error: $role: no seating admits a completion")
-        val fixed = state.greens + seating
-        val open = (0..4).filter { it !in fixed }
-        if (open.size != 1) {
-            fail("error: $role: ${open.size} open slots, expected 1")
-        }
-        val gap = open.single()
-        val frame = frameOf(state, seating)
-        val gapIsDouble =
-            card.answer[gap] in
-                frame.filter { it != '_' }.lowercase()
-        if (gapIsDouble != isDouble) {
-            fail(
-                "error: $role: gap-double is $gapIsDouble, " +
-                    "card expects $isDouble",
-            )
-        }
-        val sounding =
-            chantSkippingDead(state.absent)
-                .filter { ch -> fits.any { it[gap] == ch.lowercaseChar() } }
-        val note =
-            if (isDouble) {
-                "The gap's letter ${card.answer[gap].uppercase()} is " +
-                    "already on the board &mdash; the scan never " +
-                    "skips a letter for that, only for being dead."
-            } else {
-                "Slot the whole chant through the gap, " +
-                    "skipping only dead letters."
-            }
-        add(
-            role,
-            boardFront(
-                card.answer,
-                card.line,
-                "One gap at slot ${gap + 1} &mdash; which letters sound there?",
-            ),
-            wrap(
-                bodyDiv(
-                    "Frame $frame &mdash; sounding: " +
-                        sounding.toList().joinToString(", "),
-                ) +
-                    bodyDiv("<b>${card.answer.uppercase()}</b>") +
-                    promptDiv(note),
-            ),
+        addOneGapSingleCard(card, isDouble)
+    }
+}
+
+private fun DeckBuild.addOneGapStep4Card(card: BoardCard) {
+    val role = "onegap:${card.suffix}"
+    val state = stateOf(card)
+    if (unknownCount(state) != 2) {
+        fail("error: $role: not a Step 4 board")
+    }
+    val fits = poolFits(state)
+    val seating =
+        primarySeating(state, card.line, fits)
+            ?: fail("error: $role: no seating admits a completion")
+    val outcome = evaluateStep4(state, seating, fits, allGuesses, chant)
+    if (outcome.escaped || outcome.via != Step4Via.ONE_GAP) {
+        fail(
+            "error: $role: the one-gap scan is not the " +
+                "play (via=${outcome.via})",
         )
     }
+    val word =
+        outcome.word
+            ?: fail("error: $role: one-gap outcome carries no word")
+    val fixed = state.greens + seating
+    val gap = (0..4).first { it !in fixed }
+    val seated =
+        fits.filter { w ->
+            seating.all { (s, ch) -> w[s] == ch }
+        }
+    val tried = mutableListOf<String>()
+    for (ch in chantSkippingDead(state.absent)) {
+        val lower = ch.lowercaseChar()
+        if (seated.any { it[gap] == lower }) {
+            tried += "$ch→"
+            break
+        }
+        tried += "$ch✗"
+    }
+    add(
+        role,
+        boardFront(
+            card.answer,
+            card.line,
+            "Run the one-gap scan &mdash; what does it play?",
+        ),
+        wrap(
+            bodyDiv(
+                "Frame ${outcome.frame} &mdash; one-gap scan " +
+                    "at slot ${gap + 1}: ${tried.joinToString(" ")}",
+            ) +
+                bodyDiv("<b>${word.uppercase()}</b>"),
+        ),
+    )
+}
+
+private fun DeckBuild.addOneGapSingleCard(
+    card: BoardCard,
+    isDouble: Boolean,
+) {
+    val role = "onegap:${card.suffix}"
+    val state = stateOf(card)
+    if (unknownCount(state) > 1) {
+        fail("error: $role: not a single-gap board")
+    }
+    val fits = poolFits(state)
+    if (fits.size < 2) {
+        fail("error: $role: fewer than two fits")
+    }
+    val seating =
+        primarySeating(state, card.line, fits)
+            ?: fail("error: $role: no seating admits a completion")
+    val fixed = state.greens + seating
+    val open = (0..4).filter { it !in fixed }
+    if (open.size != 1) {
+        fail("error: $role: ${open.size} open slots, expected 1")
+    }
+    val gap = open.single()
+    val frame = frameOf(state, seating)
+    val gapIsDouble =
+        card.answer[gap] in
+            frame.filter { it != '_' }.lowercase()
+    if (gapIsDouble != isDouble) {
+        fail(
+            "error: $role: gap-double is $gapIsDouble, " +
+                "card expects $isDouble",
+        )
+    }
+    val sounding =
+        chantSkippingDead(state.absent)
+            .filter { ch -> fits.any { it[gap] == ch.lowercaseChar() } }
+    val note =
+        if (isDouble) {
+            "The gap's letter ${card.answer[gap].uppercase()} is " +
+                "already on the board &mdash; the scan never " +
+                "skips a letter for that, only for being dead."
+        } else {
+            "Slot the whole chant through the gap, " +
+                "skipping only dead letters."
+        }
+    add(
+        role,
+        boardFront(
+            card.answer,
+            card.line,
+            "One gap at slot ${gap + 1} &mdash; which letters sound there?",
+        ),
+        wrap(
+            bodyDiv(
+                "Frame $frame &mdash; sounding: " +
+                    sounding.toList().joinToString(", "),
+            ) +
+                bodyDiv("<b>${card.answer.uppercase()}</b>") +
+                promptDiv(note),
+        ),
+    )
 }

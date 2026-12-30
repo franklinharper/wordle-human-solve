@@ -10,9 +10,17 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 
+// How many added or removed guess words the summary names
+// before trailing off with "...".
+private const val MAX_LISTED_GUESS_CHANGES = 10
+
+// How many newly observed answers the summary names.
+private const val MAX_LISTED_NEW_ANSWERS = 20
+
 /** Refresh the word lists from the NYT (fetch_wordle_words.py's CLI). */
 class FetchCommand : SuspendingCliktCommand(name = "fetch") {
-    override fun help(context: Context): String = "Re-download the valid-guess list and forward-collect daily solutions."
+    override fun help(context: Context): String = "Re-download the valid-guess list and " +
+        "forward-collect daily solutions."
 
     override suspend fun run() {
         val repoRoot = RepoRoot.resolve()
@@ -36,28 +44,38 @@ class FetchCommand : SuspendingCliktCommand(name = "fetch") {
         val g = summary.guesses
         val a = summary.answers
         println(
-            "  valid guesses: %,d words (+%d added, -%d removed)".format(Locale.US, g.count, g.added.size, g.removed.size),
+            "  valid guesses: %,d words (+%d added, -%d removed)".format(
+                Locale.US,
+                g.count,
+                g.added.size,
+                g.removed.size,
+            ),
         )
         if (g.added.isNotEmpty()) {
             println(
-                "    added: ${g.added.take(10).joinToString(", ")}" +
-                    if (g.added.size > 10) "..." else "",
+                "    added: ${g.added.take(MAX_LISTED_GUESS_CHANGES).joinToString(", ")}" +
+                    if (g.added.size > MAX_LISTED_GUESS_CHANGES) "..." else "",
             )
         }
         if (g.removed.isNotEmpty()) {
             println(
-                "    removed: ${g.removed.take(10).joinToString(", ")}" +
-                    if (g.removed.size > 10) "..." else "",
+                "    removed: ${g.removed.take(MAX_LISTED_GUESS_CHANGES).joinToString(", ")}" +
+                    if (g.removed.size > MAX_LISTED_GUESS_CHANGES) "..." else "",
             )
         }
         println(
-            "  valid answers: %,d words (+%d newly observed, %d days checked)".format(Locale.US, a.count, a.added.size, a.checked),
+            "  valid answers: %,d words (+%d newly observed, %d days checked)".format(
+                Locale.US,
+                a.count,
+                a.added.size,
+                a.checked,
+            ),
         )
-        for ((word, date) in a.added.take(20)) {
+        for ((word, date) in a.added.take(MAX_LISTED_NEW_ANSWERS)) {
             println("    + $word (first seen $date)")
         }
-        if (a.added.size > 20) {
-            println("    ... and ${a.added.size - 20} more")
+        if (a.added.size > MAX_LISTED_NEW_ANSWERS) {
+            println("    ... and ${a.added.size - MAX_LISTED_NEW_ANSWERS} more")
         }
 
         if (!summary.changed) {

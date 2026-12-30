@@ -29,6 +29,11 @@ private const val MAX_PREFIX_FIT_WORDS = 40
  *  per-prefix analysis. */
 private const val MAX_PREFIX_CENSUS_FITS = 1_000
 
+/** The whole board's fits print as a word list only up
+ *  to this many; past it the count alone prints, so a
+ *  loose board cannot flood the report. */
+private const val MAX_SHOWN_BOARD_FITS = 12
+
 /**
  * Board reader: classifies every tile of a board
  * screenshot by pixel sampling and runs the consistency
@@ -76,6 +81,19 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
                     "board rows",
             )
         }
+        printRows(guesses, rows)
+        printConsistency(guesses, rows, lists.guesses)
+        if (prefixes) {
+            printPrefixes(guesses, rows, lists.guesses)
+        }
+    }
+
+    /** Every board row: its guess, each tile's color
+     *  named per letter, and the row's digit pattern. */
+    private fun printRows(
+        guesses: List<Word>,
+        rows: List<List<Tile>>,
+    ) {
         for ((i, guess) in guesses.withIndex()) {
             val cells =
                 guess.value.mapIndexed { j, ch ->
@@ -97,7 +115,16 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
             )
         }
         println()
-        val fits = boardFits(guesses, rows, lists.guesses)
+    }
+
+    /** The consistency tripwire: the words fitting every
+     *  row, or the warning that the read is wrong. */
+    private fun printConsistency(
+        guesses: List<Word>,
+        rows: List<List<Tile>>,
+        guessList: List<Word>,
+    ) {
+        val fits = boardFits(guesses, rows, guessList)
         if (fits.isEmpty()) {
             println(
                 "INCONSISTENT: no word on the guess list " +
@@ -105,15 +132,12 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
                     "somewhere; do not analyze it.",
             )
         } else {
-            // 12: cap the printed fits so a loose board
-            // cannot flood the report; the total still
-            // prints below.
             val shown =
-                fits.take(12).joinToString(", ") {
+                fits.take(MAX_SHOWN_BOARD_FITS).joinToString(", ") {
                     it.value.uppercase()
                 }
             val more =
-                if (fits.size > 12) {
+                if (fits.size > MAX_SHOWN_BOARD_FITS) {
                     " … (${fits.size} total)"
                 } else {
                     ""
@@ -129,48 +153,65 @@ class BoardCommand : SuspendingCliktCommand(name = "board") {
                 )
             }
         }
-        if (prefixes) {
-            println()
-            println("Prefix states (rows above only):")
-            for (i in guesses.indices) {
-                val state = prefixState(guesses, rows, i)
-                printState(
-                    "Before guess ${i + 1} " +
-                        "(${guesses[i].value.uppercase()}):",
-                    state,
-                )
-                printFits(
-                    boardFits(
-                        guesses.take(i),
-                        rows.take(i),
-                        lists.guesses,
-                    ),
-                )
-                val seen =
-                    guesses
-                        .take(i)
-                        .flatMap { it.value.toSet() }
-                        .toSet()
-                val fresh =
-                    (guesses[i].value.toSet() - seen)
-                        .sorted()
-                println(
-                    "  Fresh letters tested: " +
-                        if (fresh.isEmpty()) {
-                            "none"
-                        } else {
-                            fresh.joinToString(", ") {
-                                it.uppercase()
-                            }
-                        },
-                )
-            }
+    }
+
+    /** The --prefixes sheet: each guess's state built
+     *  from the rows above it alone, then the final
+     *  state after every row. */
+    private fun printPrefixes(
+        guesses: List<Word>,
+        rows: List<List<Tile>>,
+        guessList: List<Word>,
+    ) {
+        println()
+        println("Prefix states (rows above only):")
+        for (i in guesses.indices) {
+            val state = prefixState(guesses, rows, i)
             printState(
-                "After guess ${guesses.size}:",
-                prefixState(guesses, rows, guesses.size),
+                "Before guess ${i + 1} " +
+                    "(${guesses[i].value.uppercase()}):",
+                state,
             )
-            printFits(boardFits(guesses, rows, lists.guesses))
+            printFits(
+                boardFits(
+                    guesses.take(i),
+                    rows.take(i),
+                    guessList,
+                ),
+            )
+            printFreshLetters(guesses, i)
         }
+        printState(
+            "After guess ${guesses.size}:",
+            prefixState(guesses, rows, guesses.size),
+        )
+        printFits(boardFits(guesses, rows, guessList))
+    }
+
+    /** The letters guess [i] tests that no earlier guess
+     *  on the board tested. */
+    private fun printFreshLetters(
+        guesses: List<Word>,
+        i: Int,
+    ) {
+        val seen =
+            guesses
+                .take(i)
+                .flatMap { it.value.toSet() }
+                .toSet()
+        val fresh =
+            (guesses[i].value.toSet() - seen)
+                .sorted()
+        println(
+            "  Fresh letters tested: " +
+                if (fresh.isEmpty()) {
+                    "none"
+                } else {
+                    fresh.joinToString(", ") {
+                        it.uppercase()
+                    }
+                },
+        )
     }
 
     /**

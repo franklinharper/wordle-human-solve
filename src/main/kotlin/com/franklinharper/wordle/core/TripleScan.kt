@@ -22,6 +22,11 @@ package com.franklinharper.wordle.core
  * simulator's miss traces silently disappeared).
  */
 
+// The two whole windows the Step 3 scan can enter:
+// slots 1–3 and slots 3–5 (0-based).
+private val OPENING_WINDOW = (0..2).toList()
+private val ENDING_WINDOW = (2..LAST_SLOT).toList()
+
 /** The candidates that respect a seating. */
 fun seatedFits(
     candidates: List<String>,
@@ -78,18 +83,22 @@ fun tripleScanWindow(
                 window.indices.all { i -> w[window[i]] == triple[i] }
             }
         if (hits.isNotEmpty()) {
+            // hits was just checked non-empty, so a
+            // surface-first word always exists.
             val word =
-                hits.minWithOrNull { a, b ->
-                    var result = 0
-                    for (slot in openSlots) {
-                        result =
-                            chantRank
-                                .getValue(a[slot])
-                                .compareTo(chantRank.getValue(b[slot]))
-                        if (result != 0) break
-                    }
-                    result
-                }!!
+                requireNotNull(
+                    hits.minWithOrNull { a, b ->
+                        var result = 0
+                        for (slot in openSlots) {
+                            result =
+                                chantRank
+                                    .getValue(a[slot])
+                                    .compareTo(chantRank.getValue(b[slot]))
+                            if (result != 0) break
+                        }
+                        result
+                    },
+                ) { "triple scan: no word chosen from a non-empty hit list" }
             return WindowScan(
                 TripleScanHit(window, triple, word),
                 WindowTried(window, tried),
@@ -128,8 +137,8 @@ fun step3TripleScan(
     val seated = seatedFits(candidates, seating)
     val tried = mutableListOf<WindowTried>()
     for ((window, triples) in listOf(
-        listOf(0, 1, 2) to openings,
-        listOf(2, 3, 4) to endings,
+        OPENING_WINDOW to openings,
+        ENDING_WINDOW to endings,
     )) {
         if (!window.all { it in openSlots }) continue
         val scan =

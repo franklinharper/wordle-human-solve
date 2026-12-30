@@ -1,5 +1,6 @@
 package com.franklinharper.wordle.fetch
 
+import com.franklinharper.wordle.core.WORD_LENGTH
 import com.franklinharper.wordle.log
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
@@ -9,20 +10,20 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
-import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 
 /**
  * Fetch the Wordle word lists from the NYT (port of
@@ -41,7 +42,7 @@ import java.time.format.DateTimeFormatter
  * WORDLE_SOLUTION_URL (with {date}), WORDLE_BACKFILL_START.
  */
 
-private val wordleUrl: String =
+internal val wordleUrl: String =
     System.getenv("WORDLE_URL")
         ?: "https://www.nytimes.com/games/wordle/index.html"
 private val solutionUrlTemplate: String =
@@ -56,8 +57,10 @@ private const val REQUEST_TIMEOUT_MS = 20_000L
 private const val POLITE_DELAY_MS = 200L
 private val LA_TZ: ZoneId = ZoneId.of("America/Los_Angeles")
 
-// Sanity floor for the guess list.
-private const val MIN_GUESSES = 10_000
+// HTTP status codes the fetch checks against.
+internal const val HTTP_OK = 200
+private const val HTTP_NOT_FOUND = 404
+
 private const val USER_AGENT =
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -70,7 +73,8 @@ const val META_FILE = "wordlists.meta.json"
 /** A refresh failure, with a one-line remediation hint. */
 sealed class WordleRefreshError(
     message: String,
-) : Exception(message) {
+    cause: Throwable? = null,
+) : Exception(message, cause) {
     open fun label(): String = "refresh failure"
 
     open val hint: String =
@@ -79,7 +83,8 @@ sealed class WordleRefreshError(
 
 class NetworkError(
     message: String,
-) : WordleRefreshError(message) {
+    cause: Throwable? = null,
+) : WordleRefreshError(message, cause) {
     override fun label(): String = "network failure"
 
     override val hint: String =
@@ -129,7 +134,7 @@ data class RefreshSummary(
     val changed: Boolean,
 )
 
-private fun newClient(): HttpClient = HttpClient(CIO) {
+internal fun newClient(): HttpClient = HttpClient(CIO) {
     install(HttpTimeout) {
         requestTimeoutMillis = REQUEST_TIMEOUT_MS
         connectTimeoutMillis = REQUEST_TIMEOUT_MS
@@ -141,10 +146,10 @@ private fun newClient(): HttpClient = HttpClient(CIO) {
  * GET [url] for [what]. Transport problems are logged with
  * their type and message, then wrapped in [NetworkError];
  * anything unexpected propagates. The one fetch wrapper —
- * every GET in this file goes through it, so the log format
+ * every GET in this package goes through it, so the log format
  * cannot drift between call sites (review F1, 2026-11-15).
  */
-private suspend fun fetchOrThrow(
+internal suspend fun fetchOrThrow(
     client: HttpClient,
     url: String,
     what: String,
@@ -157,7 +162,7 @@ private suspend fun fetchOrThrow(
         "  (fetch of $what failed: " +
             "${e::class.simpleName}: ${e.message})",
     )
-    throw NetworkError("could not fetch $what: ${e.message}")
+    throw NetworkError("could not fetch $what: ${e.message}", e)
 }
 
 private data class Solution(
@@ -172,8 +177,8 @@ private suspend fun fetchSolution(
 ): Solution? {
     val url = solutionUrlTemplate.replace("{date}", dateIso)
     val resp = fetchOrThrow(client, url, "solution for $dateIso")
-    if (resp.status.value == 404) return null
-    if (resp.status.value != 200) {
+    if (resp.status.value == HTTP_NOT_FOUND) return null
+    if (resp.status.value != HTTP_OK) {
         throw NetworkError("solution endpoint returned HTTP ${resp.status.value} for $dateIso")
     }
     val data = Json.parseToJsonElement(resp.bodyAsText()).jsonObject
@@ -181,212 +186,6 @@ private suspend fun fetchSolution(
         data["solution"]?.jsonPrimitive?.content,
         data["days_since_launch"]?.jsonPrimitive?.content?.toIntOrNull(),
     )
-}
-
-private val scriptSrcRegex =
-    Regex("""<script[^>]*\bsrc\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
-
-private val wordArrayRegex =
-    Regex("""\[("(?:[a-z]{5})",?\s*){20,}]""")
-private val quotedWordRegex = Regex(""""([a-z]{5})"""")
-
-/**
- * Search JS text for arrays of 5-letter lowercase words. Returns
- * unique word-list candidates, largest first.
- */
-fun findWordArrays(jsText: String): List<List<String>> {
-    val candidates = mutableListOf<List<String>>()
-    for (match in wordArrayRegex.findAll(jsText)) {
-        val words =
-            quotedWordRegex
-                .findAll(match.value)
-                .map { it.groupValues[1] }
-                .toList()
-        if (words.size >= 20) {
-            candidates.add(words.distinct())
-        }
-    }
-    val seen = HashSet<Set<String>>()
-    val uniqueLists = candidates.filter { seen.add(it.toSet()) }
-    return uniqueLists.sortedByDescending { it.size }
-}
-
-private val jsonPretty =
-    Json {
-        prettyPrint = true
-        prettyPrintIndent = "  "
-    }
-
-private fun atomicWrite(
-    path: Path,
-    content: String,
-) {
-    val tmp =
-        Files.createTempFile(path.parent ?: Path.of("."), ".tmp-", null)
-    try {
-        Files.writeString(tmp, content)
-        Files.move(
-            tmp,
-            path,
-            StandardCopyOption.ATOMIC_MOVE,
-            StandardCopyOption.REPLACE_EXISTING,
-        )
-    } catch (e: Exception) {
-        Files.deleteIfExists(tmp)
-        throw e
-    }
-}
-
-private fun atomicWriteJson(
-    path: Path,
-    element: kotlinx.serialization.json.JsonElement,
-) {
-    atomicWrite(
-        path,
-        jsonPretty.encodeToString(
-            kotlinx.serialization.json.JsonElement
-                .serializer(),
-            element,
-        ) + "\n",
-    )
-}
-
-private data class CurrentLists(
-    val guesses: Set<String>,
-    val answers: Set<String>,
-    val observed: Map<String, String>,
-)
-
-/** Load the current canonical files; missing files -> empty. */
-private fun loadCurrent(repoRoot: Path): CurrentLists {
-    val guessesPath = repoRoot.resolve(GUESSES_FILE)
-    val answersPath = repoRoot.resolve(ANSWERS_FILE)
-    val observedPath = repoRoot.resolve(OBSERVED_FILE)
-    val guesses =
-        if (Files.exists(guessesPath)) {
-            Json
-                .parseToJsonElement(Files.readString(guessesPath))
-                .jsonArray
-                .map { it.jsonPrimitive.content }
-                .toSet()
-        } else {
-            emptySet()
-        }
-    val answers =
-        if (Files.exists(answersPath)) {
-            Files
-                .readAllLines(answersPath)
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .toSet()
-        } else {
-            emptySet()
-        }
-    val observed =
-        if (Files.exists(observedPath)) {
-            Json
-                .parseToJsonElement(Files.readString(observedPath))
-                .jsonObject
-                .mapValues { it.value.jsonPrimitive.content }
-        } else {
-            emptyMap()
-        }
-    return CurrentLists(guesses, answers, observed)
-}
-
-/** Re-download the valid-guess list from the NYT JS bundle. */
-suspend fun refreshGuesses(repoRoot: Path): GuessesSummary {
-    val client = newClient()
-    try {
-        val pageResp = fetchOrThrow(client, wordleUrl, wordleUrl)
-        if (pageResp.status.value != 200) {
-            throw NetworkError("NYT Wordle page returned HTTP ${pageResp.status.value}")
-        }
-        val html = pageResp.bodyAsText()
-        val base = "https://www.nytimes.com"
-        val scriptUrls =
-            scriptSrcRegex
-                .findAll(html)
-                .map { it.groupValues[1] }
-                .filter { it.isNotEmpty() }
-                .map { src ->
-                    if (src.startsWith("http://") || src.startsWith("https://") ||
-                        src.startsWith("file://")
-                    ) {
-                        src
-                    } else {
-                        base + src
-                    }
-                }.toList()
-        if (scriptUrls.isEmpty()) {
-            throw BundleFormatError(
-                "no <script src=...> tags found on the NYT Wordle page; " +
-                    "the page structure may have changed",
-            )
-        }
-        val candidates = mutableListOf<List<String>>()
-        for (url in scriptUrls) {
-            val resp = fetchOrThrow(client, url, url)
-            if (resp.status.value != 200) {
-                throw NetworkError("script returned HTTP ${resp.status.value}")
-            }
-            // A script whose body cannot be read is an expected
-            // I/O failure: log it with its cause and skip just
-            // that script. Anything else — the non-200 above,
-            // cancellation, a format surprise — fails the whole
-            // refresh loudly rather than silently degrading to a
-            // partial candidate set.
-            val arrays =
-                try {
-                    findWordArrays(resp.bodyAsText())
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: IOException) {
-                    log(
-                        "  (skipping script $url, read failed: " +
-                            "${e::class.simpleName}: ${e.message})",
-                    )
-                    continue
-                }
-            candidates.addAll(arrays)
-        }
-        if (candidates.isEmpty()) {
-            throw BundleFormatError(
-                "could not identify the valid-guess word array in the " +
-                    "NYT bundle; the bundle format may have changed",
-            )
-        }
-        val guesses = candidates.maxByOrNull { it.size }!!
-        val okWords =
-            guesses.all {
-                it.length == 5 && it.all { c -> c.isLetter() } && it == it.lowercase()
-            }
-        if (!okWords) {
-            throw ValidationError("guess list contains malformed words")
-        }
-        if (guesses.size < MIN_GUESSES) {
-            throw ValidationError(
-                "guess list has ${guesses.size} words, below sanity " +
-                    "floor $MIN_GUESSES",
-            )
-        }
-        val old = loadCurrent(repoRoot).guesses
-        val added = (guesses.toSet() - old).sorted()
-        val removed = (old - guesses.toSet()).sorted()
-        val changed = added.isNotEmpty() || removed.isNotEmpty()
-        if (changed) {
-            val array =
-                kotlinx.serialization.json.JsonArray(
-                    guesses.sorted().map {
-                        kotlinx.serialization.json.JsonPrimitive(it)
-                    },
-                )
-            atomicWriteJson(repoRoot.resolve(GUESSES_FILE), array)
-        }
-        return GuessesSummary(added, removed, changed, guesses.size)
-    } finally {
-        client.close()
-    }
 }
 
 /**
@@ -401,7 +200,13 @@ suspend fun refreshAnswers(repoRoot: Path): AnswersSummary {
 
     val start: LocalDate =
         if (observed.isNotEmpty()) {
-            LocalDate.parse(observed.values.maxOrNull()!!).plusDays(1)
+            // The map was just checked non-empty, so a latest
+            // observation date exists.
+            LocalDate.parse(
+                requireNotNull(observed.values.maxOrNull()) {
+                    "observed solutions checked non-empty"
+                },
+            ).plusDays(1)
         } else {
             LocalDate.parse(backfillStart)
         }
@@ -422,12 +227,7 @@ suspend fun refreshAnswers(repoRoot: Path): AnswersSummary {
                 continue
             }
             checked++
-            val word = solution.word
-            if (word == null || word.length != 5 ||
-                !word.all { it.isLetter() } || word != word.lowercase()
-            ) {
-                throw ValidationError("solution for $dateIso is malformed: $word")
-            }
+            val word = validSolutionWord(dateIso, solution)
             val n = solution.daysSinceLaunch
             if (expectedN != null && n != expectedN) {
                 throw ValidationError(
@@ -441,7 +241,7 @@ suspend fun refreshAnswers(repoRoot: Path): AnswersSummary {
                 observed[word] = dateIso
                 added.add(word to dateIso)
             }
-            Thread.sleep(POLITE_DELAY_MS)
+            delay(POLITE_DELAY_MS)
             date = date.plusDays(1)
         }
     } finally {
@@ -450,19 +250,51 @@ suspend fun refreshAnswers(repoRoot: Path): AnswersSummary {
 
     val changed = added.isNotEmpty()
     if (changed) {
-        atomicWrite(
-            repoRoot.resolve(ANSWERS_FILE),
-            answers.sorted().joinToString("") { "$it\n" },
-        )
-        val obj =
-            JsonObject(
-                observed.toSortedMap().mapValues {
-                    kotlinx.serialization.json.JsonPrimitive(it.value)
-                },
-            )
-        atomicWriteJson(repoRoot.resolve(OBSERVED_FILE), obj)
+        writeRefreshedAnswers(repoRoot, answers, observed)
     }
     return AnswersSummary(added, checked, changed, answers.size)
+}
+
+/**
+ * The day's solution word, validated: present, exactly
+ * [WORD_LENGTH] letters, all letters, all lowercase — anything
+ * else is a [ValidationError] naming the day and the raw value.
+ */
+private fun validSolutionWord(
+    dateIso: String,
+    solution: Solution,
+): String {
+    val word = solution.word
+    if (word == null) {
+        throw ValidationError("solution for $dateIso is malformed: $word")
+    }
+    val malformed =
+        word.length != WORD_LENGTH ||
+            !word.all { it.isLetter() } ||
+            word != word.lowercase()
+    if (malformed) {
+        throw ValidationError("solution for $dateIso is malformed: $word")
+    }
+    return word
+}
+
+/** Persist the grown answer list and the observation map. */
+private fun writeRefreshedAnswers(
+    repoRoot: Path,
+    answers: Set<String>,
+    observed: Map<String, String>,
+) {
+    atomicWrite(
+        repoRoot.resolve(ANSWERS_FILE),
+        answers.sorted().joinToString("") { "$it\n" },
+    )
+    val obj =
+        JsonObject(
+            observed.toSortedMap().mapValues {
+                kotlinx.serialization.json.JsonPrimitive(it.value)
+            },
+        )
+    atomicWriteJson(repoRoot.resolve(OBSERVED_FILE), obj)
 }
 
 fun writeMeta(repoRoot: Path) {
@@ -523,11 +355,32 @@ suspend fun attemptRefresh(repoRoot: Path): RefreshOutcome = try {
 } catch (e: WordleRefreshError) {
     log("refresh failed: ${e::class.simpleName}: ${e.message}")
     RefreshOutcome.Failed(e.label(), e.message, e.hint)
-} catch (e: Exception) {
+} catch (e: IOException) {
     log("refresh failed: ${e::class.simpleName}: ${e.message}")
-    RefreshOutcome.Failed(
-        "unexpected error",
-        "${e::class.simpleName}: ${e.message}",
-        "set WORDLE_STALE_OK=1 to proceed on stale data anyway.",
-    )
+    unexpectedOutcome(e)
+} catch (e: SerializationException) {
+    log("refresh failed: ${e::class.simpleName}: ${e.message}")
+    unexpectedOutcome(e)
+} catch (e: IllegalStateException) {
+    log("refresh failed: ${e::class.simpleName}: ${e.message}")
+    unexpectedOutcome(e)
+} catch (e: IllegalArgumentException) {
+    log("refresh failed: ${e::class.simpleName}: ${e.message}")
+    unexpectedOutcome(e)
+} catch (e: DateTimeParseException) {
+    log("refresh failed: ${e::class.simpleName}: ${e.message}")
+    unexpectedOutcome(e)
 }
+
+/**
+ * Classify a failure from outside the refresh error taxonomy —
+ * the concrete ways the fetch/parse/write path can break (I/O,
+ * JSON decoding, malformed JSON shapes, bad arguments, bad
+ * dates) — as an unexpected error; the catch sites log its type
+ * and message before delegating here.
+ */
+private fun unexpectedOutcome(e: Exception): RefreshOutcome.Failed = RefreshOutcome.Failed(
+    "unexpected error",
+    "${e::class.simpleName}: ${e.message}",
+    "set WORDLE_STALE_OK=1 to proceed on stale data anyway.",
+)

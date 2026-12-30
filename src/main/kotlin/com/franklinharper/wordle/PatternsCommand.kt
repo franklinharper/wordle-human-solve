@@ -14,6 +14,12 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import java.util.Locale
 
+// Match counts print as percentages.
+private const val PERCENT = 100
+
+// A five-letter word's adjacent pairs start at slots 0..3.
+private const val LAST_BIGRAM_START = 3
+
 /**
  * Positional pattern analysis (port of patterns.py): counts and
  * examples over both the answer list and the valid-guess list.
@@ -74,9 +80,9 @@ class PatternsCommand : SuspendingCliktCommand(name = "patterns") {
                     Locale.US,
                     raw,
                     ma.size,
-                    ma.size.toDouble() / na * 100,
+                    ma.size.toDouble() / na * PERCENT,
                     mg.size,
-                    mg.size.toDouble() / ng * 100,
+                    mg.size.toDouble() / ng * PERCENT,
                 ),
             )
         }
@@ -98,7 +104,7 @@ class PatternsCommand : SuspendingCliktCommand(name = "patterns") {
         topN: Int = 10,
     ) {
         val counts = positionalBigramCounts(words)
-        for (i in 0..3) {
+        for (i in 0..LAST_BIGRAM_START) {
             val pairs =
                 counts.entries
                     .filter { it.key.first == i }

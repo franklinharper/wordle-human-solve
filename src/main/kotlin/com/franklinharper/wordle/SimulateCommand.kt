@@ -14,6 +14,14 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Locale
+
+// A loss counts as a seven-guess game in the corpus average
+// (Frank's convention).
+private const val LOSS_GUESS_COUNT = 7
+
+// The solved share prints as a percentage.
+private const val PERCENT = 100.0
 
 /**
  * The strategy simulator (grilled with Frank, 2026-12-01):
@@ -60,6 +68,7 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
             chant = build.chant,
             trace = trace,
         )
+        val answerText = answerArg
         when {
             all -> {
                 corpus(pool) { makePlayer() }
@@ -69,10 +78,10 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
                 replayGames(repoRoot, makePlayer())
             }
 
-            answerArg != null -> {
-                val answer = Word.parse(answerArg!!)
+            answerText != null -> {
+                val answer = Word.parse(answerText)
                 require(answer in lists.guesses) {
-                    "'$answerArg' is not a word the game accepts as a guess"
+                    "'$answerText' is not a word the game accepts as a guess"
                 }
                 val lines = mutableListOf<String>()
                 val result = makePlayer(trace = { lines += it }).play(answer)
@@ -143,7 +152,7 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
                     losses += answer to result
                 }
             }
-            if (!result.won) guessTotal += 7
+            if (!result.won) guessTotal += LOSS_GUESS_COUNT
         }
         return Stats(
             solved,
@@ -163,11 +172,11 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
         println("Corpus: ${stats.total} candidates")
         println(
             "Solved: ${stats.solved} " +
-                "(${"%.1f".format(100.0 * stats.solved / stats.total)}%)",
+                "(${"%.1f".format(Locale.US, PERCENT * stats.solved / stats.total)}%)",
         )
         println(
             "Average guesses (a loss counts 7, Frank's convention): " +
-                "%.2f".format(stats.avgLossCounts7),
+                "%.2f".format(Locale.US, stats.avgLossCounts7),
         )
         println(
             "Distribution: " +
@@ -211,55 +220,12 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
             val answerText = row.getOrNull(2)?.trim().orEmpty()
             if (answerText.isEmpty()) continue
             val answer = Word.parse(answerText)
-            val playedSeq =
-                row
-                    .getOrNull(6)
-                    ?.trim()
-                    .orEmpty()
-                    .split(";")
-                    .map { it.trim().lowercase() }
-                    .filter { it.isNotEmpty() }
             val result = p.play(answer)
-            val simSeq = result.line.map { it.value }
             compared++
-            if (playedSeq.isNotEmpty()) {
-                if (simSeq == playedSeq) {
-                    identical++
-                } else {
-                    divergent++
-                    val firstDiff =
-                        playedSeq.indices.firstOrNull {
-                            it >= simSeq.size || simSeq[it] != playedSeq[it]
-                        } ?: simSeq.size
-                    println(
-                        "#${row[1]} ${answer.value.uppercase()} " +
-                            "(${row[0]}): played " +
-                            playedSeq.joinToString(", ") { it.uppercase() } +
-                            " | sim " +
-                            simSeq.joinToString(", ") { it.uppercase() } +
-                            " | first divergence at guess ${firstDiff + 1}",
-                    )
-                }
+            if (replayMatches(row, answer, result)) {
+                identical++
             } else {
-                val playedGuesses = row.getOrNull(3)?.trim()?.toIntOrNull()
-                val playedWon = row.getOrNull(4)?.trim() == "yes"
-                if (result.won != playedWon ||
-                    (
-                        playedWon && playedGuesses != null &&
-                            result.line.size != playedGuesses
-                        )
-                ) {
-                    divergent++
-                    println(
-                        "#${row[1]} ${answer.value.uppercase()} " +
-                            "(${row[0]}): played ${playedGuesses ?: "?"} guesses, " +
-                            "won=$playedWon | sim ${result.line.size} guesses, " +
-                            "won=${result.won}: " +
-                            simSeq.joinToString(", ") { it.uppercase() },
-                    )
-                } else {
-                    identical++
-                }
+                divergent++
             }
         }
         println()
@@ -267,5 +233,83 @@ class SimulateCommand : SuspendingCliktCommand(name = "simulate") {
             "Replay: $compared logged games with a known answer; " +
                 "$identical lines identical, $divergent divergent.",
         )
+    }
+
+    /**
+     * Whether the sim's line for one logged game matches
+     * what the log records; prints the divergence line
+     * when it does not. A log row with a played sequence
+     * compares sequence against sequence; a row without
+     * one compares only the outcome (won or not, and the
+     * guess count of a win).
+     */
+    private fun replayMatches(
+        row: List<String>,
+        answer: Word,
+        result: Player.Result,
+    ): Boolean {
+        val simSeq = result.line.map { it.value }
+        val playedSeq =
+            row
+                .getOrNull(6)
+                ?.trim()
+                .orEmpty()
+                .split(";")
+                .map { it.trim().lowercase() }
+                .filter { it.isNotEmpty() }
+        return if (playedSeq.isNotEmpty()) {
+            sequenceMatches(row, answer, playedSeq, simSeq)
+        } else {
+            summaryMatches(row, answer, result, simSeq)
+        }
+    }
+
+    private fun sequenceMatches(
+        row: List<String>,
+        answer: Word,
+        playedSeq: List<String>,
+        simSeq: List<String>,
+    ): Boolean {
+        val matches = simSeq == playedSeq
+        if (!matches) {
+            val firstDiff =
+                playedSeq.indices.firstOrNull {
+                    it >= simSeq.size || simSeq[it] != playedSeq[it]
+                } ?: simSeq.size
+            println(
+                "#${row[1]} ${answer.value.uppercase()} " +
+                    "(${row[0]}): played " +
+                    playedSeq.joinToString(", ") { it.uppercase() } +
+                    " | sim " +
+                    simSeq.joinToString(", ") { it.uppercase() } +
+                    " | first divergence at guess ${firstDiff + 1}",
+            )
+        }
+        return matches
+    }
+
+    private fun summaryMatches(
+        row: List<String>,
+        answer: Word,
+        result: Player.Result,
+        simSeq: List<String>,
+    ): Boolean {
+        val playedGuesses = row.getOrNull(3)?.trim()?.toIntOrNull()
+        val playedWon = row.getOrNull(4)?.trim() == "yes"
+        val wonDiffers = result.won != playedWon
+        val countDiffers =
+            playedWon && playedGuesses != null &&
+                result.line.size != playedGuesses
+        val matches = !wonDiffers && !countDiffers
+        if (!matches) {
+            println(
+                "#${row[1]} ${answer.value.uppercase()} " +
+                    "(${row[0]}): played ${playedGuesses ?: "?"} guesses, " +
+                    "won=$playedWon | sim ${result.line.size} guesses, " +
+                    "won=${result.won}: " +
+                    simSeq.joinToString(", ") { it.uppercase() },
+            )
+        }
+        return matches
     }
 }

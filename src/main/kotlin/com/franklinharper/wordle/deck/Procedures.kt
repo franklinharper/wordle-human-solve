@@ -1,5 +1,6 @@
 package com.franklinharper.wordle.deck
 
+import com.franklinharper.wordle.core.LAST_SLOT
 import com.franklinharper.wordle.core.floatingLetters
 import com.franklinharper.wordle.core.seatedFits
 import com.franklinharper.wordle.core.step3TripleScan
@@ -87,21 +88,17 @@ fun primarySeating(
         unit: Int,
         used: Set<Int>,
         placed: Map<Int, Char>,
-    ): Map<Int, Char>? {
-        if (unit == units.size) {
-            return if (completions.any { matches(it, placed) }) {
-                placed
-            } else {
+    ): Map<Int, Char>? = if (unit == units.size) {
+        if (completions.any { matches(it, placed) }) placed else null
+    } else {
+        val ch = units[unit]
+        floating.getValue(ch).firstNotNullOfOrNull { slot ->
+            if (slot in used) {
                 null
+            } else {
+                dfs(unit + 1, used + slot, placed + (slot to ch))
             }
         }
-        val ch = units[unit]
-        for (slot in floating.getValue(ch)) {
-            if (slot in used) continue
-            val found = dfs(unit + 1, used + slot, placed + (slot to ch))
-            if (found != null) return found
-        }
-        return null
     }
     return dfs(0, emptySet(), emptyMap())
 }
@@ -143,7 +140,7 @@ fun forcedSeating(state: KnowledgeState): Map<Int, Char> {
 fun frameOf(
     state: KnowledgeState,
     seating: Map<Int, Char>,
-): String = (0..4)
+): String = (0..LAST_SLOT)
     .map { slot ->
         seating[slot] ?: state.greens[slot] ?: '_'
     }.joinToString("")
@@ -216,16 +213,14 @@ fun step3FillOnly(
     fun walk(
         slotIndex: Int,
         cands: List<String>,
-    ): String? {
-        if (slotIndex == openSlots.size) return cands.firstOrNull()
+    ): String? = if (slotIndex == openSlots.size) {
+        cands.firstOrNull()
+    } else {
         val slot = openSlots[slotIndex]
-        for (ch in loopOrder) {
+        loopOrder.asSequence().firstNotNullOfOrNull { ch ->
             val sub = cands.filter { it[slot] == ch }
-            if (sub.isEmpty()) continue
-            val found = walk(slotIndex + 1, sub)
-            if (found != null) return found
+            if (sub.isEmpty()) null else walk(slotIndex + 1, sub)
         }
-        return null
     }
     return walk(0, seated)
 }
@@ -299,174 +294,11 @@ fun evaluateStep4(
                 .sorted()
     }
     val fixed = state.greens + seating
-    var open = (0..4).filter { it !in fixed }
-
-    fun none() = Step4Outcome(
-        Step4Via.NONE,
-        null,
-        null,
-        null,
-        null,
-        frame,
-        escaped,
-    )
-    if (scans.isEmpty()) return none()
-    // Middle doubles first.
-    for ((a, b) in listOf(1 to 2, 2 to 3)) {
-        val pinnedSlot =
-            when {
-                state.greens[a] in Player.MIDDLE_DOUBLE_LETTERS && b in open -> a
-                state.greens[b] in Player.MIDDLE_DOUBLE_LETTERS && a in open -> b
-                else -> null
-            }
-        if (pinnedSlot != null) {
-            val letter = state.greens.getValue(pinnedSlot)
-            val openSlot = if (pinnedSlot == a) b else a
-            val hits = scans.filter { it[openSlot] == letter }
-            if (hits.isNotEmpty()) {
-                return Step4Outcome(
-                    Step4Via.MIDDLE_DOUBLE,
-                    surfaceOrder(hits, open, chant).first(),
-                    null,
-                    null,
-                    null,
-                    frame,
-                    escaped,
-                )
-            }
-        }
+    val open = (0..4).filter { it !in fixed }
+    return if (scans.isEmpty()) {
+        step4Outcome(Step4Via.NONE, null, frame, escaped)
+    } else {
+        step4Play(state, scans, open, chant, frame, escaped)
+            ?: step4Outcome(Step4Via.NONE, null, frame, escaped)
     }
-    // The Y cue on sight.
-    if (4 in open) {
-        val vowelAt4 = state.greens[3] in Player.VOWELS
-        val icy =
-            state.greens[2] in Player.VOWELS &&
-                state.greens[3] != null &&
-                state.greens[3] !in Player.VOWELS
-        if ((vowelAt4 || icy) && scans.any { it[4] == 'y' }) {
-            scans = scans.filter { it[4] == 'y' }
-            open = open - 4
-        }
-    }
-    // The largest adjacent open run; ties to the left.
-    val runs = mutableListOf<List<Int>>()
-    for (slot in open) {
-        if (runs.isNotEmpty() && runs.last().last() == slot - 1) {
-            runs[runs.lastIndex] = runs.last() + slot
-        } else {
-            runs += listOf(slot)
-        }
-    }
-    val run =
-        runs.maxWithOrNull(
-            compareBy({ it.size }, { -it.first() }),
-        ) ?: return none()
-
-    fun out(
-        via: Step4Via,
-        word: String,
-        pair: String? = null,
-        triple: String? = null,
-        gap: Char? = null,
-    ) = Step4Outcome(via, word, pair, triple, gap, frame, escaped)
-    when (run.size) {
-        3 -> {
-            if (run.first() == 1) {
-                return out(
-                    Step4Via.MIDDLE_TRIPLE_SEARCH,
-                    surfaceOrder(scans, run, chant).first(),
-                )
-            }
-            val triples =
-                if (run.first() == 0) {
-                    Player.TRIPLES_OPENINGS
-                } else {
-                    Player.TRIPLES_ENDINGS
-                }
-            for (triple in triples) {
-                if (triple.any { it in state.absent }) continue
-                val hits =
-                    scans.filter { w ->
-                        run.indices.all { i -> w[run[i]] == triple[i] }
-                    }
-                if (hits.isNotEmpty()) {
-                    return out(
-                        Step4Via.TRIPLE_SCAN,
-                        surfaceOrder(hits, open, chant).first(),
-                        triple = triple,
-                    )
-                }
-            }
-        }
-
-        2 -> {
-            val (first, second) = run[0] to run[1]
-
-            fun pairScan(
-                words: List<String>,
-                at: Pair<Int, Int>,
-            ): Pair<String, String>? {
-                for (head in chant.lowercase()) {
-                    val seconds = Player.PAIR_TABLE[head] ?: continue
-                    if (head in state.absent) continue
-                    for (sec in seconds) {
-                        if (sec in state.absent) continue
-                        val hits =
-                            words.filter {
-                                it[at.first] == head && it[at.second] == sec
-                            }
-                        if (hits.isNotEmpty()) {
-                            return "$head$sec" to
-                                surfaceOrder(hits, open, chant).first()
-                        }
-                    }
-                }
-                return null
-            }
-            val hit = pairScan(scans, first to second)
-            if (hit != null) {
-                return out(Step4Via.PAIR_SCAN, hit.second, pair = hit.first)
-            }
-            if (run == listOf(3, 4) && scans.any { it[4] == 'y' }) {
-                val yScans = scans.filter { it[4] == 'y' }
-                val yHit = pairScan(yScans, 2 to 3)
-                if (yHit != null) {
-                    return out(
-                        Step4Via.PAIR_SCAN_Y,
-                        yHit.second,
-                        pair = yHit.first,
-                    )
-                }
-            }
-        }
-
-        1 -> {
-            val slot = run.single()
-            for (ch in chant.lowercase()) {
-                if (ch in state.absent) continue
-                val hits = scans.filter { it[slot] == ch }
-                if (hits.isNotEmpty()) {
-                    return out(
-                        Step4Via.ONE_GAP,
-                        surfaceOrder(hits, open, chant).first(),
-                        gap = ch,
-                    )
-                }
-            }
-        }
-    }
-    // The document's tail: chant, slot by slot.
-    for (slot in open) {
-        for (ch in chant.lowercase()) {
-            if (ch in state.absent) continue
-            val hits = scans.filter { it[slot] == ch }
-            if (hits.isNotEmpty()) {
-                return out(
-                    Step4Via.CHANT_TAIL,
-                    surfaceOrder(hits, open, chant).first(),
-                )
-            }
-        }
-    }
-    return none()
 }

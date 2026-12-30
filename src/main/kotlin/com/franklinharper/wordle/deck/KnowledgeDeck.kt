@@ -9,14 +9,32 @@ package com.franklinharper.wordle.deck
  * the data underneath (the table words are answers, the
  * facts hold over the whole answer list).
  */
+
+// How many offenders a failed assertion names in its
+// error before the list is cut off.
+private const val ERROR_EXAMPLE_LIMIT = 3
 internal fun DeckBuild.buildKnowledge() {
+    addOpenerCard()
+    addSentenceCards()
+    addChantCards()
+    addGuess2TableCards()
+    addUntabledCard()
+    addMiddleDoublesCard()
+    addSplitDoublesCard()
+    addCapDoublesCard()
+    addScanOrderCard()
+}
+
+private fun DeckBuild.addOpenerCard() {
     // The opener: guess 1 is RAISE, always.
     add(
         "opener",
         wrap(bodyDiv("What's the first guess?")),
         wrap(bodyDiv("<b>RAISE</b>")),
     )
+}
 
+private fun DeckBuild.addSentenceCards() {
     // The guess-2 mnemonic: three sentences whose content
     // words are the twelve table words. One card per
     // sentence (the 2026-12-02 deck grill: the deck
@@ -58,7 +76,9 @@ internal fun DeckBuild.buildKnowledge() {
     if (sentences.flatMap { it.second }.toSet() != tableWords) {
         fail("error: the sentences do not cover the twelve table words")
     }
+}
 
+private fun DeckBuild.addChantCards() {
     // The chant: a first-word card (EARO is drilled
     // cold, not just given on rung 1 — Frank,
     // 2026-12-05), six ladder rungs, and the full
@@ -96,7 +116,9 @@ internal fun DeckBuild.buildKnowledge() {
                 ),
         ),
     )
+}
 
+private fun DeckBuild.addGuess2TableCards() {
     // The guess-2 lookup table: RAISE's pattern -> the
     // word the spec plays.
     for ((pattern, word, letters) in tableRows) {
@@ -120,7 +142,9 @@ internal fun DeckBuild.buildKnowledge() {
             )
         add("guess2:$pattern", front, back)
     }
+}
 
+private fun DeckBuild.addUntabledCard() {
     // The untabled branch (strategy.md, Guess 2): a
     // pattern outside the twelve has no table word —
     // the Guesses 3–6 procedure runs from guess 2.
@@ -151,7 +175,9 @@ internal fun DeckBuild.buildKnowledge() {
             ),
         )
     }
+}
 
+private fun DeckBuild.addMiddleDoublesCard() {
     // The standing doubles facts (strategy.md, Standing
     // facts). Each claim is asserted over the whole
     // answer list at build time, so a list refresh that
@@ -172,7 +198,7 @@ internal fun DeckBuild.buildKnowledge() {
     if (badMiddle.isNotEmpty()) {
         fail(
             "error: answers double A, I or U across the " +
-                "middle: ${badMiddle.take(3)}",
+                "middle: ${badMiddle.take(ERROR_EXAMPLE_LIMIT)}",
         )
     }
     val eoMiddle =
@@ -201,6 +227,9 @@ internal fun DeckBuild.buildKnowledge() {
                 ),
         ),
     )
+}
+
+private fun DeckBuild.addSplitDoublesCard() {
     val iiAnswers = answers.filter { "ii" in it }
     if (iiAnswers.toSet() != setOf("radii")) {
         fail("error: answers containing II: $iiAnswers (expected only RADII)")
@@ -219,19 +248,28 @@ internal fun DeckBuild.buildKnowledge() {
         wrap(
             bodyDiv("<b>A, I and U</b> &mdash; they split") +
                 promptDiv(
-                    "AA and UU appear in no answer; II only in RADII. A doubled A, I or U sits split, one copy each side of other letters.",
+                    "AA and UU appear in no answer; II only in RADII. " +
+                        "A doubled A, I or U sits split, one copy each side of other letters.",
                 ),
         ),
     )
+}
+
+private fun DeckBuild.addCapDoublesCard() {
     add(
         "doublesfacts:cap",
         wrap(bodyDiv("When is a double off the table?")),
         wrap(
             bodyDiv("<b>Only when a gray copy caps the count</b>") +
-                promptDiv("Otherwise doubles are always in play &mdash; a letter already on the board can still be the gap's letter."),
+                promptDiv(
+                    "Otherwise doubles are always in play &mdash; " +
+                        "a letter already on the board can still be the gap's letter.",
+                ),
         ),
     )
+}
 
+private fun DeckBuild.addScanOrderCard() {
     // The scan-order fact (strategy.md, Standing
     // facts): the keyboard shows which letters are
     // alive; it is never the scan order.

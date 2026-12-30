@@ -14,6 +14,14 @@ import com.franklinharper.wordle.core.seatedFits
  * contradicts.
  */
 
+// Skeleton fits named on a card back before the
+// "+N more" tail takes over.
+private const val FITS_SHOWN = 3
+
+// Step 2's phase rule: a board with at least this
+// many unknown letters is in the probe phase (Step 3).
+private const val STEP_3_MIN_UNKNOWNS = 3
+
 /** One board card: (role suffix, answer, line). */
 internal data class BoardCard(
     val suffix: String,
@@ -37,66 +45,58 @@ internal fun DeckBuild.buildSeating() {
             BoardCard("amply", "amply", listOf("raise", "float")),
         )
     for (card in cards) {
-        val role = "seat:${card.suffix}"
-        val state = stateOf(card)
-        val floating =
-            floatingLetters(
-                state.greens,
-                state.minCounts,
-                state.yellowForbidden,
-            )
-        if (floating.size < 2) {
-            fail("error: $role: fewer than two floaters to seat")
-        }
-        val fits = poolFits(state)
-        if (fits.size < 2) {
-            fail("error: $role: fewer than two pool fits")
-        }
-        val seating =
-            primarySeating(state, card.line, fits)
-                ?: fail("error: $role: no seating admits a completion")
-        // The back's fits are the SKELETON fits — pool
-        // fits that match the seating (core.seatedFits)
-        // — not every board fit (Frank, 2026-12-05:
-        // board fits there contradicted the skeleton
-        // and confused).
-        val skeletonFits = seatedFits(fits, seating)
-        if (skeletonFits.isEmpty()) {
-            fail("error: $role: no pool fit matches the seating")
-        }
-        val seatText =
-            seating.entries
-                .sortedBy { it.key }
-                .joinToString(", ") { (slot, ch) ->
-                    "${ch.uppercase()}@${slot + 1}"
-                }
-        val frame = frameOf(state, seating)
-        add(
-            role,
-            boardFront(
-                card.answer,
-                card.line,
-                "Seat the floaters &mdash; what skeleton does it make?",
-            ),
-            wrap(
-                bodyDiv("Seat: $seatText") +
-                    bodyDiv("Skeleton: <b>$frame</b>") +
-                    promptDiv(
-                        "Skeleton fits: " +
-                            skeletonFits
-                                .take(3)
-                                .joinToString(", ") {
-                                    it.uppercase()
-                                } +
-                            if (skeletonFits.size > 3) {
-                                " +${skeletonFits.size - 3} more"
-                            } else {
-                                ""
-                            },
-                    ),
-            ),
-        )
+        addSeatingCard(card)
     }
+}
+
+private fun DeckBuild.addSeatingCard(card: BoardCard) {
+    val role = "seat:${card.suffix}"
+    val state = stateOf(card)
+    val floating =
+        floatingLetters(
+            state.greens,
+            state.minCounts,
+            state.yellowForbidden,
+        )
+    if (floating.size < 2) {
+        fail("error: $role: fewer than two floaters to seat")
+    }
+    val fits = poolFits(state)
+    if (fits.size < 2) {
+        fail("error: $role: fewer than two pool fits")
+    }
+    val seating =
+        primarySeating(state, card.line, fits)
+            ?: fail("error: $role: no seating admits a completion")
+    // The back's fits are the SKELETON fits — pool
+    // fits that match the seating (core.seatedFits)
+    // — not every board fit (Frank, 2026-12-05:
+    // board fits there contradicted the skeleton
+    // and confused).
+    val skeletonFits = seatedFits(fits, seating)
+    if (skeletonFits.isEmpty()) {
+        fail("error: $role: no pool fit matches the seating")
+    }
+    val seatText =
+        seating.entries
+            .sortedBy { it.key }
+            .joinToString(", ") { (slot, ch) ->
+                "${ch.uppercase()}@${slot + 1}"
+            }
+    val frame = frameOf(state, seating)
+    add(
+        role,
+        boardFront(
+            card.answer,
+            card.line,
+            "Seat the floaters &mdash; what skeleton does it make?",
+        ),
+        wrap(
+            bodyDiv("Seat: $seatText") +
+                bodyDiv("Skeleton: <b>$frame</b>") +
+                promptDiv(skeletonFitsText(skeletonFits)),
+        ),
+    )
 }
 
 internal fun DeckBuild.buildPhase() {
@@ -172,34 +172,7 @@ internal fun DeckBuild.buildFill() {
             BoardCard("agape", "agape", listOf("raise", "atone")),
         )
     for (card in firstCards) {
-        val role = "fill:${card.suffix}"
-        val state = stateOf(card)
-        if (unknownCount(state) < 3) {
-            fail("error: $role: not a probe-phase board")
-        }
-        if (poolFits(state).size < 2) {
-            fail("error: $role: fewer than two pool fits")
-        }
-        val tested = card.line.flatMap { it.toList() }.toSet()
-        val rest = chantSkippingTested(tested)
-        if (rest.isEmpty()) {
-            fail("error: $role: the whole chant is tested")
-        }
-        val target = rest.first()
-        val back =
-            chantText.replace(
-                target.toString(),
-                "<b>$target</b>",
-            )
-        add(
-            role,
-            boardFront(
-                card.answer,
-                card.line,
-                "What's the first letter of the chant still untested?",
-            ),
-            wrap(bodyDiv(back)),
-        )
+        addFirstUntestedCard(card)
     }
     // Fill-to-a-word boards: the Step 3 fill, run over
     // the frame, completes exactly the word the back
@@ -216,47 +189,94 @@ internal fun DeckBuild.buildFill() {
             ),
         )
     for (card in wordCards) {
-        val role = "fillword:${card.suffix}"
-        val state = stateOf(card)
-        if (unknownCount(state) < 3) {
-            fail("error: $role: not a probe-phase board")
-        }
-        val fits = poolFits(state)
-        val completions =
-            fits.ifEmpty {
-                allGuesses.filter { legal(it, state) }.sorted()
-            }
-        val seating =
-            primarySeating(state, card.line, completions)
-                ?: fail("error: $role: no seating admits a completion")
-        val fixed = state.greens + seating
-        val open = (0..4).filter { it !in fixed }
-        val word =
-            step3Fill(
-                seating,
-                open,
-                card.line,
-                completions,
-                chant,
-                state.absent,
-            )
-                ?: fail("error: $role: the fill completes no word")
-        add(
-            role,
-            boardFront(
-                card.answer,
-                card.line,
-                "Run the chant fill over the frame &mdash; what word comes out?",
-            ),
-            wrap(
-                bodyDiv("<b>${word.uppercase()}</b>") +
-                    promptDiv(
-                        "Frame ${frameOf(state, seating)}: seat the " +
-                            "floaters, then fill the open slots from " +
-                            "the chant &mdash; fresh letters first, " +
-                            "tested letters after.",
-                    ),
-            ),
-        )
+        addFillWordCard(card)
     }
 }
+
+private fun DeckBuild.addFirstUntestedCard(card: BoardCard) {
+    val role = "fill:${card.suffix}"
+    val state = stateOf(card)
+    if (unknownCount(state) < STEP_3_MIN_UNKNOWNS) {
+        fail("error: $role: not a probe-phase board")
+    }
+    if (poolFits(state).size < 2) {
+        fail("error: $role: fewer than two pool fits")
+    }
+    val tested = card.line.flatMap { it.toList() }.toSet()
+    val rest = chantSkippingTested(tested)
+    if (rest.isEmpty()) {
+        fail("error: $role: the whole chant is tested")
+    }
+    val target = rest.first()
+    val back =
+        chantText.replace(
+            target.toString(),
+            "<b>$target</b>",
+        )
+    add(
+        role,
+        boardFront(
+            card.answer,
+            card.line,
+            "What's the first letter of the chant still untested?",
+        ),
+        wrap(bodyDiv(back)),
+    )
+}
+
+private fun DeckBuild.addFillWordCard(card: BoardCard) {
+    val role = "fillword:${card.suffix}"
+    val state = stateOf(card)
+    if (unknownCount(state) < STEP_3_MIN_UNKNOWNS) {
+        fail("error: $role: not a probe-phase board")
+    }
+    val fits = poolFits(state)
+    val completions =
+        fits.ifEmpty {
+            allGuesses.filter { legal(it, state) }.sorted()
+        }
+    val seating =
+        primarySeating(state, card.line, completions)
+            ?: fail("error: $role: no seating admits a completion")
+    val fixed = state.greens + seating
+    val open = (0..4).filter { it !in fixed }
+    val word =
+        step3Fill(
+            seating,
+            open,
+            card.line,
+            completions,
+            chant,
+            state.absent,
+        )
+            ?: fail("error: $role: the fill completes no word")
+    add(
+        role,
+        boardFront(
+            card.answer,
+            card.line,
+            "Run the chant fill over the frame &mdash; what word comes out?",
+        ),
+        wrap(
+            bodyDiv("<b>${word.uppercase()}</b>") +
+                promptDiv(
+                    "Frame ${frameOf(state, seating)}: seat the " +
+                        "floaters, then fill the open slots from " +
+                        "the chant &mdash; fresh letters first, " +
+                        "tested letters after.",
+                ),
+        ),
+    )
+}
+
+private fun skeletonFitsText(skeletonFits: List<String>): String = "Skeleton fits: " +
+    skeletonFits
+        .take(FITS_SHOWN)
+        .joinToString(", ") {
+            it.uppercase()
+        } +
+    if (skeletonFits.size > FITS_SHOWN) {
+        " +${skeletonFits.size - FITS_SHOWN} more"
+    } else {
+        ""
+    }

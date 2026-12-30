@@ -33,7 +33,10 @@ fun tileRow(
         val ch = word[i]
         val v = pattern[i]
         tiles.append(
-            """<span style="display: inline-block; width: 32px; height: 32px; line-height: 32px; text-align: center; background: ${TILE_COLORS[v]}; color: #ffffff; font-weight: bold; font-size: 19px; margin: 1px; border-radius: 3px;">${ch.uppercaseChar()}</span>""",
+            """<span style="display: inline-block; width: 32px; height: 32px; """ +
+                """line-height: 32px; text-align: center; background: ${TILE_COLORS[v]}; """ +
+                """color: #ffffff; font-weight: bold; font-size: 19px; margin: 1px; """ +
+                """border-radius: 3px;">${ch.uppercaseChar()}</span>""",
         )
     }
     return tiles.toString()

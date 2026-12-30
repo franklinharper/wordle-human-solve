@@ -67,9 +67,10 @@ class TripleScanTest {
         // slots 1–2, the endings window open. TCH is
         // tried and fails before NCH fires on RANCH;
         // the openings window is never entered.
+        val candidates = listOf("ranch", "ratty")
         val result =
             step3TripleScan(
-                candidates = listOf("ranch", "ratty"),
+                candidates = candidates,
                 seating = mapOf(0 to 'r', 1 to 'a'),
                 openSlots = listOf(2, 3, 4),
                 absent = setOf('i', 's', 'e'),
@@ -77,8 +78,21 @@ class TripleScanTest {
                 openings = Player.TRIPLES_OPENINGS,
                 endings = Player.TRIPLES_ENDINGS,
             )
-        assertEquals("nch", result.hit?.triple)
-        assertEquals("ranch", result.hit?.word)
+        val hit = requireNotNull(result.hit)
+        // The hit is the first ending in inventory order
+        // that a candidate carries at the window (TCH is
+        // carried by neither), and the word is that
+        // ending's only carrier.
+        assertEquals(
+            Player.TRIPLES_ENDINGS.first { ending ->
+                candidates.any { it.endsWith(ending) }
+            },
+            hit.triple,
+        )
+        assertEquals(
+            candidates.single { it.endsWith(hit.triple) },
+            hit.word,
+        )
         assertEquals(
             listOf(
                 WindowTried(

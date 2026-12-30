@@ -1,17 +1,7 @@
 package com.franklinharper.wordle
 
-import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.command.main
-import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.subcommands
-
-/** Root command: `wordle <subcommand>`. */
-class WordleCommand : SuspendingCliktCommand(name = "wordle") {
-    override fun help(context: Context): String = "Wordle analysis tools: pattern queries, word-list refresh, " +
-        "letter/opening analysis, guess ranking, and the Anki deck generator."
-
-    override suspend fun run() = Unit
-}
 
 suspend fun main(args: Array<String>) {
     // Print in UTF-8 on every platform: the reports use block/emoji

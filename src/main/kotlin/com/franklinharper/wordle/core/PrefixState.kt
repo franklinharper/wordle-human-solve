@@ -98,7 +98,7 @@ data class PrefixState(
             }
         }
         if (copies.isNotEmpty()) place(0, emptySet(), emptyMap())
-        return (0..4).map { slot ->
+        return (0..LAST_SLOT).map { slot ->
             val green = greens[slot]
             when {
                 green != null -> {
@@ -150,9 +150,9 @@ fun legalSlots(
     greens: Map<Int, Char>,
     yellowForbidden: Map<Char, Set<Int>>,
     letter: Char,
-): List<Int> = (0..4).filter { slot ->
+): List<Int> = (0..LAST_SLOT).filter { slot ->
     greens[slot] == null &&
-        slot !in (yellowForbidden[letter] ?: emptySet())
+        slot !in yellowForbidden[letter].orEmpty()
 }
 
 /**
@@ -195,41 +195,16 @@ fun prefixState(
     for (r in 0 until upTo) {
         val guess = guesses[r].value
         val guessCounts = guess.groupingBy { it }.eachCount()
-        val coloredCounts = mutableMapOf<Char, Int>()
-        for (i in 0..4) {
-            val ch = guess[i]
-            when (rows[r][i]) {
-                Tile.GREEN -> {
-                    greens[i] = ch
-                    coloredCounts[ch] =
-                        (coloredCounts[ch] ?: 0) + 1
-                }
-
-                Tile.YELLOW -> {
-                    coloredCounts[ch] =
-                        (coloredCounts[ch] ?: 0) + 1
-                    yellowForbidden
-                        .getOrPut(ch) { mutableSetOf() }
-                        .add(i)
-                }
-
-                Tile.GRAY -> {
-                    // Gray tiles record nothing: no colored
-                    // count, no forbidden slot.
-                }
-            }
-        }
+        val coloredCounts =
+            absorbRow(guess, rows[r], greens, yellowForbidden)
         for (ch in guessCounts.keys) {
-            minCounts[ch] =
-                maxOf(
-                    minCounts[ch] ?: 0,
-                    coloredCounts[ch] ?: 0,
-                )
-            if ((coloredCounts[ch] ?: 0) <
-                guessCounts.getValue(ch)
-            ) {
-                caps[ch] = coloredCounts[ch] ?: 0
-            }
+            updateLetterCounts(
+                ch,
+                guessCounts,
+                coloredCounts,
+                minCounts,
+                caps,
+            )
         }
     }
     for (ch in caps.keys) {
@@ -241,4 +216,68 @@ fun prefixState(
         caps,
         yellowForbidden.mapValues { it.value.toSet() },
     )
+}
+
+/**
+ * One board row absorbed into the running state: greens
+ * pinned, yellow slots forbidden. Returns the row's
+ * colored counts — how many copies of each letter the
+ * row shows green or yellow.
+ */
+private fun absorbRow(
+    guess: String,
+    row: List<Tile>,
+    greens: MutableMap<Int, Char>,
+    yellowForbidden: MutableMap<Char, MutableSet<Int>>,
+): Map<Char, Int> {
+    val coloredCounts = mutableMapOf<Char, Int>()
+    for (i in 0..LAST_SLOT) {
+        val ch = guess[i]
+        when (row[i]) {
+            Tile.GREEN -> {
+                greens[i] = ch
+                coloredCounts[ch] =
+                    (coloredCounts[ch] ?: 0) + 1
+            }
+
+            Tile.YELLOW -> {
+                coloredCounts[ch] =
+                    (coloredCounts[ch] ?: 0) + 1
+                yellowForbidden
+                    .getOrPut(ch) { mutableSetOf() }
+                    .add(i)
+            }
+
+            Tile.GRAY -> {
+                // Gray tiles record nothing: no colored
+                // count, no forbidden slot.
+            }
+        }
+    }
+    return coloredCounts
+}
+
+/**
+ * One letter's minimum and cap after a row: the minimum
+ * rises to the row's colored count when that is higher,
+ * and a letter the row shows fewer colored copies of
+ * than the guess holds is capped at the colored count.
+ */
+private fun updateLetterCounts(
+    ch: Char,
+    guessCounts: Map<Char, Int>,
+    coloredCounts: Map<Char, Int>,
+    minCounts: MutableMap<Char, Int>,
+    caps: MutableMap<Char, Int>,
+) {
+    minCounts[ch] =
+        maxOf(
+            minCounts[ch] ?: 0,
+            coloredCounts[ch] ?: 0,
+        )
+    if ((coloredCounts[ch] ?: 0) <
+        guessCounts.getValue(ch)
+    ) {
+        caps[ch] = coloredCounts[ch] ?: 0
+    }
 }

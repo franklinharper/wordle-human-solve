@@ -14,6 +14,13 @@ enum class Tile(
     }
 }
 
+// A feedback row is five tiles; its code packs the
+// five base-3 digits, so the codes run 0..242.
+private const val TILE_COUNT = 5
+private const val LAST_TILE_INDEX = TILE_COUNT - 1
+private const val CODE_RADIX = 3
+private const val MAX_CODE = 242
+
 /**
  * The feedback for one guess: five tiles, held as a base-3 code
  * (0..242) so equality and map keys are exact. [digits] is the
@@ -24,7 +31,7 @@ value class Feedback(
     val code: Int,
 ) {
     init {
-        require(code in 0..242) { "feedback code out of range: $code" }
+        require(code in 0..MAX_CODE) { "feedback code out of range: $code" }
     }
 
     val tiles: List<Tile>
@@ -32,11 +39,11 @@ value class Feedback(
 
     val digits: String
         get() {
-            val chars = CharArray(5)
+            val chars = CharArray(TILE_COUNT)
             var rest = code
-            for (i in 4 downTo 0) {
-                chars[i] = '0' + (rest % 3)
-                rest /= 3
+            for (i in LAST_TILE_INDEX downTo 0) {
+                chars[i] = '0' + (rest % CODE_RADIX)
+                rest /= CODE_RADIX
             }
             return String(chars)
         }
@@ -53,14 +60,14 @@ value class Feedback(
 
     companion object {
         fun of(tiles: List<Tile>): Feedback {
-            require(tiles.size == 5) { "feedback needs 5 tiles" }
+            require(tiles.size == TILE_COUNT) { "feedback needs 5 tiles" }
             var code = 0
-            for (tile in tiles) code = code * 3 + tile.digit
+            for (tile in tiles) code = code * CODE_RADIX + tile.digit
             return Feedback(code)
         }
 
         fun parse(digits: String): Feedback {
-            require(digits.length == 5 && digits.all { it in '0'..'2' }) {
+            require(digits.length == TILE_COUNT && digits.all { it in '0'..'2' }) {
                 "feedback must be 5 digits of 0/1/2: '$digits'"
             }
             return of(digits.map { Tile.fromDigit(it.digitToInt()) })
@@ -77,16 +84,16 @@ fun computeFeedback(
     guess: Word,
     target: Word,
 ): Feedback {
-    val tiles = MutableList(5) { Tile.GRAY }
+    val tiles = MutableList(TILE_COUNT) { Tile.GRAY }
     val remaining = IntArray(26)
-    for (i in 0..4) {
+    for (i in 0..LAST_TILE_INDEX) {
         if (guess[i] == target[i]) {
             tiles[i] = Tile.GREEN
         } else {
             remaining[target[i] - 'a']++
         }
     }
-    for (i in 0..4) {
+    for (i in 0..LAST_TILE_INDEX) {
         if (tiles[i] == Tile.GREEN) continue
         val letter = guess[i] - 'a'
         if (remaining[letter] > 0) {
