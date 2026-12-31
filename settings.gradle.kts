@@ -13,10 +13,16 @@ rootProject.name = "wordle"
 
 // Shared build inputs (the detekt config, the house detekt rules)
 // are consumed from the shared-files clone at shared-files/ beside
-// this file — never copied, never edited in the clone.
-// scripts/build.sh and run.sh sync the clone to the newest release
-// before building; a direct ./gradlew build uses the clone as it
-// stands. The clone's resolved release is logged on every
+// this file — never copied, never edited in the clone. The build
+// is bound to the release recorded in shared.lock (the rollout
+// process, 2026-12-31): the entry points sync the clone to the
+// recorded release before building, and this block consumes the
+// record. It runs no git — the recorded release and commit are
+// read from shared.lock, and the clone's HEAD is read from its
+// .git files — which is also what the configuration cache
+// requires. A state that cannot be verified fails the build, as
+// a missing clone does: there is no fallback version string
+// (ruled 2026-12-21). The recorded release is logged on every
 // invocation.
 val sharedFilesDir = java.io.File(rootDir, "shared-files")
 if (!java.io.File(sharedFilesDir, ".git").exists()) {
@@ -25,33 +31,56 @@ if (!java.io.File(sharedFilesDir, ".git").exists()) {
             "(it clones and syncs).",
     )
 }
+val sharedLockFile = java.io.File(rootDir, "shared.lock")
+if (!sharedLockFile.exists()) {
+    throw GradleException(
+        "shared.lock missing at ${sharedLockFile.path}: the tracked declaration that " +
+            "records the shared-files release this build is bound to; restore it.",
+    )
+}
+val sharedLockLines = sharedLockFile.readLines()
+val sharedLockValue: (String) -> String? = { key ->
+    sharedLockLines.firstOrNull { it.startsWith("$key:") }
+        ?.substringAfter(":")?.trim()?.takeIf { it.isNotEmpty() }
+}
 val sharedFilesRelease =
-    try {
-        val resolved =
-            ProcessBuilder(
-                "sh",
-                "-c",
-                "git -C shared-files describe --tags --exact-match 2>/dev/null || " +
-                    "git -C shared-files rev-parse --short HEAD",
-            ).directory(rootDir).start().inputStream.bufferedReader().readText().trim()
-        if (resolved.isEmpty()) {
-            throw GradleException(
-                "the shared-files clone at ${sharedFilesDir.path} could not be " +
-                    "identified: git describe --tags --exact-match and git rev-parse " +
-                    "--short HEAD both produced no output. The build consumes the " +
-                    "clone's detekt config and rules, so an unidentifiable clone " +
-                    "fails the build, as a missing one does above — there is no " +
-                    "fallback version string (2026-12-21).",
-            )
-        }
-        resolved
-    } catch (e: java.io.IOException) {
-        throw GradleException(
-            "could not run git to identify the shared-files clone at " +
-                "${sharedFilesDir.path}: ${e.javaClass.name}: ${e.message}",
-            e,
+    sharedLockValue("resolved-tag")?.takeIf { it != "none" }
+        ?: throw GradleException(
+            "shared.lock records no shared-files release: run scripts/build.sh " +
+                "(its gate records the release it verified).",
         )
+val sharedFilesCommit =
+    sharedLockValue("resolved-commit")
+        ?: throw GradleException(
+            "shared.lock records no shared-files commit: run scripts/build.sh " +
+                "(its gate records the release it verified).",
+        )
+val sharedGitDir = java.io.File(sharedFilesDir, ".git")
+val sharedHead = java.io.File(sharedGitDir, "HEAD").readText().trim()
+val sharedCloneCommit =
+    if (sharedHead.startsWith("ref:")) {
+        val ref = sharedHead.removePrefix("ref:").trim()
+        val refFile = java.io.File(sharedGitDir, ref)
+        if (refFile.exists()) {
+            refFile.readText().trim()
+        } else {
+            java.io.File(sharedGitDir, "packed-refs").readLines()
+                .firstOrNull { it.endsWith(" $ref") }?.substringBefore(" ")
+                ?: throw GradleException(
+                    "the shared-files clone at ${sharedFilesDir.path} cannot be identified: " +
+                        "its HEAD ref $ref resolves nowhere; run scripts/build.sh (it re-syncs the clone).",
+                )
+        }
+    } else {
+        sharedHead
     }
+if (sharedCloneCommit != sharedFilesCommit) {
+    throw GradleException(
+        "the shared-files clone at ${sharedFilesDir.path} stands at $sharedCloneCommit, " +
+            "not at the release shared.lock records ($sharedFilesRelease, $sharedFilesCommit); " +
+            "run scripts/build.sh (it syncs the clone to the recorded release).",
+    )
+}
 // The settings script cannot call the app's log() (Log.kt is
 // not loaded at settings time), so the line is stamped here
 // with the same format: a UTC ISO-8601 instant at second
