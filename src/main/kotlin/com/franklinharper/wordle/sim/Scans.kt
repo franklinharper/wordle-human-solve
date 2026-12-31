@@ -121,6 +121,11 @@ class Scans(
         scans: List<Word>,
         open: List<Int>,
     ): Word? {
+        // The slots 4–5 window runs the closing-pair
+        // scan (strategy.md), not the pooled pair table.
+        if (run == listOf(LAST_SLOT - 1, LAST_SLOT)) {
+            return closingPairScan(state, scans, open)
+        }
         val (first, second) = run[0] to run[1]
         var result: Word? = null
         for (head in chantOrder) {
@@ -128,6 +133,36 @@ class Scans(
             if (result != null) break
         }
         return result
+    }
+
+    /**
+     * The closing-pair scan (strategy.md): CLOSING_PAIRS
+     * in read order over the scan words; the first pair
+     * that completes a word surfaces it, in surface
+     * order over the open slots.
+     */
+    private fun closingPairScan(
+        state: KnowledgeState,
+        scans: List<Word>,
+        open: List<Int>,
+    ): Word? {
+        val tried = mutableListOf<String>()
+        for (pair in Player.CLOSING_PAIRS) {
+            if (pair.any { it in state.absent }) {
+                tried += pair.uppercase() + "✗d"
+                continue
+            }
+            val hits = scans.filter { it[LAST_SLOT - 1] == pair[0] && it[LAST_SLOT] == pair[1] }
+            if (hits.isEmpty()) {
+                tried += pair.uppercase() + "✗"
+            } else {
+                tried += pair.uppercase() + "→"
+                trace("  Step 4: closing-pair scan: ${tried.joinToString(" ")}")
+                return surfaceFirst(hits, open)
+            }
+        }
+        trace("  Step 4: closing-pair scan: ${tried.joinToString(" ")} — no word")
+        return null
     }
 
     private fun pairScanHead(

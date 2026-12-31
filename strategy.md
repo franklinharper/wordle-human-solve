@@ -64,6 +64,9 @@ For each guess, in order:
     tested letters follow in chant order (a
     completion may need a letter already on the
     board). Play the first word the fill completes.
+  - At slots 4–5 the fill reads pairs, not letters —
+    the closing-pair scan below governs those two
+    slots wherever the fill reaches them.
 
 - **Step 4 — Generate the word.**
   - Middle doubles first: E or O pinned at one slot of a
@@ -101,12 +104,65 @@ For each guess, in order:
   at least five answers — lives in the code
   (`Player`'s PAIR_TABLE), the single source; this
   document does not copy it.
+- On the slots 4–5 window the scan is the
+  closing-pair scan (next section), not this table.
+  Every other window keeps this table.
 - Slot each pair into the window, pronounce the whole
   skeleton. First pair that sounds like a word is the
   candidate.
 - Skip any pair containing a dead letter.
 - One slot of the window already pinned → not a pair
   window; drop to the one-gap scan for that slot.
+
+### Closing-pair scan
+
+- The last two slots are filled by pair, not by
+  letter. The inventory is one memorised word list —
+  the sentences below; their content words are 33,
+  and they carry the 30 most frequent closing pairs
+  (slots 4–5 with both letters consonants, the
+  Y-final pairs included) and, as a by-product, the
+  30 most frequent opening pairs. The pairs in read
+  order live in the code (`Player`'s CLOSING_PAIRS),
+  the single source; this section states the read.
+- Read order: the Y-final pairs first, then the
+  doubles, then the digraphs, then the plain
+  blends — alphabetical by pair inside each family.
+  Skip any pair containing a dead letter.
+- Both slots open: read the pairs in order,
+  picturing a completion of the frame for each pair;
+  the first word that surfaces is the play.
+  - At procedure entry — Step 1 done, slot 3
+    pinned, slots 4–5 open — this read comes before
+    the phase pick.
+  - In Step 3, when the fill reaches slots 4–5
+    with both open, this read replaces the letter
+    fill for those two slots.
+  - In Step 4, a pair scan on the 4–5 window is
+    this read.
+- Slot 4's letter set, slot 5 still open, inside
+  the Step 3 fill: try that head's closing seconds
+  first, in the read order, before the fill's
+  usual letter order. (In Step 4 this state
+  cannot arise: slot 5 alone open leaves at most
+  one unknown letter, which is Step 5.)
+- No pair on the list produces a word → fill
+  slots 4–5 by the chant, as before.
+- The Y-final family leads the read, so a Y ending
+  the list carries is pictured during the read
+  itself; the Words-ending-in-Y fallback below
+  serves the Y endings the list does not carry.
+- The sentences (their content words are the list):
+
+> In a dingy lobby, a shaky bunny with a raspy
+> voice madly begged for a tasty pansy; the balmy
+> story wasn't ready.
+> A gruff chill on the couch: no floss, no brush —
+> just slang, depth and one trick.
+> The saint turned the crank, on alert for the
+> beast; don't drown the board, don't blend the
+> clamp — spelt it right by the cairn.
+> A scary, toxic, mossy trio.
 
 ### One-gap scan
 

@@ -293,6 +293,7 @@ private const val CARD_PARAM_DATA = 18
 fun writeApkg(
     notes: List<DeckNote>,
     outFile: Path,
+    identity: DeckIdentity = WORDLE_IDENTITY,
 ) {
     val timestampMs = System.currentTimeMillis()
     val timestampSec = timestampMs / 1000
@@ -303,8 +304,8 @@ fun writeApkg(
             .getConnection("jdbc:sqlite:${dbFile.toAbsolutePath()}")
             .use { conn ->
                 createCollectionSchema(conn)
-                updateColJson(conn, timestampSec)
-                insertNotesAndCards(conn, notes, timestampSec, timestampMs)
+                updateColJson(conn, timestampSec, identity)
+                insertNotesAndCards(conn, notes, timestampSec, timestampMs, identity)
             }
         writeApkgZip(dbFile, outFile)
     } finally {
@@ -328,19 +329,20 @@ private fun createCollectionSchema(conn: Connection) {
 private fun updateColJson(
     conn: Connection,
     timestampSec: Long,
+    identity: DeckIdentity,
 ) {
     val decksJson =
         dumpJson(
             JObj(
                 listOf(
                     "1" to defaultDeckJson(),
-                    DECK_ID.toString() to deckJson(),
+                    identity.deckId.toString() to deckJson(identity),
                 ),
             ),
         )
     val modelsJson =
         dumpJson(
-            JObj(listOf(MODEL_ID.toString() to modelJson(timestampSec))),
+            JObj(listOf(identity.modelId.toString() to modelJson(timestampSec, identity))),
         )
     conn
         .prepareStatement("UPDATE col SET decks = ?")
@@ -361,6 +363,7 @@ private fun insertNotesAndCards(
     notes: List<DeckNote>,
     timestampSec: Long,
     firstId: Long,
+    identity: DeckIdentity,
 ) {
     var nextId = firstId
     conn
@@ -375,8 +378,8 @@ private fun insertNotesAndCards(
                     for (note in notes) {
                         val noteId = nextId++
                         val cardId = nextId++
-                        insertNote(ps, note, noteId, timestampSec)
-                        insertCard(cardPs, cardId, noteId, timestampSec)
+                        insertNote(ps, note, noteId, timestampSec, identity)
+                        insertCard(cardPs, cardId, noteId, timestampSec, identity)
                     }
                 }
         }
@@ -387,10 +390,11 @@ private fun insertNote(
     note: DeckNote,
     noteId: Long,
     timestampSec: Long,
+    identity: DeckIdentity,
 ) {
     ps.setLong(NOTE_PARAM_ID, noteId)
-    ps.setString(NOTE_PARAM_GUID, guidFor("wordle:${note.role}"))
-    ps.setLong(NOTE_PARAM_MID, MODEL_ID)
+    ps.setString(NOTE_PARAM_GUID, guidFor("${identity.guidPrefix}:${note.role}"))
+    ps.setLong(NOTE_PARAM_MID, identity.modelId)
     ps.setLong(NOTE_PARAM_MOD, timestampSec)
     ps.setLong(NOTE_PARAM_USN, -1)
     ps.setString(NOTE_PARAM_TAGS, "  ")
@@ -407,10 +411,11 @@ private fun insertCard(
     cardId: Long,
     noteId: Long,
     timestampSec: Long,
+    identity: DeckIdentity,
 ) {
     cardPs.setLong(CARD_PARAM_ID, cardId)
     cardPs.setLong(CARD_PARAM_NID, noteId)
-    cardPs.setLong(CARD_PARAM_DID, DECK_ID)
+    cardPs.setLong(CARD_PARAM_DID, identity.deckId)
     cardPs.setLong(CARD_PARAM_ORD, 0)
     cardPs.setLong(CARD_PARAM_MOD, timestampSec)
     cardPs.setLong(CARD_PARAM_USN, -1)

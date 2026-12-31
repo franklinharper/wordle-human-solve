@@ -265,3 +265,26 @@ consonant (NUTTY's TT; SCOOT's and YAHOO's OO). Nothing on
 the board rules out a second copy unless a gray copy caps
 the count — which is why every scan in the strategy can
 name letters already on the board.
+
+## Closing pairs
+
+**Survey the small set.** When a frame pins the middle
+and leaves slots 4–5 open, the freedom that remains is
+a pair — and the pair inventory is short: 30 pairs
+cover 83% of the candidates that close with two
+consonants. The letter-by-letter fill spends its choices
+in slot order, reaching the most constrained part of
+the word last and one letter at a time. Reading the
+pairs first shows the whole space before a letter is
+spent (game #2021, 2026-12-31: SPILL spent slot 5 on a
+second L, where the pair read — LL, NG, FF, … — would
+have laid out the frame's endings first).
+
+**One list, both ends.** The memorised form is a word
+list, not a pair list: each word carries an opening
+pair as well as a closing one, and the words were
+chosen so the 33 of them cover the 30 most frequent
+opening pairs too. The pairs are grouped in families —
+Y endings, doubles, digraphs, blends — alphabetical
+inside each family, so the order is regenerated rather
+than recalled, and each family rides on one sentence.

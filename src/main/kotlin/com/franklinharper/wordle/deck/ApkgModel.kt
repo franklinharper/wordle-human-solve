@@ -7,6 +7,47 @@ const val DECK_ID = 2057711934L
 const val MODEL_NAME = "Wordle Card"
 const val DECK_NAME = "Wordle"
 
+// The closing-pair deck's own identities, distinct from
+// the main deck's so the two packages import side by side.
+const val PAIRS_MODEL_ID = 1526773891L
+const val PAIRS_DECK_ID = 2081437655L
+const val PAIRS_MODEL_NAME = "Wordle Pairs Card"
+const val PAIRS_DECK_NAME = "Wordle Pairs"
+
+/**
+ * One deck's Anki identity: the model and deck IDs and
+ * names written into its package, its description, and
+ * the prefix its note GUIDs are seeded from.
+ */
+data class DeckIdentity(
+    val modelId: Long,
+    val deckId: Long,
+    val modelName: String,
+    val deckName: String,
+    val description: String,
+    val guidPrefix: String,
+)
+
+val WORDLE_IDENTITY =
+    DeckIdentity(
+        modelId = MODEL_ID,
+        deckId = DECK_ID,
+        modelName = MODEL_NAME,
+        deckName = DECK_NAME,
+        description = DECK_DESCRIPTION,
+        guidPrefix = "wordle",
+    )
+
+val PAIRS_IDENTITY =
+    DeckIdentity(
+        modelId = PAIRS_MODEL_ID,
+        deckId = PAIRS_DECK_ID,
+        modelName = PAIRS_MODEL_NAME,
+        deckName = PAIRS_DECK_NAME,
+        description = PAIRS_DECK_DESCRIPTION,
+        guidPrefix = "wordle-pairs",
+    )
+
 // genanki's default field font size in the model JSON.
 private const val FIELD_FONT_SIZE = 20L
 
@@ -35,17 +76,26 @@ private const val DECK_DESCRIPTION =
         "and drills), and placement drills for boards with three " +
         "floating yellows."
 
-internal fun modelJson(timestampSec: Long): JObj = JObj(
+private const val PAIRS_DECK_DESCRIPTION =
+    "The closing-pair word list of Frank's hard-mode Wordle " +
+        "system: 33 words in four sentence groups, carrying the " +
+        "30 most frequent closing pairs (slots 4-5) and the 30 " +
+        "most frequent opening pairs."
+
+internal fun modelJson(
+    timestampSec: Long,
+    identity: DeckIdentity = WORDLE_IDENTITY,
+): JObj = JObj(
     listOf(
         "css" to JStr(MODEL_CSS),
-        "did" to JNum(DECK_ID),
+        "did" to JNum(identity.deckId),
         "flds" to modelFieldsJson(),
-        "id" to JStr(MODEL_ID.toString()),
+        "id" to JStr(identity.modelId.toString()),
         "latexPost" to JStr(LATEX_POST),
         "latexPre" to JStr(LATEX_PRE),
         "latexsvg" to JBool(false),
         "mod" to JNum(timestampSec),
-        "name" to JStr(MODEL_NAME),
+        "name" to JStr(identity.modelName),
         "req" to modelReqJson(),
         "sortf" to JNum(0),
         "tags" to JArr(emptyList()),
@@ -132,18 +182,18 @@ internal fun defaultDeckJson(): JObj = JObj(
     ),
 )
 
-internal fun deckJson(): JObj = JObj(
+internal fun deckJson(identity: DeckIdentity = WORDLE_IDENTITY): JObj = JObj(
     listOf(
         "collapsed" to JBool(false),
         "conf" to JNum(1),
-        "desc" to JStr(DECK_DESCRIPTION),
+        "desc" to JStr(identity.description),
         "dyn" to JNum(0),
         "extendNew" to JNum(0),
         "extendRev" to JNum(DECK_EXTEND_REV),
-        "id" to JNum(DECK_ID),
+        "id" to JNum(identity.deckId),
         "lrnToday" to JArr(listOf(JNum(DECK_TODAY_INDEX), JNum(2))),
         "mod" to JNum(DECK_MOD_SECONDS),
-        "name" to JStr(DECK_NAME),
+        "name" to JStr(identity.deckName),
         "newToday" to JArr(listOf(JNum(DECK_TODAY_INDEX), JNum(2))),
         "revToday" to JArr(listOf(JNum(DECK_TODAY_INDEX), JNum(0))),
         "timeToday" to JArr(listOf(JNum(DECK_TODAY_INDEX), JNum(DECK_TIME_TODAY_SECONDS))),

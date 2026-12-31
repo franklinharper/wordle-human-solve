@@ -98,6 +98,8 @@ class Player(
 
     private val step4 = Step4(scanEngine, chantOrder, trace)
 
+    private val step3Fill = Step3Fill(trace)
+
     /** Words from [words] consistent with the board state. */
     private fun fits(
         state: KnowledgeState,
@@ -296,6 +298,16 @@ class Player(
         val openSlots = (0..LAST_SLOT).filter { it !in fixed }
         val seatedCompletions = completions.filter { matches(it, seating) }
         val seatedGuessFits = guessFits.filter { matches(it, seating) }
+        // The closing-pair read at procedure entry
+        // (strategy.md, Closing-pair scan): slot 3
+        // pinned and slots 4–5 both open → the pairs
+        // are read before the phase pick. No listed
+        // pair produces a word → the phases run as
+        // usual.
+        if (LAST_SLOT - 2 in fixed && LAST_SLOT - 1 in openSlots && LAST_SLOT in openSlots) {
+            val closing = closingPairRead(state, seatedCompletions, openSlots)
+            if (closing != null) return closing
+        }
         // Step 2 — pick the phase by the unknown-letter
         // count (strategy.md). No rule counts or ranks the
         // words that match; the steps enumerate and the
@@ -383,36 +395,41 @@ class Player(
         val fresh = chantOrder.filter { it !in tested }
         val loopOrder = fresh + chantOrder.filter { it in tested }
 
-        fun walk(
-            slotIndex: Int,
-            cands: List<Word>,
-            prefix: String,
-        ): Word? {
-            var result: Word? = null
-            if (slotIndex == openSlots.size) {
-                result = cands.firstOrNull()
+        return step3Fill.fill(candidates, openSlots, loopOrder)
+    }
+
+    /**
+     * The closing-pair read (strategy.md): run
+     * CLOSING_PAIRS in read order over the completions;
+     * the first pair that completes a word surfaces it —
+     * the first of that pair's completions in surface
+     * order over the open slots. Null when no listed
+     * pair completes a word.
+     */
+    private fun closingPairRead(
+        state: KnowledgeState,
+        candidates: List<Word>,
+        openSlots: List<Int>,
+    ): Word? {
+        val tried = mutableListOf<String>()
+        for (pair in CLOSING_PAIRS) {
+            val dead = pair.any { it in state.absent }
+            val hits =
+                if (dead) {
+                    emptyList()
+                } else {
+                    candidates.filter { it[LAST_SLOT - 1] == pair[0] && it[LAST_SLOT] == pair[1] }
+                }
+            if (hits.isEmpty()) {
+                tried += pair.uppercase() + "✗" + if (dead) "d" else ""
             } else {
-                val slot = openSlots[slotIndex]
-                val tried = mutableListOf<String>()
-                for (ch in loopOrder) {
-                    val sub = cands.filter { it[slot] == ch }
-                    if (sub.isEmpty()) {
-                        tried += "${ch.uppercase()}✗"
-                    } else {
-                        tried += "${ch.uppercase()}→"
-                        trace("  Step 3: $prefix slot ${slot + 1}: ${tried.joinToString(" ")}")
-                        result = walk(slotIndex + 1, sub, "$prefix slot ${slot + 1}=${ch.uppercase()};")
-                        if (result != null) break
-                        tried[tried.lastIndex] = "${ch.uppercase()}✗(dead end)"
-                    }
-                }
-                if (result == null) {
-                    trace("  Step 3: $prefix slot ${slot + 1}: ${tried.joinToString(" ")}")
-                }
+                tried += pair.uppercase() + "→"
+                trace("  Closing-pair scan: ${tried.joinToString(" ")}")
+                return scanEngine.surfaceFirst(hits, openSlots)
             }
-            return result
         }
-        return walk(0, candidates, "")
+        trace("  Closing-pair scan: ${tried.joinToString(" ")} — no word")
+        return null
     }
 
     /** Step 5 — completions pictured: play the first that surfaces. */
@@ -513,6 +530,34 @@ class Player(
                 'x' to "iet",
                 'q' to "u",
                 'j' to "oue",
+            )
+
+        // The census bar for the closing-pair inventory
+        // below: a pair at slots 4–5 is listed when at
+        // least this many candidates carry it.
+        const val CLOSING_PAIR_MIN_COUNT = 12
+
+        /**
+         * The closing-pair inventory — the single source;
+         * strategy.md (Closing-pair scan) references it.
+         * The most frequent pairs at slots 4–5 with both
+         * letters consonants (a final Y counts as a
+         * consonant there) — every such pair carried by
+         * at least [CLOSING_PAIR_MIN_COUNT] candidates —
+         * in read order: the Y-final pairs, the doubles,
+         * the digraphs, then the plain blends,
+         * alphabetical by pair inside each family.
+         */
+        val CLOSING_PAIRS =
+            listOf(
+                // Y-final pairs.
+                "by", "dy", "gy", "ky", "ly", "my", "ny", "py", "ry", "sy", "ty",
+                // Doubles.
+                "ff", "ll", "ss",
+                // Digraphs.
+                "ch", "ck", "ng", "sh", "th",
+                // Plain blends.
+                "ht", "lt", "mp", "nd", "nk", "nt", "rd", "rn", "rt", "st", "wn",
             )
     }
 }
