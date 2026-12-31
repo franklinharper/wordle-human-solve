@@ -20,9 +20,8 @@ object PairsDeck {
     /** The deck's expected size — the single place the number lives. */
     const val EXPECTED_COUNT = 5
 
-    /** One sentence group: its card name, the sentence, and the sentence's content words, in sentence order. */
+    /** One sentence group: its role, the sentence, and the sentence's content words, in sentence order. */
     class Group(
-        val name: String,
         val role: String,
         val sentence: String,
         val words: List<String>,
@@ -31,7 +30,6 @@ object PairsDeck {
     val GROUPS =
         listOf(
             Group(
-                name = "Y endings",
                 role = "pairs:y-finals",
                 sentence =
                 "In a dingy lobby, a shaky bunny with a raspy voice madly begged " +
@@ -43,7 +41,6 @@ object PairsDeck {
                 ),
             ),
             Group(
-                name = "Doubles and digraphs",
                 role = "pairs:doubles-digraphs",
                 sentence =
                 "A gruff chill on the couch: no floss, no brush — " +
@@ -61,7 +58,6 @@ object PairsDeck {
                 ),
             ),
             Group(
-                name = "Blends",
                 role = "pairs:blends",
                 sentence =
                 "The saint turned the crank, on alert for the beast; don't drown " +
@@ -73,7 +69,6 @@ object PairsDeck {
                 ),
             ),
             Group(
-                name = "Opening-only",
                 role = "pairs:openings",
                 sentence = "A scary, toxic, mossy trio.",
                 words = listOf("scary", "toxic", "mossy"),
@@ -125,29 +120,46 @@ object PairsDeck {
         front =
         wrap(
             bodyDiv(
-                "Closing pairs — ${group.name}. " +
-                    "Recite the sentence and its words.",
+                "Recite the sentence that starts with " +
+                    "\"${promptPrefix(group)}...\"",
             ),
         ),
         back = wrap(groupBack(group)),
     )
 
+    /**
+     * The front's prompt: the sentence's opening words
+     * up to and including its first list word,
+     * uppercased — the ellipsis falls right after the
+     * first word to be memorised, so the prompt gives
+     * the start and nothing more. The list words carry
+     * opening pairs as well as closing ones, so the
+     * prompt names neither.
+     */
+    private fun promptPrefix(group: Group): String {
+        val first = group.words.first()
+        val tokens = group.sentence.split(" ")
+        val upto =
+            tokens.indexOfFirst {
+                it.trimEnd(',', ';', ':', '.').equals(first, ignoreCase = true)
+            }
+        if (upto < 0) {
+            fail("error: sentence '${group.sentence}' does not open with '$first'")
+        }
+        return tokens.subList(0, upto + 1)
+            .joinToString(" ") { it.trimEnd(',', ';', ':', '.') }
+            .uppercase()
+    }
+
     private fun fullNote(): DeckNote = DeckNote(
         role = "pairs:full",
-        front =
-        wrap(
-            bodyDiv(
-                "Closing pairs — the whole list. " +
-                    "Recite all four sentences.",
-            ),
-        ),
+        front = wrap(bodyDiv("Recite all four sentences.")),
         back = wrap(GROUPS.joinToString("") { groupBack(it) }),
     )
 
     /**
-     * One group's back: the sentence with its words
-     * bolded, the words with both pairs marked, and
-     * the pairs it carries.
+     * One group's back: the sentence alone, its list
+     * words bolded — nothing else on the card.
      */
     private fun groupBack(group: Group): String {
         val bolded =
@@ -156,26 +168,6 @@ object PairsDeck {
                     "<b>${match.value.uppercase()}</b>"
                 }
             }
-        val marked =
-            group.words.joinToString(" · ") { word ->
-                val upper = word.uppercase()
-                "<b>${upper.substring(0, 2)}</b>${upper[2]}<b>${upper.substring(3)}</b>"
-            }
-        // The pairs this group exists to carry: the closing
-        // pairs for the three closing groups (in the scan's
-        // read order), the opening pairs for the
-        // opening-only group (alphabetical — no scan reads
-        // them in an order).
-        val pairs =
-            if (group.role == "pairs:openings") {
-                group.words.map { it.substring(0, 2) }.sorted()
-            } else {
-                Player.CLOSING_PAIRS.filter { pair ->
-                    group.words.any { it.substring(3) == pair }
-                }
-            }
-        return bodyDiv(bolded) +
-            bodyDiv(marked) +
-            bodyDiv("Pairs: " + pairs.joinToString(" ") { it.uppercase() })
+        return bodyDiv(bolded)
     }
 }
