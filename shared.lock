@@ -6,5 +6,5 @@
 items: detekt-config, detekt-rules, push-script
 gate: scripts/gate.sh
 protected: none
-resolved-tag: v9
-resolved-commit: eca0e52be99bbf5979bfad7875cde920293402a9
+resolved-tag: v10
+resolved-commit: 4c7484dd69d6e57a728f9683e50a1c7d10aef3d6
