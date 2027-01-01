@@ -31,13 +31,7 @@ class CellPricer(
             repoRoot: Path,
             guesses: List<Word>,
         ): CellPricer {
-            val cacheFile = ExactValueCache.fileFor(repoRoot)
-            val valuer =
-                ExactValuer(
-                    guesses,
-                    ExactValueCache.load(cacheFile),
-                    ExactValueCache.appender(cacheFile),
-                )
+            val valuer = ExactValuer(guesses, ExactValueCache.open(repoRoot))
             return CellPricer(valuer, FittedValues.load(repoRoot))
         }
     }

@@ -2,7 +2,6 @@ package com.franklinharper.wordle.core
 
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
 
 /**
@@ -22,26 +21,24 @@ const val EXACT_CELL_LIMIT = 12
  * in the guess list may follow, so the value is a
  * property of the set and the game, not of the board
  * that produced it (grill Q3, 2026-12-28). Values are
- * memoized in [cache]; [onNewValue] hears about each
- * value as it is first computed (the disk cache's
- * appender, in production).
+ * memoized in [store] — in production the sharded
+ * on-disk store, so a value computed once is priced
+ * once, across every run.
  */
 class ExactValuer(
     private val guesses: List<Word>,
-    private val cache: MutableMap<List<Word>, Double> = mutableMapOf(),
-    private val onNewValue: ((set: List<Word>, value: Double) -> Unit)? = null,
+    private val store: ExactValueStore = InMemoryExactValueStore(),
 ) {
     /** Expected guesses to solve [set] under optimal play. */
     fun value(set: List<Word>): Double {
         val key = set.sortedBy { it.value }
-        return cache[key] ?: computeValue(key)
+        return store.get(key) ?: computeValue(key)
     }
 
     private fun computeValue(key: List<Word>): Double {
         // A known word still costs the guess that plays it.
         val value = if (key.size == 1) 1.0 else searchValue(key)
-        cache[key] = value
-        onNewValue?.invoke(key, value)
+        store.put(key, value)
         return value
     }
 
@@ -150,11 +147,13 @@ private fun wordLetterMask(word: Word): Int {
 private fun setLetterMask(set: List<Word>): Int = set.fold(0) { acc, word -> acc or wordLetterMask(word) }
 
 /**
- * The on-disk exact-value cache: one file per
+ * The on-disk exact-value cache: one store per
  * candidate pool under build/ (gitignored, wipeable).
- * The pool's hash names the file, so a pool change
- * starts a fresh cache instead of reading stale
- * values (grill Q5, 2026-12-28).
+ * The pool's hash names the store's directory, so a
+ * pool change starts a fresh cache instead of reading
+ * stale values (grill Q5, 2026-12-28). The store is
+ * sharded — see [ShardedExactValueStore] for why the
+ * single file it replaces had to go.
  */
 object ExactValueCache {
     // Enough of the SHA-256 digest to name the pool.
@@ -163,45 +162,28 @@ object ExactValueCache {
     // The digest renders in hexadecimal.
     private const val HEX_RADIX = 16
 
-    fun fileFor(repoRoot: Path): Path {
+    /** The production store for a repo, migrated on open. */
+    fun open(repoRoot: Path): ExactValueStore = ShardedExactValueStore(dirFor(repoRoot), legacyFileFor(repoRoot))
+
+    fun dirFor(repoRoot: Path): Path {
+        val name = "exact-values-" + poolHash(repoRoot)
+        return repoRoot.resolve("build").resolve(name)
+    }
+
+    /** The pre-sharding single file, folded in on first open. */
+    fun legacyFileFor(repoRoot: Path): Path {
+        val name = "exact-values-" + poolHash(repoRoot) + ".tsv"
+        return repoRoot.resolve("build").resolve(name)
+    }
+
+    private fun poolHash(repoRoot: Path): String {
         val digest = MessageDigest.getInstance("SHA-256")
         for (name in listOf("answers.txt", "extra-candidates.txt")) {
             digest.update(Files.readAllBytes(repoRoot.resolve(name)))
         }
-        val hash =
-            digest
-                .digest()
-                .joinToString("") { it.toUByte().toString(HEX_RADIX).padStart(2, '0') }
-                .take(HASH_HEX_LENGTH)
-        return repoRoot.resolve("build").resolve("exact-values-$hash.tsv")
-    }
-
-    fun load(file: Path): MutableMap<List<Word>, Double> {
-        val cache = mutableMapOf<List<Word>, Double>()
-        if (Files.exists(file)) {
-            for (line in Files.readAllLines(file)) {
-                if (line.isBlank()) continue
-                val parts = line.split('\t')
-                require(parts.size == 2) {
-                    "corrupt exact-value cache line in $file: '$line' — delete the file and re-run"
-                }
-                cache[parts[0].split(',').map { Word(it) }] = parts[1].toDouble()
-            }
-        }
-        return cache
-    }
-
-    /** An appender recording each newly computed value as it lands. */
-    fun appender(file: Path): (List<Word>, Double) -> Unit {
-        Files.createDirectories(file.parent)
-        return { set, value ->
-            val line = set.joinToString(",") { it.value } + "\t" + value + "\n"
-            Files.writeString(
-                file,
-                line,
-                StandardOpenOption.CREATE,
-                StandardOpenOption.APPEND,
-            )
-        }
+        return digest
+            .digest()
+            .joinToString("") { it.toUByte().toString(HEX_RADIX).padStart(2, '0') }
+            .take(HASH_HEX_LENGTH)
     }
 }

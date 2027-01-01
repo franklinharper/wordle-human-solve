@@ -62,18 +62,32 @@ class ExactValueTest {
     }
 
     @Test
-    fun `computed values land in the cache and are reused`() {
-        val cache = mutableMapOf<List<Word>, Double>()
-        val heard = mutableListOf<List<Word>>()
-        val valuer =
-            ExactValuer(guesses, cache) { set, _ -> heard += set }
+    fun `computed values land in the store and are reused`() {
+        val store = RecordingStore()
+        val valuer = ExactValuer(guesses, store)
         val triple = listOf(Word("shift"), Word("smith"), Word("swift"))
         val first = valuer.value(triple)
-        assertTrue(cache.containsKey(triple.sortedBy { it.value }))
-        assertTrue(heard.isNotEmpty())
-        val heardCount = heard.size
-        val second = ExactValuer(guesses, cache).value(triple)
+        assertTrue(store.get(triple.sortedBy { it.value }) != null)
+        assertTrue(store.puts.isNotEmpty())
+        val putCount = store.puts.size
+        val second = ExactValuer(guesses, store).value(triple)
         assertEquals(first, second, 1e-9)
-        assertEquals(heardCount, heard.size)
+        assertEquals(putCount, store.puts.size)
+    }
+
+    /** An in-memory store that records what was put to it. */
+    private class RecordingStore : ExactValueStore {
+        private val delegate = InMemoryExactValueStore()
+        val puts = mutableListOf<List<Word>>()
+
+        override fun get(key: List<Word>): Double? = delegate.get(key)
+
+        override fun put(
+            key: List<Word>,
+            value: Double,
+        ) {
+            puts += key
+            delegate.put(key, value)
+        }
     }
 }

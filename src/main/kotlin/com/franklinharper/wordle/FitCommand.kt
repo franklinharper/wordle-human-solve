@@ -79,13 +79,7 @@ class FitCommand : SuspendingCliktCommand(name = "fit") {
             )
         log("harvesting prefix sets from ${pool.size} simulated games...")
         val harvested = harvestSets(player, pool)
-        val cacheFile = ExactValueCache.fileFor(repoRoot)
-        val valuer =
-            ExactValuer(
-                lists.guesses,
-                ExactValueCache.load(cacheFile),
-                ExactValueCache.appender(cacheFile),
-            )
+        val valuer = ExactValuer(lists.guesses, ExactValueCache.open(repoRoot))
         val measured = measureSets(harvested, valuer, lists.guesses)
         val anchors = anchorsFrom(measured)
         val table = buildFittedTable(anchors, pool.size)
