@@ -14,6 +14,13 @@ const val PAIRS_DECK_ID = 2081437655L
 const val PAIRS_MODEL_NAME = "Wordle Pairs Card"
 const val PAIRS_DECK_NAME = "Wordle Pairs"
 
+// The guess-2 table deck's own identities, distinct
+// again, so all three packages import side by side.
+const val GUESS2_MODEL_ID = 1593048712L
+const val GUESS2_DECK_ID = 2119873456L
+const val GUESS2_MODEL_NAME = "Wordle Guess 2 Card"
+const val GUESS2_DECK_NAME = "Wordle Guess 2"
+
 /**
  * One deck's Anki identity: the model and deck IDs and
  * names written into its package, its description, and
@@ -46,6 +53,16 @@ val PAIRS_IDENTITY =
         deckName = PAIRS_DECK_NAME,
         description = PAIRS_DECK_DESCRIPTION,
         guidPrefix = "wordle-pairs",
+    )
+
+val GUESS2_IDENTITY =
+    DeckIdentity(
+        modelId = GUESS2_MODEL_ID,
+        deckId = GUESS2_DECK_ID,
+        modelName = GUESS2_MODEL_NAME,
+        deckName = GUESS2_DECK_NAME,
+        description = GUESS2_DECK_DESCRIPTION,
+        guidPrefix = "wordle-guess2",
     )
 
 // genanki's default field font size in the model JSON.
@@ -81,6 +98,12 @@ private const val PAIRS_DECK_DESCRIPTION =
         "system: 33 words in four sentence groups, carrying the " +
         "30 most frequent closing pairs (slots 4-5) and the 30 " +
         "most frequent opening pairs."
+
+private const val GUESS2_DECK_DESCRIPTION =
+    "The extended guess-2 table of Frank's hard-mode Wordle " +
+        "system: 42 RAISE patterns in nine sentences — the " +
+        "twelve tabled patterns and the thirty most frequent " +
+        "untabled ones — with a pattern drill per entry."
 
 internal fun modelJson(
     timestampSec: Long,

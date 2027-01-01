@@ -21,6 +21,7 @@ suspend fun main(args: Array<String>) {
             FetchCommand(),
             DeckCommand(),
             PairsDeckCommand(),
+            Guess2DeckCommand(),
             BoardCommand(),
             SimulateCommand(),
             ShapeCommand(),
