@@ -64,7 +64,7 @@ object DeckGenerator {
     /** The deck's expected size — the single place
      * the number lives (review F3); the generator
      * checks against it and the tests reference it. */
-    const val EXPECTED_COUNT = 176
+    const val EXPECTED_COUNT = 212
 
     /**
      * Roles the retired deck design used that must never
@@ -116,8 +116,8 @@ object DeckGenerator {
         // -------------------------------------------------------
         // Assemble.
         //
-        // 176 cards: 29 knowledge (1 opener, 3 sentences,
-        // 8 chant, 12 table + 1 untabled branch,
+        // 212 cards: 65 knowledge (1 opener, 9 sentences,
+        // 8 chant, 42 table + 1 untabled branch,
         // 3 doubles facts, 1 scan-order fact), 52 pair
         // memory (22 full recall + 24 ladder + 6 first
         // chunk), 8 triple

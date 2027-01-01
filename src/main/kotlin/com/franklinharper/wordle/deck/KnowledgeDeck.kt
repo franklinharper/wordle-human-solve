@@ -35,21 +35,16 @@ private fun DeckBuild.addOpenerCard() {
 }
 
 private fun DeckBuild.addSentenceCards() {
-    // The guess-2 mnemonic: three sentences whose content
-    // words are the twelve table words. One card per
+    // The guess-2 mnemonic: nine sentences whose content
+    // words are the 42 table words. One card per
     // sentence (the 2026-12-02 deck grill: the deck
     // drills strategy.md, whose guess-2 section is the
     // sentences themselves; the pattern -> word mapping
-    // is the table family's job).
+    // is the table family's job). The sentences and
+    // their words live in Guess2Deck — the one source
+    // both decks draw on.
     val sentences =
-        listOf(
-            "The tangy olden cloth stunk." to
-                listOf("tangy", "olden", "cloth", "stunk"),
-            "The court pilot's cleats glint and float." to
-                listOf("court", "pilot", "cleat", "glint", "float"),
-            "Adorn it, deter it, lunge!" to
-                listOf("adorn", "deter", "lunge"),
-        )
+        Guess2Deck.GROUPS.map { group -> group.sentence to group.words }
     val tableWords = tableRows.map { it.second }.toSet()
     for ((i, sentence) in sentences.withIndex()) {
         val (text, words) = sentence
@@ -74,7 +69,7 @@ private fun DeckBuild.addSentenceCards() {
         )
     }
     if (sentences.flatMap { it.second }.toSet() != tableWords) {
-        fail("error: the sentences do not cover the twelve table words")
+        fail("error: the sentences do not cover the table words")
     }
 }
 
@@ -122,8 +117,14 @@ private fun DeckBuild.addGuess2TableCards() {
     // The guess-2 lookup table: RAISE's pattern -> the
     // word the spec plays.
     for ((pattern, word, letters) in tableRows) {
-        if (word !in answers) {
-            fail("error: table word '$word' is not an answer")
+        // The bar is the candidate pool, not answers.txt
+        // alone: four extension words (IRKED, TAUPE,
+        // INDIE, ANTSY) are extra candidates the
+        // procedure itself plays — the original twelve
+        // all happened to be answers, so the stricter
+        // check never bit before the extension.
+        if (word !in pool) {
+            fail("error: table word '$word' is not a candidate")
         }
         if (answers.none { feedbackString("raise", it) == pattern }) {
             fail("error: no answer gives RAISE pattern $pattern")
@@ -146,15 +147,18 @@ private fun DeckBuild.addGuess2TableCards() {
 
 private fun DeckBuild.addUntabledCard() {
     // The untabled branch (strategy.md, Guess 2): a
-    // pattern outside the twelve has no table word —
+    // pattern outside the 42 has no table word —
     // the Guesses 3–6 procedure runs from guess 2.
+    // (Restaged 2026-12-31: ABATE's pattern 01002
+    // joined the table with the extension — ATONE —
+    // so the branch is shown on AGING's 01200.)
     run {
-        val answer = "abate"
+        val answer = "aging"
         val pattern = feedbackString("raise", answer)
         if (tableRows.any { it.first == pattern }) {
             fail(
                 "error: guess2:untabled: pattern $pattern " +
-                    "is one of the twelve after all",
+                    "is one of the 42 after all",
             )
         }
         add(
@@ -169,7 +173,7 @@ private fun DeckBuild.addUntabledCard() {
                 bodyDiv("<b>No table word</b>") +
                     promptDiv(
                         "Pattern $pattern isn't one of the " +
-                            "twelve. Go to the Guesses 3–6 " +
+                            "forty-two. Go to the Guesses 3–6 " +
                             "procedure, starting at guess 2.",
                     ),
             ),

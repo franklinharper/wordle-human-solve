@@ -102,8 +102,8 @@ private const val PAIRS_DECK_DESCRIPTION =
 private const val GUESS2_DECK_DESCRIPTION =
     "The extended guess-2 table of Frank's hard-mode Wordle " +
         "system: 42 RAISE patterns in nine sentences — the " +
-        "twelve tabled patterns and the thirty most frequent " +
-        "untabled ones — with a pattern drill per entry."
+        "original twelve and the thirty most frequent " +
+        "formerly-untabled ones — with a pattern drill per entry."
 
 internal fun modelJson(
     timestampSec: Long,

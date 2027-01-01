@@ -80,14 +80,27 @@ remaining candidates; E (45.6%) and A (39.2%) are closest to
 
 ## Guess 2: sentences, not structure
 
-The twelve table words are remembered as three sentences
-whose content words are the words themselves. That is the
+The table words are remembered as sentences whose
+content words are the words themselves. That is the
 memorization method — reciting the sentences brings the
 words back. An earlier version of the strategy described a
 structural taxonomy instead (no hits → CLOTH, one yellow →
 …, two yellows → …); it was removed because it describes a
 way of deriving the words that is not how they are actually
 recalled.
+
+The table grew from twelve patterns to 42 on 2026-12-31:
+the thirty most frequent untabled patterns joined, each
+with the word the procedure itself plays for that
+pattern, carried by six more sentences. The extension
+was measured against pair-search memorisation for
+guess 2 and won on cost: one board→word association per
+pattern, recognition rather than generation, and the
+words are the vowel-finding words the untabled search
+was producing anyway — the table pre-computes that
+search. Twelve patterns covered 48% of games; 42 cover
+83%. It changes speed, never the line: every added word
+is the procedure's own guess for its pattern.
 
 ## The chant
 

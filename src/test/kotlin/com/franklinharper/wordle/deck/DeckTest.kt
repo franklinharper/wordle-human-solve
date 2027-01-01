@@ -130,7 +130,7 @@ class DeckGeneratorTest {
     fun knowledgeFamilies() {
         assertTrue(byRole.containsKey("opener"))
         assertEquals(
-            setOf("sentence:1", "sentence:2", "sentence:3"),
+            (1..9).map { "sentence:$it" }.toSet(),
             rolesWith("sentence:"),
         )
         assertEquals(

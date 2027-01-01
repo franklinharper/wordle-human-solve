@@ -84,15 +84,16 @@ class Guess2DeckTest {
     }
 
     @Test
-    fun tableCoversTheTwelveAndTheThirty() {
-        // The extended table is the twelve patterns of
-        // DeckBuild.tableRows plus thirty more, all
-        // distinct, and it agrees with the twelve where
-        // they overlap.
+    fun tableMatchesTheBookTable() {
+        // The deck's table is the book's table
+        // (DeckBuild.tableRows): the original twelve
+        // plus the thirty-pattern extension, adopted
+        // 2026-12-31 — same patterns, same words.
         assertEquals(42, Guess2Deck.ENTRIES.size)
         assertEquals(42, Guess2Deck.ENTRIES.map { it.pattern }.toSet().size)
         val deckTable = Guess2Deck.ENTRIES.associate { it.pattern to it.word }
         val build = DeckBuild(repoRoot)
+        assertEquals(build.tableRows.size, Guess2Deck.ENTRIES.size)
         for ((pattern, word, _) in build.tableRows) {
             assertEquals(word, deckTable[pattern], "table word for $pattern")
         }

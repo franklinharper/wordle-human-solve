@@ -367,10 +367,10 @@ private fun DeckBuild.addCompletionTrapCard() {
 }
 
 internal fun DeckBuild.buildSProbe() {
-    // The standing fact, asserted once: no guess-2
-    // table word carries S at slot 4.
-    if (tableRows.any { it.second[PENULTIMATE_SLOT] == 's' }) {
-        fail("error: a guess-2 table word carries S at slot 4")
+    // Standing fact: a table word carries S at slot 4 only
+    // where its pattern pins S green there — the replay.
+    if (tableRows.any { it.second[PENULTIMATE_SLOT] == 's' && it.first[PENULTIMATE_SLOT] != '2' }) {
+        fail("error: a guess-2 table word tests S at slot 4")
     }
     val cards =
         listOf(
@@ -427,9 +427,9 @@ internal fun DeckBuild.buildSProbe() {
             wrap(
                 bodyDiv("<b>${probe.uppercase()}</b>") +
                     promptDiv(
-                        "No guess-2 table word carries S at " +
-                            "slot 4, so the S-endings are " +
-                            "untested. Probe ${ending.uppercase()} " +
+                        "Guess 2 never tests the S-endings — its word " +
+                            "carries S at slot 4 only as the green's replay. " +
+                            "Probe ${ending.uppercase()} " +
                             "with a word that puts S at 4 and " +
                             "the ending after it.",
                     ),

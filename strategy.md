@@ -15,10 +15,16 @@ run in your head. (The reasoning behind it lives in
 > The tangy olden cloth stunk.
 > The court pilot's cleats glint and float.
 > Adorn it, deter it, lunge!
+> The inept had eaten the setup: an ascot can't atone.
+> A trope-filled arena irked the attic's early risers.
+> The tardy, grimy, spiky taupe indie band.
+> Argue the irony and retch, surly Sally.
+> An olive at first sight: antsy arson, then serum.
+> The state of the obese trait is an asset gone lousy.
 
-- The content words are the twelve guess-2 words. Play
+- The content words are the 42 guess-2 words. Play
   the one your RAISE pattern calls for.
-- Pattern not one of the twelve → go to the Guesses
+- Pattern not one of the 42 → go to the Guesses
   3–6 procedure, starting at guess 2.
 
 ## Guesses 3–6
@@ -198,8 +204,9 @@ For each guess, in order:
   split.
 - E and O are the only vowels that double side by side
   across the middle.
-- ST, SH and SS endings: RAISE pins S green at slot 4
-  and no guess-2 word carries S there — probe with an
+- ST, SH and SS endings: RAISE pins S green at slot 4;
+  a guess-2 word carries S there only as that green's
+  replay and never tests the ending — probe with an
   S-word instead (STASH, AMASS, BLAST).
 - The keyboard shows which letters are alive. It is
   never the scan order.

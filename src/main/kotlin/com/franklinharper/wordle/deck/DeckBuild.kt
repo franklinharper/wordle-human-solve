@@ -80,6 +80,42 @@ internal class DeckBuild(
             Triple("01001", "cleat", "C, L, T"),
             Triple("00002", "lunge", "L, U, N, G"),
             Triple("00200", "glint", "G, L, N, T"),
+            // The extension (Frank, 2026-12-31): the
+            // thirty most frequent untabled patterns,
+            // each with the word the Guesses 3–6
+            // procedure itself plays for that pattern —
+            // the table changes speed, never the line.
+            // In corpus frequency order.
+            Triple("00101", "inept", "N, P, T"),
+            Triple("02001", "eaten", "T, N"),
+            Triple("00011", "setup", "T, U, P"),
+            Triple("01010", "ascot", "C, O, T"),
+            Triple("01002", "atone", "T, O, N"),
+            Triple("10002", "trope", "T, O, P"),
+            Triple("11001", "arena", "N"),
+            Triple("10101", "irked", "K, D"),
+            Triple("01100", "attic", "T, C"),
+            Triple("12001", "early", "L, Y"),
+            Triple("12000", "tardy", "T, D, Y"),
+            Triple("10200", "grimy", "G, M, Y"),
+            Triple("00210", "spiky", "P, K, Y"),
+            Triple("02002", "taupe", "T, U, P"),
+            Triple("00102", "indie", "N, D"),
+            Triple("11002", "argue", "G, U"),
+            Triple("10100", "irony", "O, N, Y"),
+            Triple("20001", "retch", "T, C, H"),
+            Triple("10010", "surly", "U, L, Y"),
+            Triple("02010", "sally", "L, Y"),
+            Triple("00202", "olive", "O, L, V"),
+            Triple("00110", "sight", "G, H, T"),
+            Triple("01020", "antsy", "N, T, Y"),
+            Triple("11010", "arson", "O, N"),
+            Triple("10011", "serum", "U, M"),
+            Triple("01012", "state", "T"),
+            Triple("00022", "obese", "O, B"),
+            Triple("11100", "trait", "T"),
+            Triple("01011", "asset", "T"),
+            Triple("00020", "lousy", "L, O, U, Y"),
         )
 
     val table: Map<String, String> =
