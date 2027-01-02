@@ -97,6 +97,7 @@ conga
 coped
 corgi
 corky
+corps
 croft
 cubby
 cubed
