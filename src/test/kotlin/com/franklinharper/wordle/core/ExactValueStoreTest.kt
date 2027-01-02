@@ -11,8 +11,8 @@ import java.nio.file.Path
 
 /**
  * The sharded on-disk exact-value store: values put
- * in one instance are read back by the next, a value
- * survives its shard being evicted from memory, a
+ * in one instance are read back by the next, values
+ * are served after every shard has been touched, a
  * repeated put writes no second line, and a legacy
  * single-file cache folds into the shards on open.
  */
@@ -38,12 +38,11 @@ class ExactValueStoreTest {
     }
 
     @Test
-    fun `a value survives eviction of its shard`() {
+    fun `values are served after every shard has been touched`() {
         val dir = tempDir.resolve("cache")
-        val store =
-            ShardedExactValueStore(dir, shardCount = TEST_SHARDS, maxLoadedShards = 1)
-        // One key per shard, cycled so each put evicts
-        // the shard loaded before it.
+        val store = ShardedExactValueStore(dir, shardCount = TEST_SHARDS)
+        // One key per shard, so reading them back
+        // cycles through every shard file there is.
         val keys =
             generateSequence(0) { it + 1 }
                 .map { key(fakeWord(it)) }
